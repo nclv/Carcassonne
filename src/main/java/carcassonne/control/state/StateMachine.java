@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import carcassonne.control.GameUserInterface;
+import carcassonne.control.replay.GameRecorder;
 import carcassonne.model.Round;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.Grid;
@@ -20,6 +21,7 @@ public class StateMachine {
     private final Map<Class<? extends AbstractGameState>, AbstractGameState> stateMap;
     private final GameUserInterface userInterface;
     private final TileSelection tileSelection;
+    private final GameRecorder recorder;
 
     /**
      * Creates a Carcassonne state machine.
@@ -30,6 +32,7 @@ public class StateMachine {
     public StateMachine(GameUserInterface userInterface, ArtificialIntelligence playerAI, GameSettings settings) {
         this.userInterface = userInterface;
         tileSelection = new TileSelection();
+        recorder = new GameRecorder();
         stateMap = new HashMap<>();
         currentState = new StateIdle(this, settings, userInterface, playerAI);
         registerState(currentState);
@@ -44,6 +47,14 @@ public class StateMachine {
      */
     public AbstractGameState getCurrentState() {
         return currentState;
+    }
+
+    /**
+     * Returns the recorder of the games played by this state machine.
+     * @return the recorder, which holds the record of the current or the last round.
+     */
+    public GameRecorder getRecorder() {
+        return recorder;
     }
 
     /**

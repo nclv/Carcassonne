@@ -1,0 +1,247 @@
+package carcassonne.control.replay;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import carcassonne.model.grid.GridDirection;
+import carcassonne.model.terrain.TerrainType;
+import carcassonne.model.tile.TileRotation;
+import carcassonne.model.tile.TileType;
+import carcassonne.settings.GameSettings;
+
+/**
+ * Everything needed to play a game again: the settings that matter for the rules, the seed of the tile stack and the
+ * decisions of the players in order. A finished game also contains the final scores. The record has a small text
+ * format, see {@link #toText()} and {@link #parse(String)}.
+ * @param playerCount is the number of players.
+ * @param gridWidth is the width of the grid.
+ * @param gridHeight is the height of the grid.
+ * @param tilesPerPlayer is the number of tiles in each hand.
+ * @param stackSizeMultiplier is the multiplier for the amounts of the tile distribution.
+ * @param tileStackSeed is the seed of the tile stack, which determines the order and rotation of the tiles.
+ * @param allowEnclaves is the enclave rule.
+ * @param allowFortifying is the fortifying rule.
+ * @param splitPatternScore is the rule that splits the points of a pattern between its owners.
+ * @param meepleRules tells for each basic terrain whether meeples can be placed on it.
+ * @param tileQuantities are the tile amounts that differ from the default distribution.
+ * @param decisions are the moves and the dropped tiles in the order they were made.
+ * @param scores are the final scores of the players, empty if the game was not finished.
+ * @param aborted is true if the game was aborted instead of finished.
+ */
+public record GameRecord(int playerCount, int gridWidth, int gridHeight, int tilesPerPlayer, int stackSizeMultiplier, long tileStackSeed,
+        boolean allowEnclaves, boolean allowFortifying, boolean splitPatternScore, Map<TerrainType, Boolean> meepleRules,
+        Map<TileType, Integer> tileQuantities, List<Decision> decisions, List<Integer> scores, boolean aborted) {
+
+    /**
+     * The first line of the text format, which includes the version of the format.
+     */
+    public static final String FILE_HEADER = "carcassonne-replay 1";
+    private static final String NO_MEEPLE = "-";
+
+    /**
+     * Creates the record of the decisions and the result.
+     */
+    public GameRecord {
+        meepleRules = Map.copyOf(meepleRules);
+        tileQuantities = Map.copyOf(tileQuantities);
+        decisions = List.copyOf(decisions);
+        scores = List.copyOf(scores);
+    }
+
+    /**
+     * A decision of a player in a turn.
+     */
+    public sealed interface Decision permits Move, Drop {
+
+        /**
+         * Returns the line of the text format.
+         * @return the line without line break.
+         */
+        String toLine();
+    }
+
+    /**
+     * A tile placement with an optional meeple on that tile.
+     * @param tile is the type of the placed tile.
+     * @param rotation is the rotation of the tile, limited to the distinct rotations of its type.
+     * @param x is the x coordinate of the placement.
+     * @param y is the y coordinate of the placement.
+     * @param meeple is the position of the meeple on the tile, or null if no meeple was placed.
+     */
+    public record Move(TileType tile, TileRotation rotation, int x, int y, GridDirection meeple) implements Decision {
+
+        @Override
+        public String toLine() {
+            return "move %s %s %d %d %s".formatted(tile, rotation, x, y, meeple == null ? NO_MEEPLE : meeple);
+        }
+    }
+
+    /**
+     * A turn in which the player skipped the tile placement and put a tile back under the stack.
+     * @param tile is the type of the dropped tile.
+     */
+    public record Drop(TileType tile) implements Decision {
+
+        @Override
+        public String toLine() {
+            return "drop " + tile;
+        }
+    }
+
+    /**
+     * Creates the record of a game that just started, without decisions.
+     * @param settings are the settings of the game.
+     * @param playerCount is the number of players.
+     * @param seed is the seed of the tile stack.
+     * @return the record.
+     */
+    public static GameRecord start(GameSettings settings, int playerCount, long seed) {
+        Map<TerrainType, Boolean> meepleRules = new EnumMap<>(TerrainType.class);
+        TerrainType.basicTerrain().forEach(it -> meepleRules.put(it, settings.getMeepleRule(it)));
+        Map<TileType, Integer> tileQuantities = new EnumMap<>(TileType.class);
+        for (TileType type : TileType.validTiles()) {
+            int quantity = settings.getTileDistribution().getQuantity(type);
+            if (quantity != type.getAmount()) {
+                tileQuantities.put(type, quantity);
+            }
+        }
+        return new GameRecord(playerCount, settings.getGridWidth(), settings.getGridHeight(), settings.getTilesPerPlayer(),
+                settings.getStackSizeMultiplier(), seed, settings.isAllowingEnclaves(), settings.isAllowingFortifying(),
+                settings.getSplitPatternScore(), meepleRules, tileQuantities, List.of(), List.of(), false);
+    }
+
+    /**
+     * Returns a copy with other decisions.
+     * @param newDecisions are the decisions of the copy.
+     * @return the copy.
+     */
+    public GameRecord withDecisions(List<Decision> newDecisions) {
+        return new GameRecord(playerCount, gridWidth, gridHeight, tilesPerPlayer, stackSizeMultiplier, tileStackSeed, allowEnclaves, allowFortifying,
+                splitPatternScore, meepleRules, tileQuantities, newDecisions, scores, aborted);
+    }
+
+    /**
+     * Returns a copy with another result.
+     * @param newScores are the final scores, empty if the game is not finished.
+     * @param wasAborted tells whether the game was aborted.
+     * @return the copy.
+     */
+    public GameRecord withResult(List<Integer> newScores, boolean wasAborted) {
+        return new GameRecord(playerCount, gridWidth, gridHeight, tilesPerPlayer, stackSizeMultiplier, tileStackSeed, allowEnclaves, allowFortifying,
+                splitPatternScore, meepleRules, tileQuantities, decisions, newScores, wasAborted);
+    }
+
+    /**
+     * Writes the record in the text format: the header line, the settings, one line per decision and the result. Lines
+     * starting with <code>#</code> are comments for people and ignored when reading.
+     * @return the text with line feeds as line breaks.
+     */
+    public String toText() {
+        StringBuilder text = new StringBuilder(FILE_HEADER).append('\n');
+        text.append("players ").append(playerCount).append('\n');
+        text.append("grid ").append(gridWidth).append(' ').append(gridHeight).append('\n');
+        text.append("hand ").append(tilesPerPlayer).append('\n');
+        text.append("stack ").append(stackSizeMultiplier).append(' ').append(tileStackSeed).append('\n');
+        text.append("rules enclaves=").append(allowEnclaves).append(" fortifying=").append(allowFortifying).append(" split=")
+                .append(splitPatternScore).append('\n');
+        text.append("meeples");
+        for (TerrainType type : TerrainType.basicTerrain()) {
+            text.append(' ').append(type).append('=').append(meepleRules.get(type));
+        }
+        text.append('\n');
+        if (!tileQuantities.isEmpty()) {
+            text.append("distribution");
+            for (TileType type : TileType.values()) {
+                if (tileQuantities.containsKey(type)) {
+                    text.append(' ').append(type).append('=').append(tileQuantities.get(type));
+                }
+            }
+            text.append('\n');
+        }
+        decisions.forEach(it -> text.append(it.toLine()).append('\n'));
+        if (!scores.isEmpty()) {
+            text.append("result");
+            scores.forEach(it -> text.append(' ').append(it));
+            text.append('\n');
+        }
+        if (aborted) {
+            text.append("aborted\n");
+        }
+        return text.toString();
+    }
+
+    /**
+     * Reads a record from the text format.
+     * @param text is the text.
+     * @return the record.
+     * @throws IllegalArgumentException if the text is not a valid record.
+     */
+    public static GameRecord parse(String text) {
+        List<String> lines = text.lines().map(String::strip).filter(it -> !it.isEmpty() && !it.startsWith("#")).toList();
+        if (lines.isEmpty() || !lines.getFirst().equals(FILE_HEADER)) {
+            throw new IllegalArgumentException("Not a replay: the first line must be '" + FILE_HEADER + "'.");
+        }
+        Map<String, String[]> fields = new HashMap<>();
+        List<Decision> decisions = new ArrayList<>();
+        List<Integer> scores = List.of();
+        boolean aborted = false;
+        for (String line : lines.subList(1, lines.size())) {
+            String[] parts = line.split("\\s+");
+            try {
+                switch (parts[0]) {
+                    case "move" -> decisions.add(parseMove(parts));
+                    case "drop" -> decisions.add(new Drop(TileType.valueOf(parts[1])));
+                    case "result" -> scores = Arrays.stream(parts).skip(1).map(Integer::valueOf).toList();
+                    case "aborted" -> aborted = true;
+                    default -> fields.put(parts[0], parts);
+                }
+            } catch (RuntimeException exception) {
+                throw new IllegalArgumentException("Invalid replay line: " + line, exception);
+            }
+        }
+        try {
+            Map<String, String> rules = keyValues(required(fields, "rules"));
+            Map<TerrainType, Boolean> meepleRules = new EnumMap<>(TerrainType.class);
+            keyValues(required(fields, "meeples")).forEach((key, value) -> meepleRules.put(TerrainType.valueOf(key), Boolean.valueOf(value)));
+            Map<TileType, Integer> tileQuantities = new EnumMap<>(TileType.class);
+            if (fields.containsKey("distribution")) {
+                keyValues(fields.get("distribution")).forEach((key, value) -> tileQuantities.put(TileType.valueOf(key), Integer.valueOf(value)));
+            }
+            String[] grid = required(fields, "grid");
+            String[] stack = required(fields, "stack");
+            return new GameRecord(Integer.parseInt(required(fields, "players")[1]), Integer.parseInt(grid[1]), Integer.parseInt(grid[2]),
+                    Integer.parseInt(required(fields, "hand")[1]), Integer.parseInt(stack[1]), Long.parseLong(stack[2]),
+                    Boolean.parseBoolean(rules.get("enclaves")), Boolean.parseBoolean(rules.get("fortifying")),
+                    Boolean.parseBoolean(rules.get("split")), meepleRules, tileQuantities, decisions, scores, aborted);
+        } catch (RuntimeException exception) {
+            throw new IllegalArgumentException("Invalid replay settings: " + exception.getMessage(), exception);
+        }
+    }
+
+    private static Move parseMove(String[] parts) {
+        GridDirection meeple = NO_MEEPLE.equals(parts[5]) ? null : GridDirection.valueOf(parts[5]);
+        return new Move(TileType.valueOf(parts[1]), TileRotation.valueOf(parts[2]), Integer.parseInt(parts[3]), Integer.parseInt(parts[4]), meeple);
+    }
+
+    private static String[] required(Map<String, String[]> fields, String key) {
+        String[] parts = fields.get(key);
+        if (parts == null) {
+            throw new IllegalArgumentException("missing line '" + key + "'");
+        }
+        return parts;
+    }
+
+    private static Map<String, String> keyValues(String[] parts) {
+        Map<String, String> values = new LinkedHashMap<>();
+        for (int i = 1; i < parts.length; i++) {
+            String[] pair = parts[i].split("=", 2);
+            values.put(pair[0], pair[1]);
+        }
+        return values;
+    }
+}

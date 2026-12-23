@@ -1,0 +1,98 @@
+package carcassonne.control.replay;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import carcassonne.control.replay.GameRecord.Drop;
+import carcassonne.control.replay.GameRecord.Move;
+import carcassonne.model.grid.GridDirection;
+import carcassonne.model.tile.Tile;
+import carcassonne.model.tile.TileRotation;
+import carcassonne.settings.GameSettings;
+
+/**
+ * Records the decisions of the game that is currently played by a state machine. The states report to it, so every game
+ * can be replayed, whoever played it.
+ */
+public class GameRecorder {
+    private GameRecord start;
+    private final List<GameRecord.Decision> decisions = new ArrayList<>();
+    private Move pendingMove;
+    private List<Integer> scores = List.of();
+    private boolean aborted;
+
+    /**
+     * Starts the record of a new round and discards the previous one.
+     * @param settings are the settings of the round.
+     * @param playerCount is the number of players.
+     * @param seed is the seed of the tile stack.
+     */
+    public synchronized void startRound(GameSettings settings, int playerCount, long seed) {
+        start = GameRecord.start(settings, playerCount, seed);
+        decisions.clear();
+        pendingMove = null;
+        scores = List.of();
+        aborted = false;
+    }
+
+    /**
+     * Reports a placed tile. The move is complete when {@link #turnEnded()} is called.
+     * @param tile is the placed tile with its rotation.
+     * @param x is the x coordinate of the placement.
+     * @param y is the y coordinate of the placement.
+     */
+    public synchronized void tilePlaced(Tile tile, int x, int y) {
+        pendingMove = new Move(tile.getType(), TileRotation.values()[tile.getImageIndex()], x, y, null);
+    }
+
+    /**
+     * Reports the meeple that was placed on the tile of the current move.
+     * @param position is the position of the meeple on the tile.
+     */
+    public synchronized void meeplePlaced(GridDirection position) {
+        if (pendingMove != null) {
+            pendingMove = new Move(pendingMove.tile(), pendingMove.rotation(), pendingMove.x(), pendingMove.y(), position);
+        }
+    }
+
+    /**
+     * Reports that the turn ended after a tile placement, with or without meeple.
+     */
+    public synchronized void turnEnded() {
+        if (pendingMove != null) {
+            decisions.add(pendingMove);
+            pendingMove = null;
+        }
+    }
+
+    /**
+     * Reports a tile that was put back under the stack instead of placing a tile.
+     * @param tile is the dropped tile.
+     */
+    public synchronized void tileDropped(Tile tile) {
+        decisions.add(new Drop(tile.getType()));
+    }
+
+    /**
+     * Reports the end of the round. A tile placement without a finished turn is not part of the record.
+     * @param finalScores are the final scores of the players.
+     * @param wasAborted tells whether the round was aborted before it was over.
+     */
+    public synchronized void finishRound(List<Integer> finalScores, boolean wasAborted) {
+        pendingMove = null;
+        scores = List.copyOf(finalScores);
+        aborted = wasAborted;
+    }
+
+    /**
+     * Returns the record of the current or the last round.
+     * @return the record, or empty if no round was started.
+     */
+    public synchronized Optional<GameRecord> getRecord() {
+        if (start == null) {
+            return Optional.empty();
+        }
+        return Optional.of(start.withDecisions(decisions).withResult(scores, aborted));
+    }
+}

@@ -1,5 +1,7 @@
 package carcassonne.control.state;
 
+import java.util.stream.IntStream;
+
 import carcassonne.control.GameUserInterface;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.GridDirection;
@@ -62,6 +64,8 @@ public class StateGameOver extends AbstractGameState {
         }
         updateScores();
         updateStackSize();
+        getRecorder().finishRound(IntStream.range(0, round.getPlayerCount()).mapToObj(it -> round.getPlayer(it).getScore()).toList(),
+                !round.isOver());
         userInterface.showGameOver(round);
     }
 

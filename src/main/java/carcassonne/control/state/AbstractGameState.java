@@ -1,6 +1,9 @@
 package carcassonne.control.state;
 
+import java.util.Random;
+
 import carcassonne.control.GameUserInterface;
+import carcassonne.control.replay.GameRecorder;
 import carcassonne.model.Player;
 import carcassonne.model.Round;
 import carcassonne.model.ai.ArtificialIntelligence;
@@ -117,6 +120,14 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
     }
 
     /**
+     * Returns the recorder that makes every game replayable.
+     * @return the recorder.
+     */
+    protected GameRecorder getRecorder() {
+        return stateMachine.getRecorder();
+    }
+
+    /**
      * Entry method of the state.
      */
     protected abstract void entry();
@@ -132,8 +143,9 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
      */
     protected void startNewRound(int playerCount) {
         Grid newGrid = new Grid(settings.getGridWidth(), settings.getGridHeight(), settings.isAllowingEnclaves());
-        TileStack newTileStack = new TileStack(settings.getTileDistribution(), settings.getStackSizeMultiplier(),
-                settings.getTileStackSeed().orElse(null));
+        long seed = settings.getTileStackSeed().orElseGet(() -> new Random().nextLong()); // always known, so the game can be replayed
+        TileStack newTileStack = new TileStack(settings.getTileDistribution(), settings.getStackSizeMultiplier(), seed);
+        getRecorder().startRound(settings, playerCount, seed);
         Round newRound = new Round(playerCount, newTileStack, newGrid, settings);
         stateMachine.updateStates(newRound, newTileStack, newGrid);
         updateScores();

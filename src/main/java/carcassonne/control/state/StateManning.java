@@ -68,6 +68,7 @@ public class StateManning extends AbstractGameState {
         Player player = round.getActivePlayer();
         if (player.hasFreeMeeples() && tile.allowsPlacingMeeple(position, player, settings)) {
             tile.placeMeeple(player, position, settings);
+            getRecorder().meeplePlaced(position);
             userInterface.showMeeple(tile, position, player);
             updateScores();
 
@@ -102,6 +103,7 @@ public class StateManning extends AbstractGameState {
 
     // starts the next turn and changes the state to state placing.
     private void startNextTurn() {
+        getRecorder().turnEnded();
         processGridPatterns();
         if (round.isOver()) {
             changeState(StateGameOver.class);

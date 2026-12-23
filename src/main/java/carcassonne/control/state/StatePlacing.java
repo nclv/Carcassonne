@@ -85,6 +85,7 @@ public class StatePlacing extends AbstractGameState {
             if (!round.getActivePlayer().dropTile(it)) {
                 throw new IllegalStateException("Cannot drop tile " + it + "from player " + round.getActivePlayer());
             }
+            getRecorder().tileDropped(it);
         });
         round.nextTurn();
         userInterface.setActivePlayer(round.getActivePlayer());
@@ -94,6 +95,7 @@ public class StatePlacing extends AbstractGameState {
     private void placeTile(Tile tile, int x, int y, boolean highlightPlacement) {
         if (grid.place(x, y, tile)) {
             round.getActivePlayer().dropTile(tile);
+            getRecorder().tilePlaced(tile, x, y);
             userInterface.showTile(tile, x, y);
             if (highlightPlacement) {
                 userInterface.highlightPlacement(x, y);
