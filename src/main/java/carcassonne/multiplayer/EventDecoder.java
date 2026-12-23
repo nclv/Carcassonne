@@ -1,0 +1,376 @@
+package carcassonne.multiplayer;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import carcassonne.control.GameUserInterface;
+import carcassonne.control.MessageType;
+import carcassonne.model.Player;
+import carcassonne.model.Round;
+import carcassonne.model.grid.Grid;
+import carcassonne.model.grid.GridDirection;
+import carcassonne.model.grid.GridSpot;
+import carcassonne.model.terrain.TerrainType;
+import carcassonne.model.tile.Tile;
+import carcassonne.model.tile.TileRotation;
+import carcassonne.model.tile.TileStack;
+import carcassonne.model.tile.TileType;
+import carcassonne.settings.GameSettings;
+import carcassonne.settings.PlayerColor;
+
+/**
+ * The client side of the protocol: it reads the lines of an {@link EventEncoder} and calls the matching method of a
+ * {@link GameUserInterface}, for example the Swing user interface. Views need more than the events (for instance which
+ * spots on a tile can take a meeple), so the decoder keeps a mirror of the game that it rebuilds from the public
+ * events: the grid with its tiles and meeples, and the players. The mirror contains no hidden information. The host is
+ * trusted for the game, but every line is still checked, and any line that does not fit the mirror is a
+ * {@link ProtocolException}. Lines must be given one at a time from a single thread.
+ */
+public final class EventDecoder {
+    private static final int MIN_GRID_SIZE = 3;
+    private static final int MAX_GRID_SIZE = 99;
+    private static final int MAX_NAME_LENGTH = EventEncoder.MAX_NAME_LENGTH;
+    private static final int MAX_MESSAGE_LENGTH = EventEncoder.MAX_MESSAGE_LENGTH;
+    private static final int MAX_SCORE = 1_000_000;
+    private static final int MAX_STACK_SIZE = 10_000;
+    private static final int COLOR_LIMIT = 255;
+
+    private final GameUserInterface target;
+    private final GameSettings settings;
+    private Grid grid;
+    private Round round;
+    private List<Tile> selection = List.of();
+
+    /**
+     * Creates the decoder.
+     * @param target is the user interface that presents the game. It receives the model objects of the mirror.
+     * @param settings are the settings of this client. The decoder sets the rules, the grid size, the names and the colors
+     * of the host in them, because the views read them from there.
+     */
+    public EventDecoder(GameUserInterface target, GameSettings settings) {
+        this.target = target;
+        this.settings = settings;
+    }
+
+    /**
+     * Applies one event line.
+     * @param line is the line without a line break.
+     * @throws ProtocolException if the line is not valid or does not fit the state of the game.
+     */
+    public void accept(String line) {
+        Fields fields = new Fields(line);
+        try {
+            handle(fields);
+        } catch (IllegalArgumentException | IllegalStateException exception) { // the model refused what the host reported
+            throw new ProtocolException("The event does not fit the game: " + exception.getMessage(), exception);
+        }
+    }
+
+    private void handle(Fields fields) {
+        String command = fields.command();
+        switch (command) {
+            case Commands.RESET_GRID -> {
+                fields.finish();
+                grid = newGrid();
+                target.resetGrid();
+            }
+            case Commands.REBUILD_GRID -> rebuildGrid(fields);
+            case Commands.SHOW_TILE -> showTile(fields);
+            case Commands.HIGHLIGHT_FREE_SPOT -> {
+                GridSpot spot = spot(fields);
+                fields.finish();
+                target.highlightFreeSpot(spot.getX(), spot.getY());
+            }
+            case Commands.HIGHLIGHT_PLACEMENT -> {
+                GridSpot spot = spot(fields);
+                fields.finish();
+                target.highlightPlacement(spot.getX(), spot.getY());
+            }
+            case Commands.RESET_PLACEMENT_HIGHLIGHTS -> {
+                Player player = player(fields);
+                fields.finish();
+                target.resetPlacementHighlights(player);
+            }
+            case Commands.SHOW_MEEPLE -> showMeeple(fields);
+            case Commands.REMOVE_MEEPLE -> removeMeeple(fields);
+            case Commands.SHOW_MEEPLE_PREVIEW -> {
+                Tile tile = placedTile(fields);
+                Player player = player(fields);
+                fields.finish();
+                target.showMeeplePreview(tile, player);
+            }
+            case Commands.RESET_MEEPLE_PREVIEW -> {
+                GridSpot spot = spot(fields);
+                fields.finish();
+                target.resetMeeplePreview(spot);
+            }
+            case Commands.SET_ACTIVE_PLAYER -> {
+                Player player = player(fields);
+                fields.finish();
+                target.setActivePlayer(player);
+            }
+            case Commands.REBUILD_SCOREBOARD -> rebuildScoreboard(fields);
+            case Commands.UPDATE_SCORE -> updateScore(fields);
+            case Commands.UPDATE_STACK_SIZE -> {
+                int size = fields.integer(0, MAX_STACK_SIZE);
+                fields.finish();
+                target.updateStackSize(size);
+            }
+            case Commands.DISABLE_SCOREBOARD -> {
+                fields.finish();
+                target.disableScoreboard();
+            }
+            case Commands.SHOW_TILE_SELECTION -> showTileSelection(fields);
+            case Commands.UPDATE_TILE_SELECTION -> updateTileSelection(fields);
+            case Commands.HIDE_TILE_SELECTION -> {
+                fields.finish();
+                target.hideTileSelection();
+            }
+            case Commands.SHOW_MEEPLE_SELECTION -> {
+                Tile tile = placedTile(fields);
+                Player player = player(fields);
+                fields.finish();
+                target.showMeepleSelection(tile, player);
+            }
+            case Commands.HIDE_MEEPLE_SELECTION -> {
+                fields.finish();
+                target.hideMeepleSelection();
+            }
+            case Commands.SHOW_GAME_OVER -> showGameOver(fields);
+            case Commands.CLOSE_GAME_OVER -> {
+                fields.finish();
+                target.closeGameOver();
+            }
+            case Commands.SHOW_MESSAGE -> {
+                MessageType type = fields.enumeration(MessageType.class);
+                String text = fields.text(0, MAX_MESSAGE_LENGTH);
+                fields.finish();
+                target.showMessage(type, text);
+            }
+            default -> throw new ProtocolException("Unknown event: " + command);
+        }
+    }
+
+    private void rebuildGrid(Fields fields) {
+        int width = fields.integer(MIN_GRID_SIZE, MAX_GRID_SIZE);
+        int height = fields.integer(MIN_GRID_SIZE, MAX_GRID_SIZE);
+        boolean enclaves = fields.bool();
+        fields.finish();
+        settings.setGridWidth(width);
+        settings.setGridHeight(height);
+        settings.setAllowEnclaves(enclaves);
+        if (grid == null || grid.getWidth() != width || grid.getHeight() != height) {
+            grid = newGrid();
+        }
+        target.rebuildGrid();
+    }
+
+    private void showTile(Fields fields) {
+        TileType type = fields.enumeration(TileType.class);
+        TileRotation rotation = fields.enumeration(TileRotation.class);
+        GridSpot spot = spot(fields);
+        fields.finish();
+        if (type == TileType.Null) {
+            throw new ProtocolException("A tile of the null type cannot be placed.");
+        }
+        Tile tile;
+        if (spot == requireGrid().getFoundation()) {
+            tile = spot.getTile(); // the grid places the start tile itself
+        } else {
+            tile = new Tile(type);
+            tile.rotateTo(rotation);
+            if (!grid.place(spot.getX(), spot.getY(), tile)) {
+                throw new ProtocolException("The tile cannot be placed on (" + spot.getX() + ", " + spot.getY() + ").");
+            }
+        }
+        target.showTile(tile, spot.getX(), spot.getY());
+    }
+
+    private void showMeeple(Fields fields) {
+        Tile tile = placedTile(fields);
+        GridDirection position = fields.enumeration(GridDirection.class);
+        Player owner = player(fields);
+        fields.finish();
+        tile.placeMeeple(owner, position, settings);
+        target.showMeeple(tile, position, owner);
+    }
+
+    private void removeMeeple(Fields fields) {
+        GridSpot spot = spot(fields);
+        fields.finish();
+        if (spot.isFree()) {
+            throw new ProtocolException("There is no tile on (" + spot.getX() + ", " + spot.getY() + ").");
+        }
+        spot.getTile().removeMeeple();
+        target.removeMeeple(spot.getX(), spot.getY());
+    }
+
+    private void rebuildScoreboard(Fields fields) {
+        int playerCount = fields.integer(2, GameSettings.MAXIMAL_PLAYERS);
+        int width = fields.integer(MIN_GRID_SIZE, MAX_GRID_SIZE);
+        int height = fields.integer(MIN_GRID_SIZE, MAX_GRID_SIZE);
+        boolean enclaves = fields.bool();
+        boolean fortifying = fields.bool();
+        boolean split = fields.bool();
+        List<Boolean> meepleRules = new ArrayList<>();
+        for (int i = 0; i < TerrainType.basicTerrain().size(); i++) {
+            meepleRules.add(fields.bool());
+        }
+        String[] names = new String[playerCount];
+        PlayerColor[] colors = new PlayerColor[playerCount];
+        for (int seat = 0; seat < playerCount; seat++) {
+            names[seat] = fields.text(1, MAX_NAME_LENGTH);
+            colors[seat] = color(fields);
+        }
+        fields.finish();
+        settings.setNumberOfPlayers(playerCount);
+        settings.setGridWidth(width);
+        settings.setGridHeight(height);
+        settings.setAllowEnclaves(enclaves);
+        settings.setAllowFortifying(fortifying);
+        settings.setSplitPatternScore(split);
+        for (int i = 0; i < meepleRules.size(); i++) {
+            TerrainType terrain = TerrainType.basicTerrain().get(i);
+            if (settings.getMeepleRule(terrain) != meepleRules.get(i)) {
+                settings.toggleMeepleRule(terrain);
+            }
+        }
+        for (int seat = 0; seat < playerCount; seat++) {
+            updateLook(seat, names[seat], colors[seat]);
+        }
+        grid = newGrid();
+        round = newRound(playerCount);
+        selection = List.of();
+        target.rebuildScoreboard(playerCount);
+    }
+
+    private void updateScore(Fields fields) {
+        Player player = player(fields);
+        int score = fields.integer(0, MAX_SCORE);
+        int freeMeeples = fields.integer(0, GameSettings.MAXIMAL_MEEPLES);
+        String name = fields.text(1, MAX_NAME_LENGTH);
+        PlayerColor color = color(fields);
+        fields.finish();
+        if (player.getFreeMeeples() != freeMeeples) {
+            throw new ProtocolException("The mirror has " + player.getFreeMeeples() + " free meeples for seat " + player.getNumber()
+                    + " but the host has " + freeMeeples + ".");
+        }
+        updateLook(player.getNumber(), name, color);
+        if (score != player.getScore()) {
+            player.addPoints(score - player.getScore(), TerrainType.FIELDS); // the score by terrain is only known at the end of the game
+        }
+        target.updateScore(player);
+    }
+
+    private void showTileSelection(Fields fields) {
+        Player player = player(fields);
+        int selectedIndex = fields.integer(0, GameSettings.MAXIMAL_TILES_ON_HAND - 1);
+        int count = fields.integer(1, GameSettings.MAXIMAL_TILES_ON_HAND);
+        if (selectedIndex >= count) {
+            throw new ProtocolException("The selected tile is not in the hand.");
+        }
+        List<Tile> tiles = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            TileType type = fields.enumeration(TileType.class);
+            TileRotation rotation = fields.enumeration(TileRotation.class);
+            if (type == TileType.Null) {
+                throw new ProtocolException("A tile of the null type cannot be in a hand.");
+            }
+            Tile tile = new Tile(type);
+            tile.rotateTo(rotation);
+            tiles.add(tile);
+        }
+        fields.finish();
+        selection = List.copyOf(tiles);
+        target.showTileSelection(player, selection, selectedIndex);
+    }
+
+    private void updateTileSelection(Fields fields) {
+        int selectedIndex = fields.integer(0, GameSettings.MAXIMAL_TILES_ON_HAND - 1);
+        TileRotation rotation = fields.enumeration(TileRotation.class);
+        fields.finish();
+        if (selectedIndex >= selection.size()) {
+            throw new ProtocolException("There is no tile " + selectedIndex + " to select.");
+        }
+        selection.get(selectedIndex).rotateTo(rotation);
+        target.updateTileSelection(selectedIndex);
+    }
+
+    private void showGameOver(Fields fields) {
+        Round current = requireRound();
+        int playerCount = fields.integer(2, GameSettings.MAXIMAL_PLAYERS);
+        if (playerCount != current.getPlayerCount()) {
+            throw new ProtocolException("The final scores are for " + playerCount + " players, the game has " + current.getPlayerCount() + ".");
+        }
+        Round finished = newRound(playerCount);
+        for (int seat = 0; seat < playerCount; seat++) {
+            for (TerrainType terrain : TerrainType.basicTerrain()) {
+                finished.getPlayer(seat).addPoints(fields.integer(0, MAX_SCORE), terrain);
+            }
+        }
+        fields.finish();
+        target.showGameOver(finished);
+    }
+
+    private void updateLook(int seat, String name, PlayerColor color) {
+        if (!name.equals(settings.getPlayerName(seat))) {
+            settings.setPlayerName(name, seat);
+        }
+        if (!color.equals(settings.getPlayerColor(seat))) {
+            settings.setPlayerColor(color, seat);
+        }
+    }
+
+    private PlayerColor color(Fields fields) {
+        return new PlayerColor(fields.integer(0, COLOR_LIMIT), fields.integer(0, COLOR_LIMIT), fields.integer(0, COLOR_LIMIT));
+    }
+
+    private Grid newGrid() {
+        return new Grid(settings.getGridWidth(), settings.getGridHeight(), settings.isAllowingEnclaves());
+    }
+
+    private Round newRound(int playerCount) {
+        return new Round(playerCount, new TileStack(settings.getTileDistribution(), 1, 0L), requireGrid(), settings);
+    }
+
+    private Grid requireGrid() {
+        if (grid == null) {
+            throw new ProtocolException("There is no grid yet.");
+        }
+        return grid;
+    }
+
+    private Round requireRound() {
+        if (round == null) {
+            throw new ProtocolException("There is no round yet.");
+        }
+        return round;
+    }
+
+    private GridSpot spot(Fields fields) {
+        int x = fields.integer(0, MAX_GRID_SIZE - 1);
+        int y = fields.integer(0, MAX_GRID_SIZE - 1);
+        Grid current = requireGrid();
+        if (x >= current.getWidth() || y >= current.getHeight()) {
+            throw new ProtocolException("The spot (" + x + ", " + y + ") is not on the grid.");
+        }
+        return current.getSpot(x, y);
+    }
+
+    private Tile placedTile(Fields fields) {
+        GridSpot spot = spot(fields);
+        if (spot.isFree()) {
+            throw new ProtocolException("There is no tile on (" + spot.getX() + ", " + spot.getY() + ").");
+        }
+        return spot.getTile();
+    }
+
+    private Player player(Fields fields) {
+        Round current = requireRound();
+        int seat = fields.integer(0, GameSettings.MAXIMAL_PLAYERS - 1);
+        if (seat >= current.getPlayerCount()) {
+            throw new ProtocolException("There is no seat " + seat + ".");
+        }
+        return current.getPlayer(seat);
+    }
+}

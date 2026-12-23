@@ -1,0 +1,43 @@
+package carcassonne.multiplayer;
+
+/**
+ * The first token of every line of the protocol. Events go from the host to a remote seat, requests from the remote
+ * seat to the host.
+ */
+final class Commands {
+    // events:
+    static final String RESET_GRID = "resetGrid";
+    static final String REBUILD_GRID = "rebuildGrid";
+    static final String SHOW_TILE = "showTile";
+    static final String HIGHLIGHT_FREE_SPOT = "highlightFreeSpot";
+    static final String HIGHLIGHT_PLACEMENT = "highlightPlacement";
+    static final String RESET_PLACEMENT_HIGHLIGHTS = "resetPlacementHighlights";
+    static final String SHOW_MEEPLE = "showMeeple";
+    static final String REMOVE_MEEPLE = "removeMeeple";
+    static final String SHOW_MEEPLE_PREVIEW = "showMeeplePreview";
+    static final String RESET_MEEPLE_PREVIEW = "resetMeeplePreview";
+    static final String SET_ACTIVE_PLAYER = "setActivePlayer";
+    static final String REBUILD_SCOREBOARD = "rebuildScoreboard";
+    static final String UPDATE_SCORE = "updateScore";
+    static final String UPDATE_STACK_SIZE = "updateStackSize";
+    static final String DISABLE_SCOREBOARD = "disableScoreboard";
+    static final String SHOW_TILE_SELECTION = "showTileSelection";
+    static final String UPDATE_TILE_SELECTION = "updateTileSelection";
+    static final String HIDE_TILE_SELECTION = "hideTileSelection";
+    static final String SHOW_MEEPLE_SELECTION = "showMeepleSelection";
+    static final String HIDE_MEEPLE_SELECTION = "hideMeepleSelection";
+    static final String SHOW_GAME_OVER = "showGameOver";
+    static final String CLOSE_GAME_OVER = "closeGameOver";
+    static final String SHOW_MESSAGE = "showMessage";
+
+    // requests:
+    static final String PLACE_TILE = "placeTile";
+    static final String SELECT_TILE = "selectTile";
+    static final String ROTATE_TILE = "rotateTile";
+    static final String PLACE_MEEPLE = "placeMeeple";
+    static final String SKIP = "skip";
+
+    private Commands() {
+        // private constructor ensures non-instantiability!
+    }
+}
