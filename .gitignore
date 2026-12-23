@@ -23,3 +23,8 @@ target/
 /tools/.verify-tmp/
 /dist/
 
+# Relay (Cloudflare Worker): installed packages and Wrangler's local state
+/relay/node_modules/
+/relay/.wrangler/
+/relay/.dev.vars*
+

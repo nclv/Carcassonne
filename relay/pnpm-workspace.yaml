@@ -1,0 +1,14 @@
+# Supply chain rules for installing the tooling. Never put a token in this folder.
+# Nothing that was published less than 21 days ago (minutes).
+minimumReleaseAge: 30240
+# Refuse a version whose trust evidence is weaker than an earlier one; ignored for versions older than 30 days.
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 43200
+# Only direct dependencies may come from git or tarball URLs.
+blockExoticSubdeps: true
+# A dependency with an install script that is not listed below fails the install.
+strictDepBuilds: true
+allowBuilds: {}
+# ws before 8.23.0 can be made to use unbounded memory (GHSA-37g9-w4hg-h9qr); wrangler 4.170.0 pulls in 8.22.x.
+overrides:
+  ws: 8.23.1

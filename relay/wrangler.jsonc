@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "carcassonne-relay",
+  "main": "src/index.js",
+  // Pinned: the runtime behaves as of this date, whatever Cloudflare releases later.
+  "compatibility_date": "2026-11-29",
+  // The relay is reached on its workers.dev address. Preview and version URLs are extra public addresses of the same code: off.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Nothing in the Worker needs source maps, and nothing of the repository should be uploaded without a reason.
+  "upload_source_maps": false,
+  // The deploy fails if the secret is missing, instead of a relay that answers every request with an error.
+  "secrets": {
+    "required": ["RELAY_SECRET"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOM", "class_name": "Room" },
+      { "name": "DIRECTORY", "class_name": "Directory" }
+    ]
+  },
+  "exports": {
+    "Room": { "type": "durable-object", "storage": "sqlite" },
+    "Directory": { "type": "durable-object", "storage": "sqlite" }
+  },
+  // Per client address and per Cloudflare location, approximate: a game needs a handful of calls.
+  "ratelimits": [
+    { "name": "ROOM_LIMIT", "namespace_id": "4101", "simple": { "limit": 40, "period": 60 } },
+    { "name": "LOOKUP_LIMIT", "namespace_id": "4102", "simple": { "limit": 30, "period": 60 } }
+  ],
+  // Off on purpose: room ids are in the request paths, and logs would keep them together with the addresses of the players.
+  "observability": {
+    "enabled": false
+  }
+}
