@@ -27,8 +27,7 @@ public class StateManning extends AbstractGameState {
      * @param userInterface is the user interface that presents the game.
      * @param playerAI is the current AI strategy.
      */
-    public StateManning(StateMachine stateMachine, GameSettings settings, GameUserInterface userInterface,
-            ArtificialIntelligence playerAI) {
+    public StateManning(StateMachine stateMachine, GameSettings settings, GameUserInterface userInterface, ArtificialIntelligence playerAI) {
         super(stateMachine, settings, userInterface, playerAI);
         noMeeplesNotification = new boolean[GameSettings.MAXIMAL_PLAYERS]; // stores whether a player was already notified about a lack of meeples
     }

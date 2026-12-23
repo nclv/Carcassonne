@@ -30,8 +30,8 @@ class ArchitectureTest {
         assertTrue(Files.isDirectory(packageRoot), "Missing source folder " + packageRoot.toAbsolutePath());
         try (Stream<Path> files = Files.walk(packageRoot)) {
             List<String> violations = files.filter(it -> it.toString().endsWith(".java")).flatMap(ArchitectureTest::forbiddenImports).toList();
-            assertTrue(violations.isEmpty(), "User interface dependencies in the game logic:" + System.lineSeparator()
-                    + String.join(System.lineSeparator(), violations));
+            assertTrue(violations.isEmpty(),
+                    "User interface dependencies in the game logic:" + System.lineSeparator() + String.join(System.lineSeparator(), violations));
         }
     }
 

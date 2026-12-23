@@ -26,8 +26,8 @@ import carcassonne.view.util.SwingColors;
 import carcassonne.view.util.ThreadingUtil;
 
 /**
- * view class for the tile orientation. It lets the user look at the tile to place and rotate it both right and left. The
- * selection and rotation are owned by the game logic: this view only requests changes and displays what it is told.
+ * view class for the tile orientation. It lets the user look at the tile to place and rotate it both right and left.
+ * The selection and rotation are owned by the game logic: this view only requests changes and displays what it is told.
  * @author Timur Saglam
  */
 public class TileView extends SecondaryView {

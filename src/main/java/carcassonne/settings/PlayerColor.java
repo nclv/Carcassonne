@@ -9,6 +9,7 @@ package carcassonne.settings;
  * @author Timur Saglam
  */
 public record PlayerColor(int red, int green, int blue) {
+
     private static final int MAXIMUM = 255;
 
     /**

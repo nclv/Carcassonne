@@ -21,8 +21,7 @@ public class StateGameOver extends AbstractGameState {
      * @param userInterface is the user interface that presents the game.
      * @param playerAI is the current AI strategy.
      */
-    public StateGameOver(StateMachine stateMachine, GameSettings settings, GameUserInterface userInterface,
-            ArtificialIntelligence playerAI) {
+    public StateGameOver(StateMachine stateMachine, GameSettings settings, GameUserInterface userInterface, ArtificialIntelligence playerAI) {
         super(stateMachine, settings, userInterface, playerAI);
     }
 

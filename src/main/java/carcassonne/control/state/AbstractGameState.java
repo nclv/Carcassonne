@@ -39,8 +39,7 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
      * @param userInterface is the user interface that presents the game.
      * @param playerAI is the current AI strategy.
      */
-    protected AbstractGameState(StateMachine stateMachine, GameSettings settings, GameUserInterface userInterface,
-            ArtificialIntelligence playerAI) {
+    protected AbstractGameState(StateMachine stateMachine, GameSettings settings, GameUserInterface userInterface, ArtificialIntelligence playerAI) {
         this.stateMachine = stateMachine;
         this.settings = settings;
         this.playerAI = playerAI;

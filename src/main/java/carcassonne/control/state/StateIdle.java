@@ -20,8 +20,7 @@ public class StateIdle extends AbstractGameState {
      * @param userInterface is the user interface that presents the game.
      * @param playerAI is the current AI strategy.
      */
-    public StateIdle(StateMachine stateMachine, GameSettings settings, GameUserInterface userInterface,
-            ArtificialIntelligence playerAI) {
+    public StateIdle(StateMachine stateMachine, GameSettings settings, GameUserInterface userInterface, ArtificialIntelligence playerAI) {
         super(stateMachine, settings, userInterface, playerAI);
     }
 

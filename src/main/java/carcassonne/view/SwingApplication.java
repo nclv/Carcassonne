@@ -20,8 +20,8 @@ import carcassonne.view.util.GameMessage;
 import carcassonne.view.util.TextScale;
 
 /**
- * Starts the game with the Swing user interface: configures Swing, creates the game controller, builds the views
- * around it and connects them.
+ * Starts the game with the Swing user interface: configures Swing, creates the game controller, builds the views around
+ * it and connects them.
  * @author Timur Saglam
  */
 public final class SwingApplication {
