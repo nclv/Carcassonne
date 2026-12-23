@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * The stack of tiles for a game.
@@ -30,10 +29,11 @@ public class TileStack {
     }
 
     /**
-     * Creates a tile stack with a pseudo-random tile order.
+     * Creates a tile stack with a pseudo-random tile order and pseudo-random tile rotations.
      * @param distribution is the tile distribution according which the stack is filled.
      * @param multiplier is the tile stack multiplier, meaning how often the distribution is added to the stack.
-     * @param sortingSeed is the seed for the tile order.
+     * @param sortingSeed is the seed for the tile order and rotations. The same seed creates the same stack. If it is null,
+     * the stack is random.
      */
     public TileStack(TileDistribution distribution, int multiplier, Long sortingSeed) {
         this.multiplier = multiplier;
@@ -42,12 +42,9 @@ public class TileStack {
         returnHistory = new HashSet<>();
         fillStack(distribution);
         initialSize = getSize();
-        rotateRandomly();
-        if (sortingSeed == null) {
-            Collections.shuffle(tiles);
-        } else {
-            Collections.shuffle(tiles, new Random(sortingSeed));
-        }
+        Random random = sortingSeed == null ? new Random() : new Random(sortingSeed);
+        rotateRandomly(random);
+        Collections.shuffle(tiles, random);
     }
 
     /**
@@ -111,10 +108,10 @@ public class TileStack {
         }
     }
 
-    private void rotateRandomly() {
+    private void rotateRandomly(Random random) {
         for (Tile tile : tiles) {
             // Random orientation with equal chance for each orientation.
-            int rotations = ThreadLocalRandom.current().nextInt(TileRotation.values().length);
+            int rotations = random.nextInt(TileRotation.values().length);
             tile.rotateTo(TileRotation.values()[rotations]);
         }
     }

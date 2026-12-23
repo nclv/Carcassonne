@@ -107,7 +107,8 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
      */
     protected void startNewRound(int playerCount) {
         Grid newGrid = new Grid(settings.getGridWidth(), settings.getGridHeight(), settings.isAllowingEnclaves());
-        TileStack newTileStack = new TileStack(settings.getTileDistribution(), settings.getStackSizeMultiplier());
+        TileStack newTileStack = new TileStack(settings.getTileDistribution(), settings.getStackSizeMultiplier(),
+                settings.getTileStackSeed().orElse(null));
         Round newRound = new Round(playerCount, newTileStack, newGrid, settings);
         stateMachine.updateStates(newRound, newTileStack, newGrid);
         updateScores();

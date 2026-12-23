@@ -26,8 +26,17 @@ public class RuleBasedAI implements ArtificialIntelligence {
     private Optional<AbstractCarcassonneMove> currentMove;
 
     public RuleBasedAI(GameSettings settings) {
+        this(settings, new Random());
+    }
+
+    /**
+     * Creates the AI with a specific source of randomness, which makes its choices among equal moves reproducible.
+     * @param settings are the game settings.
+     * @param random is the random source for choosing among equally good moves.
+     */
+    public RuleBasedAI(GameSettings settings, Random random) {
         this.settings = settings;
-        random = new Random();
+        this.random = random;
     }
 
     @Override
@@ -50,7 +59,6 @@ public class RuleBasedAI implements ArtificialIntelligence {
         if (!consideredMoves.isEmpty()) {
             currentMove = Optional.of(chooseAmongTopMoves(consideredMoves, stack, grid, difficulty.getNumberOfTopMoves()));
         }
-        System.out.println(currentMove); // TODO (HIGH) [AI] remove debug output
         return currentMove;
     }
 
