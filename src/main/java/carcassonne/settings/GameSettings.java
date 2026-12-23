@@ -7,6 +7,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import carcassonne.model.Player;
@@ -56,6 +57,7 @@ public class GameSettings {
     private final List<Boolean> playerTypes;
     private final List<Difficulty> difficulties;
     private int aiMoveDelay;
+    private Long tileStackSeed;
 
     // GAME RULES:
     private boolean allowFortifying;
@@ -181,6 +183,14 @@ public class GameSettings {
      */
     public int getStackSizeMultiplier() {
         return stackSizeMultiplier;
+    }
+
+    /**
+     * Returns the seed for the tile order and rotations of the tile stacks of new rounds.
+     * @return the seed, or empty if every tile stack is random, which is the default.
+     */
+    public Optional<Long> getTileStackSeed() {
+        return Optional.ofNullable(tileStackSeed);
     }
 
     /**
@@ -358,6 +368,15 @@ public class GameSettings {
      */
     public void setStackSizeMultiplier(int stackSizeMultiplier) {
         this.stackSizeMultiplier = stackSizeMultiplier;
+    }
+
+    /**
+     * Sets the seed for the tile order and rotations of the tile stacks of new rounds. Rounds with the same seed and the
+     * same tile distribution get the same tile stack.
+     * @param tileStackSeed is the seed, or null to make every tile stack random.
+     */
+    public void setTileStackSeed(Long tileStackSeed) {
+        this.tileStackSeed = tileStackSeed;
     }
 
     /**
