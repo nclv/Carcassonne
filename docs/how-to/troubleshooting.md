@@ -16,7 +16,7 @@
 
 **Fix.**
 
-1. Pin LF for this clone (not committed): `[IO.File]::WriteAllText(".git\info\attributes", "* text=auto eol=lf`n")`.
+1. The repository commits a `.gitattributes` that pins LF. If your clone does not have it yet, pull it, or pin LF locally: `[IO.File]::WriteAllText(".git\info\attributes", "* text=auto eol=lf`n")`.
 2. Restore the working tree: `git checkout -- .` (this also discards your uncommitted edits to tracked files, so commit or stash them first).
 3. Re-run `spotless:apply`. `git status` should now list only your files.
 
