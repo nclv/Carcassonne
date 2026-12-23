@@ -1,0 +1,93 @@
+# Scripts
+
+Everything in `tools/`. All commands are run from the repository root. The PowerShell scripts are started with `powershell -NoProfile -ExecutionPolicy Bypass -File tools\<name>.ps1`; the `.cmd` files run directly. They target Windows; on other systems use a normal Maven and JDK 25.
+
+Local data the scripts create is ignored by Git: `tools/apache-maven-*`, `tools/m2-repo`, `tools/logs`, `tools/.verify-tmp` and `dist`.
+
+| Script | Purpose |
+|---|---|
+| [`mvnh.cmd`](#mvnhcmd) | Run Maven with the hardened settings |
+| [`install-maven.ps1`](#install-mavenps1) | Install Maven after verifying checksum and signature |
+| [`run-mvn.ps1`](#run-mvnps1) | Run `mvnh.cmd` as a separate process with a log file |
+| [`run-jar.cmd`](#run-jarcmd) | Start the game from its jar with the JDK |
+| [`run-baseline.ps1`](#run-baselineps1) | Run the series of AI benchmarks |
+| [`audit-dependencies.ps1`](#audit-dependenciesps1) | Audit dependencies, plugins and their signatures |
+| [`package-windows.ps1`](#package-windowsps1) | Build the portable Windows zip |
+| [`check-docs.ps1`](#check-docsps1) | Check the links in `docs` |
+
+Both ways to run the game are described in [Run the game](../how-to/run-the-game.md); releases in [Make a release](../how-to/make-a-release.md).
+
+## Configuration
+
+| Name | Where | Meaning |
+|---|---|---|
+| `JAVA_HOME` or `CARCASSONNE_JDK` | environment | The JDK 25 folder. `CARCASSONNE_JDK` wins if both are set |
+| `tools/maven.version` | file | The Maven version `mvnh.cmd` uses and `install-maven.ps1` installs |
+| `tools/maven-settings.xml` | file | Maven settings used by `mvnh.cmd` (Central over HTTPS only, strict checksums) |
+
+## mvnh.cmd
+
+```powershell
+tools\mvnh.cmd test
+tools\mvnh.cmd -Dtest=AiBenchmark test
+```
+
+Runs the Maven version in `tools\maven.version` on the JDK from `CARCASSONNE_JDK` or `JAVA_HOME`, always on this repository, whatever the current folder is. Maven arguments are passed through and its exit code is returned. It uses `tools\maven-settings.xml`, the isolated repository `tools\m2-repo`, `--strict-checksums`, batch mode and `-Djava.awt.headless=true`. Fails with a message if no JDK is set or Maven is not installed. Details: [Use and audit the hardened Maven setup](../how-to/harden-maven.md).
+
+## install-maven.ps1
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\install-maven.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\install-maven.ps1 -Version 3.10.3
+```
+
+Downloads the Maven binary zip, its `.sha512` and `.asc` and the Apache Maven `KEYS` file from `downloads.apache.org`, compares the checksum, imports the keys into a temporary GnuPG keyring (never your own) and verifies the signature. Only then it unpacks the zip to `tools\apache-maven-<version>` and writes the version to `tools\maven.version`. Needs `gpg` on the `PATH` (Gpg4win) and network access. It prints both checksums and the `gpg` status lines, and stops with an error if the checksum or the signature does not match. The zip is deleted after unpacking.
+
+## run-mvn.ps1
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\run-mvn.ps1 -Name full-test -MavenArgs 'clean package'
+```
+
+Runs `mvnh.cmd` as a separate process, waits for it, writes `tools\logs\<Name>.out.txt` and `.err.txt` and prints the exit code and the log path. Use it for long builds, because the editor terminal can drop or mangle long output; read the log file afterwards.
+
+## run-jar.cmd
+
+```powershell
+tools\run-jar.cmd
+```
+
+Starts `target\carcassonne-<version>.jar` with `java -jar` on the JDK from `CARCASSONNE_JDK` or `JAVA_HOME`. If no jar exists it builds one first with `mvnh.cmd -DskipTests package`. The command stays open until the game window is closed. This is the development way of running the game.
+
+## run-baseline.ps1
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\run-baseline.ps1
+```
+
+Runs the benchmark `AiBenchmark` for the tables in the `$runs` list at the top of the script (seven tables, 1350 games in total), one after the other, 4 games in parallel. Reports and CSV files go to `target\benchmark\baseline\<name>`; Maven logs to `tools\logs\baseline-<name>.out.txt`; `tools\logs\baseline.progress.txt` gets one line with the exit code per finished run and `tools\logs\baseline.done` appears at the end. Start it with `Start-Process ... -WindowStyle Hidden` to keep working meanwhile. See [Run an AI benchmark](../how-to/run-an-ai-benchmark.md).
+
+## audit-dependencies.ps1
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\audit-dependencies.ps1
+```
+
+Seven read-only Maven steps with pinned plugin versions (set at the top of the script): dependency tree, list and analysis, newer dependency and plugin versions, PGP signatures of the dependencies and of the plugins. Output in `tools\logs\audit`: `<step>.log.txt` and `<step>.err.txt` per step, `dependency-tree.txt`, `dependency-list.txt`, `progress.txt` (one line with the exit code per step) and `done.txt`. Needs network access (Maven Central and the PGP key servers).
+
+## package-windows.ps1
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-windows.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-windows.ps1 -Jdk "<path to JDK 25>"
+```
+
+Builds `dist\Carcassonne-v<version>-windows-x64-portable.zip` and `dist\<zip>.sha256`. Needs a JDK 25 with `jdeps`, `jlink` and `jpackage`. Steps: delete older `dist\work*` folders, build the jar if missing, copy it with the splash images to `dist\work-<time>`, find the Java modules with `jdeps`, build a minimal runtime with `jlink`, create the app image with `jpackage` and zip it. The script **never starts the packaged executable**. Details and limits: [Package the game](../how-to/package-the-game.md).
+
+## check-docs.ps1
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-docs.ps1
+```
+
+Checks that every relative link in `docs\**\*.md` points to an existing file and, if it has a `#anchor`, to an existing heading. Prints each problem and `problems: <n>`; exits with 1 if there is any. Run it after editing the docs.

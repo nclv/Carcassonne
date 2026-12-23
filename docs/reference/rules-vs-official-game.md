@@ -1,0 +1,114 @@
+# Rules: this implementation versus the official game
+
+What the game does, compared with the official base game (2000 edition, 72 tiles, rules "Part 1" and "Part 2" linked from the project README). "Read" means the statement was checked in the source while writing this page; "reported" means a read-only code review produced it with file and method references and it has not been re-read by hand. Per-artwork tile counts of the official game were **not** checked against a source: only the 72-tile total is used.
+
+- [Tiles](#tiles)
+- [Turn flow](#turn-flow)
+- [Placement](#placement)
+- [Meeples](#meeples)
+- [Scoring](#scoring)
+- [End of game](#end-of-game)
+- [Options that change the rules](#options-that-change-the-rules)
+- [Expansion content](#expansion-content)
+- [Deviations ranked](#deviations-ranked)
+- [Test coverage of the rules](#test-coverage-of-the-rules)
+
+## Tiles
+
+| Topic | Implementation | Checked |
+|---|---|---|
+| Tile types | 34 playable types in `TileType`, each with 9 terrain slots (N/E/S/W, NE/SE/SW/NW, centre) and a default count | read |
+| Default stack | **84** tiles (sum of the default counts), not 72 | read |
+| Start tile | Not drawn: every `Grid` places one fixed `CastleWallRoad` tile in the centre; it is **in addition to** the stack | reported |
+| Preset "Carcassonne Original" | Sets 14 tile types to 0 and raises four others, giving **70** stack tiles; with the start tile 71, one short of 72 | read |
+| Stack multiplier | 1x to 4x multiplies the distribution | read |
+| Tile orientation | Every tile gets a random rotation when the stack is created | read |
+
+The "Original" preset also removes `MonasteryRoad` (2 tiles by default). To the best of my knowledge the official base game has two monasteries with a road; this was not checked against the official inventory.
+
+## Turn flow
+
+1. A new round fills each hand up to the configured size (default one tile).
+2. A player draws a tile if the hand has room and the stack is not empty, then places it on a legal spot (the human can rotate it).
+3. The player may place one meeple on the new tile or skip.
+4. Completed features are scored and their meeples return, then the next player moves.
+
+**No legal placement.** The official rule is to discard the tile and draw a replacement. Here `StatePlacing.skipPlacingTile()` puts the tile into the "returned tiles" queue of the stack and ends the turn without drawing again; a returned tile is only drawn when the main stack is empty, and each tile can be returned once. Read.
+
+## Placement
+
+| Topic | Implementation | Checked |
+|---|---|---|
+| Edge matching | All four sides must match the occupied direct neighbours; at least one direct neighbour is required | reported |
+| Grid | Bounded rectangle, default 45 x 27, the UI allows 3 to 99 per side; a full grid ends the round | read (default and `isOver`), UI limit reported |
+| Enclaves | Option `allowEnclaves`, **default true** (placements may seal off free spots); false forbids them | read |
+
+## Meeples
+
+| Topic | Implementation | Checked |
+|---|---|---|
+| Number | 7 per player (`MAXIMAL_MEEPLES`). Official: 8 including the score marker, which is tracked numerically here | read |
+| Occupied feature | A meeple cannot be placed on a feature that is already occupied, including after merging | reported |
+| Own feature | Option `allowFortifying` (default false) allows an extra meeple on a feature the player already occupies | read |
+| Disabling types | Meeples can be disabled per terrain (fields, roads, castles, monasteries) | read |
+| Types | One generic meeple; no big meeple, abbot, builder, pig and so on | reported |
+| Return | Meeples return when their feature is scored; field meeples stay until game end | reported |
+
+## Scoring
+
+| Feature | Implementation | Checked |
+|---|---|---|
+| Completed castle | 2 per tile plus 2 per emblem | reported |
+| Incomplete castle at end | Half of that: 1 per tile and 1 per emblem | reported |
+| Road | 1 per tile, complete or not | reported |
+| Monastery | 1 for the monastery plus 1 per surrounding tile (9 when complete) | reported |
+| Fields | 3 per distinct **completed** castle touching the field, scored only at game end | reported |
+| Majority | Most meeples score; **tied players each get the full points** by default | read (`splitPatternScore` defaults to false) |
+| Split option | `splitPatternScore` divides the score among tied players with `ceil`, so shares can add up to more than the score | reported |
+| Emblems | Not stored per tile: `Tile.hasEmblem()` derives them from the number of castle slots, so emblem positions differ from the official tiles (the wiki says so) | reported |
+
+The wiki states "points are halved and not shared" for shared features. The source only does this when the split option is switched on; by default tied players each score in full, as in the official game.
+
+The wiki also says points are counted "per castle or street element, not tile". The scoring code multiplies by the number of grid spots (tiles) of the connected pattern, so this wording looks inconsistent with the code (reported, not confirmed as a bug).
+
+## End of game
+
+A round is over when the grid is full, or when the stack is empty **and** all hands are empty (`Round.isOver()`, read). Then every unfinished feature is scored for the majority holders (including fields) and all players with the highest score win (ties allowed).
+
+## Options that change the rules
+
+| Option | Default | Where |
+|---|---|---|
+| Players | 2 (2 to 5 allowed) | `GameSettings`, `Round` |
+| Grid size | 45 x 27 | `GameSettings` |
+| Tiles in hand | 1 (1 to 5) | `GameSettings` |
+| Stack size multiplier | 1 | `GameSettings` |
+| Tile distribution | Author's Choice (84 tiles); presets Original, Castle-Heavy, Land of Cathedrals, No Roads, No Monasteries | `TileDistributionPreset` |
+| Split pattern score | off | `GameSettings` |
+| Allow fortifying | off | `GameSettings` |
+| Allow enclaves | on | `GameSettings` |
+| Meeple type rules | all on | `GameSettings` |
+
+## Expansion content
+
+The game has extra tile types of its own (for example `CastleMini`, `CastleSidesQuad`, the `CastleWallEntry` family) and `MonasteryCastle`, a monastery inside a castle. The wiki says that tile is **not** the Inns and Cathedrals cathedral. The model has no inns, cathedrals, traders, builders, pigs, abbey, mayor or other special meeples (reported). Adding any of them needs new scoring rules and new meeple types, not just tiles.
+
+## Deviations ranked
+
+| # | Deviation | Kind | Impact |
+|---|---|---|---|
+| 1 | 84 default tiles plus start tile, "Original" preset 70 plus start tile (official 72) | Rules fidelity | Game length and tile odds differ |
+| 2 | Unplaceable tile is returned to the stack queue instead of discard-and-redraw | Rules fidelity | Slower endgame, different information |
+| 3 | A bounded grid can end the game early | Deliberate (digital) | Rare with the default size |
+| 4 | Emblems derived from tile geometry; extra homebrew tiles in the default set | Deliberate | Score differs from the official game |
+| 5 | Split scoring (option) rounds up | Deliberate variant | Can create points |
+| 6 | Fortifying (option) | Deliberate variant | Changes meeple tactics |
+| 7 | Hands of 1 to 5 tiles, stack multiplier | Deliberate variants | Less luck, longer games |
+| 8 | Enclave prohibition (option) | Deliberate variant | Restricts placement |
+| 9 | Wiki wording on halved points and "per element" scoring | Documentation | Misleads readers |
+
+## Test coverage of the rules
+
+Covered (reported): city, road and monastery scoring including unfinished features and emblems, majority and split scoring, field scoring for completed cities, placement and enclave rules, move generation values, hands of tiles, state transitions, full AI games with a rule checker.
+
+Not covered (reported): the 72-tile or per-type inventory, the "Original" preset total, discard-and-redraw, tied winners, bridges or other special field topology, field-majority ties.
