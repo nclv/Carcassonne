@@ -1,5 +1,6 @@
 package carcassonne.control.state;
 
+import java.util.OptionalInt;
 import java.util.Random;
 
 import carcassonne.control.GameUserInterface;
@@ -89,6 +90,14 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
      */
     public void rotateTile(RotationDirection direction) {
         // ignored unless a tile is being chosen
+    }
+
+    /**
+     * Returns the number of the player whose turn it is. Only meaningful in the states where a turn is played.
+     * @return the number of the active player, empty if no round was started yet.
+     */
+    public OptionalInt getActivePlayerNumber() {
+        return round == null ? OptionalInt.empty() : OptionalInt.of(round.getActivePlayer().getNumber());
     }
 
     /**

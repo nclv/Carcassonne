@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 import carcassonne.control.replay.GameRecord;
 import carcassonne.control.replay.GameReplay;
@@ -206,6 +207,18 @@ public class MainController implements ControllerFacade {
     @Override
     public void requestTileRotation(RotationDirection direction) {
         stateMachine().getCurrentState().rotateTile(direction);
+    }
+
+    /**
+     * Tells whose turn it is. Must be called on the game logic thread, as the answer changes with every state change.
+     * @return the number of the player who places a tile or a meeple, empty if no turn is being played.
+     */
+    OptionalInt getActiveSeat() {
+        AbstractGameState state = stateMachine().getCurrentState();
+        if (state instanceof StatePlacing || state instanceof StateManning) {
+            return state.getActivePlayerNumber();
+        }
+        return OptionalInt.empty();
     }
 
     private StateMachine stateMachine() {
