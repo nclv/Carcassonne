@@ -14,11 +14,18 @@ import org.junit.jupiter.api.Test;
  */
 class AiBenchmarkSmokeTest {
 
+    private static final int TABLE_SIZE = 5;
+
     @Test
     @DisplayName("All registered AIs finish games against each other")
     void testAllContestantsFinishGames() throws InterruptedException {
-        List<Contestant> table = Contestants.names().stream().map(Contestants::get).toList();
-        BenchmarkConfig config = new BenchmarkConfig(table, table.size(), 9, 9, 1, 2, 1L, Path.of("target/benchmark-test"));
+        List<Contestant> all = Contestants.names().stream().map(Contestants::get).toList();
+        playTable(all.subList(0, TABLE_SIZE), 1);
+        playTable(all.subList(all.size() - TABLE_SIZE, all.size()), 2); // two tiles in hand also exercise dropping tiles
+    }
+
+    private static void playTable(List<Contestant> table, int hand) throws InterruptedException {
+        BenchmarkConfig config = new BenchmarkConfig(table, table.size(), 9, 9, hand, 2, 1L, Path.of("target/benchmark-test"));
 
         List<GameResult> results = BenchmarkRunner.run(config.validated(), _ -> {
         });

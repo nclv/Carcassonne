@@ -24,6 +24,14 @@ public final class Contestants {
         }
         register(new Contestant("greedy", (settings, _, random) -> new GreedyAI(settings, random)));
         register(new Contestant("random", (settings, _, random) -> new RandomMoveAI(settings, random)));
+        register(new Contestant("hard-enclave", (settings, seat, random) -> {
+            settings.setDifficulty(Difficulty.HARD, seat);
+            return new EnclaveAwareAI(settings, random);
+        }));
+        register(new Contestant("hard-drop", (settings, seat, random) -> {
+            settings.setDifficulty(Difficulty.HARD, seat);
+            return new TileDropAI(settings, random);
+        }));
     }
 
     private Contestants() {

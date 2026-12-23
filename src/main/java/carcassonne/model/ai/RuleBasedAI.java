@@ -3,6 +3,7 @@ package carcassonne.model.ai;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -72,8 +73,18 @@ public class RuleBasedAI implements ArtificialIntelligence {
         return currentMove;
     }
 
+    /**
+     * Creates the comparator that ranks moves of equal combined value. The better move is the greater one. Subclasses can
+     * replace it to try other rules.
+     * @param grid is the grid on which the moves are made.
+     * @return the comparator.
+     */
+    protected Comparator<AbstractCarcassonneMove> tieBreaker(Grid grid) {
+        return new RuleBasedComparator(grid.getFoundation(), settings.getDistanceMeasure());
+    }
+
     private AbstractCarcassonneMove chooseAmongBestMoves(List<AbstractCarcassonneMove> listOfMoves, Grid grid) {
-        RuleBasedComparator comparator = new RuleBasedComparator(grid.getFoundation(), settings.getDistanceMeasure());
+        Comparator<AbstractCarcassonneMove> comparator = tieBreaker(grid);
         AbstractCarcassonneMove maximum = Collections.max(listOfMoves, comparator);
         List<AbstractCarcassonneMove> bestMoves = listOfMoves.stream().filter(it -> comparator.compare(it, maximum) == 0).toList();
         return chooseRandom(bestMoves);
