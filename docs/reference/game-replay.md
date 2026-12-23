@@ -1,10 +1,11 @@
 # Game replay
 
-Every game played by a `StateMachine` is recorded and can be played again. There is no menu entry or file dialog yet: the record is used from code (`GameRecorder`, `GameRecord`, `GameReplay`) and is tested in `GameReplayTest`.
+Every game played by a `StateMachine` is recorded and can be played again. In the Swing window the **Game** menu has **Save Game Record...** and **Replay Game Record...**; from code use `ControllerFacade.requestSaveGameRecord` and `requestReplayGameRecord`, or `GameRecord`, `GameReplay` and `GameRecorder` directly. The behaviour is tested in `GameReplayTest` and `ReplayThroughControllerTest`; the menu itself was not exercised by a test.
 
 - [What is recorded](#what-is-recorded)
 - [Text format](#text-format)
 - [Replaying a record](#replaying-a-record)
+- [In the window](#in-the-window)
 - [Limits](#limits)
 
 ## What is recorded
@@ -66,9 +67,17 @@ The user interface is any `GameUserInterface`: a test double for a headless repl
 
 A record that ends before the game is over is played up to its last decision and the replay has no scores. An aborted record is aborted at the same point.
 
+## In the window
+
+- **Save Game Record...** asks for a file (extension `.replay`, added if missing, with a confirmation before replacing a file) and writes the record of the current or the last game. If no game was started yet the user is told so. A game that is still running is saved up to its last finished turn.
+- **Replay Game Record...** is refused while a game is running. Otherwise the controller reads the file and plays it in the same window with the settings of the record: all its players are computer-controlled and the configured AI move delay applies, so the replay can be watched. While it runs the **Abort Current Game** entry works as usual. Afterwards the previous rules, tile stack seed, tile distribution and player types are restored; the replayed board stays visible until the next round.
+- A file that cannot be read or is not a record is reported as an error. A record that ends early or contains a move that is not legal in the replayed game is aborted at that point and the user gets a warning.
+
+The controller does this with a `SwitchingAI`, which forwards to the normal `RuleBasedAI` and is pointed at a `ReplayAI` while a record is played. The replay is recorded like any game, so saving after a replay writes the same record again.
+
 ## Limits
 
-- No entry point yet: no menu, no file, no command line. The record is only available through `StateMachine.getRecorder()`.
+- No command line entry point.
 - Only the last round of a state machine is kept.
 - A game that was aborted while a tile was placed but its meeple decision was open is replayed without that tile, so its scores after the abort can differ. Games that ended are exact.
 - `TileDistribution.shuffle()` is a random operation on the settings, not on the game; its result is recorded through the tile amounts.

@@ -14,7 +14,7 @@ Source: upstream `main` of 2026-12-19 with pull request #86 (decouple the game l
 | `model.grid` | `Grid`, `GridSpot`, `GridDirection` and the scoring patterns `GridPattern`, `CastleAndRoadPattern`, `FieldsPattern`, `MonasteryPattern` |
 | `model.terrain` | `TerrainType`, `TileTerrain` (connections and meeple spots), `RotationDirection` |
 | `model.tile` | `Tile`, `TileType`, `TileStack`, `TileDistribution`, `TileDistributionPreset`, `TileRotation` |
-| `model.ai` | `ArtificialIntelligence`, `RuleBasedAI`, `Difficulty`, moves (`AbstractCarcassonneMove`, `ZeroSumMove`), `RuleBasedComparator`, `TemporaryTile`, `TemporaryMeeple` |
+| `model.ai` | `ArtificialIntelligence`, `RuleBasedAI`, `Difficulty`, moves (`AbstractCarcassonneMove`, `ZeroSumMove`), `RuleBasedComparator`, `TemporaryTile`, `TemporaryMeeple`, `SwitchingAI` |
 | `settings` | `GameSettings`, `PlayerColor` (plain RGB values) |
 | `util` | LRU map, distance measure, `ErrorReportingRunnable` |
 | `view` and `view.*` | Swing: `SwingApplication` (starts the game), `SwingUserInterface` (implements `GameUserInterface`), `PaintShop`, `image` (loading, scaling and caching), `main` (board), `secondary` (tile and meeple pickers), `menubar`, `tertiary` (dialogs), `util` |
