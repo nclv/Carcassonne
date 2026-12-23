@@ -9,6 +9,7 @@ Source: upstream `main` of 2026-12-19 with pull request #86 (decouple the game l
 | (root) | `Carcassonne`: Swing entry point |
 | `control` | `MainController` runs the game; `ControllerFacade` is the API a user interface calls; `ControllerAdapter` queues requests on a single-thread executor; `GameUserInterface` (and `MessageType`) is everything the game logic tells a user interface |
 | `control.state` | `StateMachine` plus the states `StateIdle`, `StatePlacing`, `StateManning`, `StateGameOver` (and `AbstractGameState`); `TileSelection` holds the tile a human chose and its rotation |
+| `control.replay` | `GameRecorder` (filled by the states), `GameRecord` (data and text format), `ReplayAI` and `GameReplay`: see [Game replay](game-replay.md) |
 | `model` | `Round`, `Player`, `Meeple` |
 | `model.grid` | `Grid`, `GridSpot`, `GridDirection` and the scoring patterns `GridPattern`, `CastleAndRoadPattern`, `FieldsPattern`, `MonasteryPattern` |
 | `model.terrain` | `TerrainType`, `TileTerrain` (connections and meeple spots), `RotationDirection` |
