@@ -1,0 +1,62 @@
+package carcassonne.benchmark;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+import carcassonne.model.ai.Difficulty;
+import carcassonne.model.ai.RuleBasedAI;
+
+/**
+ * Registry of the AI strategies that can be entered into a benchmark. To benchmark a new AI, add one line here.
+ */
+public final class Contestants {
+    private static final Map<String, Contestant> REGISTRY = new LinkedHashMap<>();
+
+    static {
+        for (Difficulty difficulty : Difficulty.values()) {
+            register(new Contestant(difficulty.toString().toLowerCase(Locale.ROOT), (settings, seat, random) -> {
+                settings.setDifficulty(difficulty, seat);
+                return new RuleBasedAI(settings, random);
+            }));
+        }
+        register(new Contestant("greedy", (settings, _, random) -> new GreedyAI(settings, random)));
+        register(new Contestant("random", (settings, _, random) -> new RandomMoveAI(settings, random)));
+    }
+
+    private Contestants() {
+    }
+
+    /**
+     * Looks up a contestant by name.
+     * @param name is the case-insensitive name.
+     * @return the contestant, or empty if the name is unknown.
+     */
+    public static Optional<Contestant> find(String name) {
+        return Optional.ofNullable(REGISTRY.get(name.trim().toLowerCase(Locale.ROOT)));
+    }
+
+    /**
+     * Looks up a contestant by name.
+     * @param name is the case-insensitive name.
+     * @return the contestant.
+     * @throws IllegalArgumentException if the name is unknown, listing the valid names.
+     */
+    public static Contestant get(String name) {
+        return find(name).orElseThrow(() -> new IllegalArgumentException("Unknown AI '" + name + "', choose from " + names()));
+    }
+
+    /**
+     * Returns the names of all registered contestants.
+     * @return the names in registration order.
+     */
+    public static List<String> names() {
+        return List.copyOf(REGISTRY.keySet());
+    }
+
+    private static void register(Contestant contestant) {
+        REGISTRY.put(contestant.name(), contestant);
+    }
+}

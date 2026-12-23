@@ -2,6 +2,7 @@ package carcassonne.control.state;
 
 import carcassonne.model.Player;
 import carcassonne.model.Round;
+import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.ai.RuleBasedAI;
 import carcassonne.model.grid.Grid;
 import carcassonne.model.tile.TileStack;
@@ -38,7 +39,19 @@ public class StateExposingStateMachine extends StateMachine {
      * transitions.
      */
     public StateExposingStateMachine(ViewFacade views, GameSettings settings, boolean printGridOnTransitions) {
-        super(views, new RuleBasedAI(settings), settings);
+        this(views, new RuleBasedAI(settings), settings, printGridOnTransitions);
+    }
+
+    /**
+     * Constructor using the specified view facade, AI and game settings.
+     * @param views the view facade used for UI interactions. Can be a test facade.
+     * @param playerAI is the AI that controls all computer-controlled players.
+     * @param settings are the settings for the game.
+     * @param printGridOnTransitions controls whether the ASCII grid representation should be printed between state
+     * transitions.
+     */
+    public StateExposingStateMachine(ViewFacade views, ArtificialIntelligence playerAI, GameSettings settings, boolean printGridOnTransitions) {
+        super(views, playerAI, settings);
         this.printGridOnTransitions = printGridOnTransitions;
         currentState = StateIdle.class;
     }
