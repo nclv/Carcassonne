@@ -1,22 +1,22 @@
 # Architecture map
 
-Source: upstream `main` of 2026-12-19. Package prefix `carcassonne`.
+Source: upstream `main` of 2026-12-19 with pull request #86 (decouple the game logic from Swing) applied. Package prefix `carcassonne`.
 
 ## Packages
 
 | Package | Role |
 |---|---|
 | (root) | `Carcassonne`: Swing entry point |
-| `control` | `MainController` wires views, settings, AI and state machine; `ControllerFacade` is the API the views call; `ControllerAdapter` queues requests on a single-thread executor |
-| `control.state` | `StateMachine` plus the states `StateIdle`, `StatePlacing`, `StateManning`, `StateGameOver` (and `AbstractGameState`) |
+| `control` | `MainController` runs the game; `ControllerFacade` is the API a user interface calls; `ControllerAdapter` queues requests on a single-thread executor; `GameUserInterface` (and `MessageType`) is everything the game logic tells a user interface |
+| `control.state` | `StateMachine` plus the states `StateIdle`, `StatePlacing`, `StateManning`, `StateGameOver` (and `AbstractGameState`); `TileSelection` holds the tile a human chose and its rotation |
 | `model` | `Round`, `Player`, `Meeple` |
 | `model.grid` | `Grid`, `GridSpot`, `GridDirection` and the scoring patterns `GridPattern`, `CastleAndRoadPattern`, `FieldsPattern`, `MonasteryPattern` |
 | `model.terrain` | `TerrainType`, `TileTerrain` (connections and meeple spots), `RotationDirection` |
 | `model.tile` | `Tile`, `TileType`, `TileStack`, `TileDistribution`, `TileDistributionPreset`, `TileRotation` |
 | `model.ai` | `ArtificialIntelligence`, `RuleBasedAI`, `Difficulty`, moves (`AbstractCarcassonneMove`, `ZeroSumMove`), `RuleBasedComparator`, `TemporaryTile`, `TemporaryMeeple` |
-| `settings` | `GameSettings`, `PlayerColor` |
-| `util` | LRU map, distance measure, image loading, scaling and caching, `ErrorReportingRunnable` |
-| `view` and `view.*` | Swing: `ViewFacade`, `PaintShop`, `main` (board), `secondary` (tile and meeple pickers), `menubar`, `tertiary` (dialogs), `util` |
+| `settings` | `GameSettings`, `PlayerColor` (plain RGB values) |
+| `util` | LRU map, distance measure, `ErrorReportingRunnable` |
+| `view` and `view.*` | Swing: `SwingApplication` (starts the game), `SwingUserInterface` (implements `GameUserInterface`), `PaintShop`, `image` (loading, scaling and caching), `main` (board), `secondary` (tile and meeple pickers), `menubar`, `tertiary` (dialogs), `util` |
 
 Mutable model objects are passed around directly; there is no immutable snapshot of the game.
 
@@ -36,36 +36,26 @@ stateDiagram-v2
 
 States call each other recursively: with only computer players a whole game runs inside one `newRound()` call on the calling thread, which is what the benchmark relies on.
 
-## Where logic depends on the UI
+## Separation of the user interface
 
-| Class | Dependency | Reason |
-|---|---|---|
-| `Tile` | `ImageIcon`, image scaler | `getScaledIcon()` |
-| `TileTerrain` | `java.awt.Point` | arithmetic for the meeple spot centre |
-| `GameSettings` | `Color`, `EventQueue`, `NotifiableView`, `PaintShop` | colours, listeners notified on the EDT, cache reset |
-| `PlayerColor` | `java.awt.Color` | extends `Color` |
-| `ControllerFacade`, `ControllerAdapter` | `GlobalKeyBindingManager` | key bindings in the API |
-| `MainController` | `EventQueue` and the Swing views | builds the UI |
-| `AbstractGameState` and all four states | `ViewFacade`, `MainView`, `GameMessage` | state code updates and queries the UI |
-| `ErrorReportingRunnable`, `ImageLoadingUtil` | `GameMessage` | errors shown as dialogs |
-| `CachedImage`, scalers, caches | AWT images | image handling lives in `util` |
-
-These dependencies are why game logic cannot run without Swing classes on the class path.
+- `MainController` does not create views. `SwingApplication` creates the controller, builds the Swing views around `getFacade()` and then calls `connect(GameUserInterface)`.
+- The states only talk to the user interface through `GameUserInterface`: events such as `showTile`, `showMeeple`, `updateScore` and `showTileSelection`, plus `awaitPresentation()` and `showMessage`. All methods are called from the game logic thread.
+- A human's tile choice is owned by `TileSelection`. The user interface displays it and changes it through `ControllerFacade.requestTileSelection` and `requestTileRotation`.
+- `ArchitectureTest` fails if `control`, `model`, `settings` or `util` import AWT, Swing, `javax.imageio` or the `view` package.
 
 ## Threads and blocking
 
 | Mechanism | Behaviour |
 |---|---|
-| EDT | UI built with `invokeAndWait`; updates scheduled with `ViewFacade.schedule()` |
+| `SwingUserInterface` | Moves every call to the event dispatch thread and counts the scheduled calls |
+| `GameUserInterface.awaitPresentation()` | The Swing implementation waits until the scheduled calls are done; called before an AI move is applied. The default does not wait |
 | `ControllerAdapter` | One single-thread executor runs every UI request and all AI play. An abort is set outside the queue because a queued abort would starve during AI-only play |
-| `ViewFacade.getSelectedTile()` | `invokeAndWait` into the Swing tile view: the game logic asks the UI for state |
-| `ViewFacade.waitUntilIdle()` | Monitor wait until scheduled EDT jobs finish; called before an AI move is applied |
 | AI delay | `Thread.sleep` for `GameSettings.getAIMoveDelay()` (default 400 ms) on the game thread |
-| Dialogs | `JOptionPane` through `GameMessage` |
+| Dialogs | `showMessage` of the user interface (`JOptionPane` through `GameMessage` in Swing) |
 
 ## How the tests avoid the UI
 
-`TestViewFacade` extends `ViewFacade` with Mockito mocks for the views and no-op overrides; `TestGame` builds a `StateExposingStateMachine` directly and sets the AI delay to zero, so states run synchronously on the test thread. `GameRuleChecker` verifies meeple and tile conservation on every state change. The benchmark reuses exactly this setup (see [Benchmark reference](benchmark.md)).
+`TestUserInterface.create(false)` is a `GameUserInterface` that ignores every call; `TestGame` builds a `StateExposingStateMachine` directly and sets the AI delay to zero, so states run synchronously on the test thread. `GameRuleChecker` verifies meeple and tile conservation on every state change. The benchmark reuses exactly this setup (see [Benchmark reference](benchmark.md)).
 
 ## Randomness
 

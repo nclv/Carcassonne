@@ -70,7 +70,7 @@ Seat 0 moves first; the seat table shows how much the turn order matters.
 | `AiBenchmark` | JUnit entry point, reads the properties, writes the files |
 | `BenchmarkConfig` | Configuration record and seating rotation |
 | `BenchmarkRunner` | Runs games on a thread pool with large stacks (turns recurse through the state machine) |
-| `SimulatedGame` | Plays one game with `StateExposingStateMachine` and `TestViewFacade` (no UI, no delay) |
+| `SimulatedGame` | Plays one game with `StateExposingStateMachine` and `TestUserInterface` (no UI, no delay) |
 | `SeatDispatchingAI` | The state machine accepts one AI for all computer players; this adapter forwards each call to the AI of the moving seat and measures thinking time |
 | `Contestants`, `Contestant` | Registry and factory type |
 | `GreedyAI`, `RandomMoveAI` | Baselines |
