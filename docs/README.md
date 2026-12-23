@@ -9,6 +9,8 @@ Notes for working on [tsaglam/Carcassonne](https://github.com/tsaglam/Carcassonn
 ## How-to guides
 
 - [Run the game](how-to/run-the-game.md): for someone who knows nothing about Java
+- [Play with friends over the internet](how-to/play-online.md): host or join a game with a short code
+- [Deploy the relay](how-to/deploy-the-relay.md): run your own relay on Cloudflare or on your computer
 - [Package the game as a portable Windows folder](how-to/package-the-game.md)
 - [Make a release](how-to/make-a-release.md)
 - [Run an AI benchmark](how-to/run-an-ai-benchmark.md)
@@ -26,7 +28,11 @@ Notes for working on [tsaglam/Carcassonne](https://github.com/tsaglam/Carcassonn
 - [The rule-based AI](reference/rule-based-ai.md)
 - [Rules: this game versus the official game](reference/rules-vs-official-game.md)
 - [Architecture map](reference/architecture-map.md)
+- [The relay](reference/relay.md): the Cloudflare Worker, its routes, secrets and configuration
+- [Multiplayer protocol](reference/multiplayer-protocol.md): the formats of every layer
+- [Cryptography inventory](reference/cryptography-inventory.md): every primitive that remote play uses
 
 ## Explanation
 
 - [About measuring AI strength](explanation/measuring-ai-strength.md)
+- [How remote play works and how it is secured](explanation/multiplayer-security.md)

@@ -1,6 +1,6 @@
 # Use and audit the hardened Maven setup
 
-`tools\mvnh.cmd` is the only way Maven is run in this repository. It follows the JVM supply-chain guideline of the security requirements repository where a developer machine can.
+`tools\mvnh.cmd` is the only way Maven is run in this repository. It applies the usual JVM supply-chain precautions where a developer machine can.
 
 ## What it enforces
 
