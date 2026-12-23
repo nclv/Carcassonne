@@ -19,6 +19,7 @@ import carcassonne.util.Messages;
  */
 public class StateManning extends AbstractGameState {
     private final boolean[] noMeeplesNotification;
+    private Tile takenOverTile; // the tile of a human whose turn the computer finishes, which the computer has no move for
 
     /**
      * Constructor of the state.
@@ -55,6 +56,23 @@ public class StateManning extends AbstractGameState {
     @Override
     public void placeTile(int x, int y) {
         // do nothing.
+    }
+
+    @Override
+    public void takeOverWithComputer(int playerNumber) {
+        boolean waiting = isTurnOf(playerNumber) && !round.getActivePlayer().isComputerControlled();
+        if (waiting) {
+            takenOverTile = getTileSelection().getSelected();
+        }
+        super.takeOverWithComputer(playerNumber);
+        if (waiting) {
+            skipPlacingMeeple(); // the human who was asked for a meeple is gone: the turn ends without one
+        }
+    }
+
+    @Override
+    protected Tile getSelectedTile() {
+        return takenOverTile != null ? takenOverTile : super.getSelectedTile();
     }
 
     @Override
@@ -105,6 +123,7 @@ public class StateManning extends AbstractGameState {
     private void startNextTurn() {
         getRecorder().turnEnded();
         processGridPatterns();
+        takenOverTile = null;
         if (round.isOver()) {
             changeState(StateGameOver.class);
         } else {

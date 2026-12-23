@@ -57,6 +57,15 @@ public class StatePlacing extends AbstractGameState {
     }
 
     @Override
+    public void takeOverWithComputer(int playerNumber) {
+        boolean waiting = isTurnOf(playerNumber) && !round.getActivePlayer().isComputerControlled();
+        super.takeOverWithComputer(playerNumber);
+        if (waiting) {
+            placeTileWithAI(round.getActivePlayer()); // the human who was asked for a tile is gone
+        }
+    }
+
+    @Override
     public void selectTile(int index) {
         if (!round.getActivePlayer().isComputerControlled() && getTileSelection().select(index)) {
             userInterface.updateTileSelection(getTileSelection().getSelectedIndex());

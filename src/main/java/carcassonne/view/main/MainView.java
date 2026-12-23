@@ -25,6 +25,7 @@ import carcassonne.view.GlobalKeyBindingManager;
 import carcassonne.view.NotifiableView;
 import carcassonne.view.PaintShop;
 import carcassonne.view.menubar.MainMenuBar;
+import carcassonne.view.menubar.MultiplayerActions;
 import carcassonne.view.menubar.Scoreboard;
 import carcassonne.view.util.LookAndFeelUtil;
 import carcassonne.view.util.ZoomConfig;
@@ -42,6 +43,7 @@ public class MainView extends JFrame implements NotifiableView {
 
     // FIELDS:
     private final ControllerFacade controller;
+    private final MultiplayerActions multiplayer;
     private GlobalKeyBindingManager keyBindings;
     private Player currentPlayer;
     private int gridHeight;
@@ -50,14 +52,17 @@ public class MainView extends JFrame implements NotifiableView {
     private TileLayer tileLayer;
     private MainMenuBar menu;
     private LayeredScrollPane scrollPane;
+    private ChatPanel chatPanel;
     private int zoomLevel;
 
     /**
      * Constructor of the main view. creates the view, menu bar, and scoreboard.
      * @param controller sets the connection to the game controller.
+     * @param multiplayer tells what the multiplayer menu does, and whether this is the window of a remote player.
      */
-    public MainView(ControllerFacade controller) {
+    public MainView(ControllerFacade controller, MultiplayerActions multiplayer) {
         this.controller = controller;
+        this.multiplayer = multiplayer;
         gridWidth = controller.getSettings().getGridWidth();
         gridHeight = controller.getSettings().getGridHeight();
         zoomLevel = ZoomConfig.DEFAULT_LEVEL.pixels();
@@ -120,6 +125,46 @@ public class MainView extends JFrame implements NotifiableView {
      */
     public void resetMenuState() {
         menu.enableStart(); // TODO (MEDIUM) [UI] Find better solution.
+    }
+
+    /**
+     * Tells the menu that the host is setting up a game with remote players, in which the round must not be started from
+     * the menu, or that this has ended.
+     * @param pending is true while the setup is going on.
+     */
+    public void setHostingPending(boolean pending) {
+        menu.setHostingPending(pending);
+    }
+
+    /**
+     * Shows the chat of the game with remote players below the board.
+     * @param sender receives the text that the user writes.
+     */
+    public void startChat(java.util.function.Consumer<String> sender) {
+        chatPanel.connect(sender);
+    }
+
+    /**
+     * Hides the chat.
+     */
+    public void endChat() {
+        chatPanel.disconnect();
+    }
+
+    /**
+     * Adds a message to the chat. Call it on the event dispatch thread.
+     * @param sender is the number of the player of the seat, or the number of the host or of the game itself.
+     * @param text is the text of the message.
+     */
+    public void showChat(int sender, String text) {
+        chatPanel.append(sender, text);
+    }
+
+    /**
+     * Tells the menu that the host has started the round, as the menu does when the round starts from there.
+     */
+    public void roundStartedByHost() {
+        menu.roundStarted();
     }
 
     /**
@@ -318,14 +363,16 @@ public class MainView extends JFrame implements NotifiableView {
     private void buildFrame() {
         tileLayer = new TileLayer(controller, gridHeight, gridWidth, zoomLevel);
         meepleLayer = new MeepleLayer(controller, gridWidth, gridHeight, zoomLevel);
-        menu = new MainMenuBar(controller, this);
+        menu = new MainMenuBar(controller, this, multiplayer);
         setJMenuBar(menu);
-        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(multiplayer.isRemotePlayer() ? WindowConstants.DISPOSE_ON_CLOSE : WindowConstants.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
         scrollPane = LookAndFeelUtil.createModifiedScrollPane();
         scrollPane.addLayers(meepleLayer, tileLayer);
         scrollPane.addZoomListener(() -> zoomIn(FAST), () -> zoomOut(FAST));
         add(scrollPane, BorderLayout.CENTER);
+        chatPanel = new ChatPanel(controller.getSettings());
+        add(chatPanel, BorderLayout.SOUTH);
         setMinimumSize(MINIMAL_WINDOW_SIZE);
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         int width = (int) Math.max(screenSize.width * DEFAULT_SIZE_RATIO, MINIMAL_WINDOW_SIZE.getWidth());

@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.OptionalInt;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntPredicate;
 
@@ -86,6 +87,24 @@ public class ControllerAdapter implements ControllerFacade {
     @Override
     public void requestSkip() {
         runInBackground(controller::requestSkip);
+    }
+
+    /**
+     * Lets the computer play a seat for the rest of the round, on the game logic thread.
+     * @param seat is the number of the player of the seat.
+     */
+    void takeOverWithComputer(int seat) {
+        runInBackground(() -> controller.applyTakeOver(seat));
+    }
+
+    /**
+     * Brings a returning remote player up to date and gives the seat back, on the game logic thread.
+     * @param seat is the number of the player of the seat.
+     * @param snapshot receives the situation of the game.
+     * @param attach connects the live events and tells whether that worked.
+     */
+    void returnSeat(int seat, GameUserInterface snapshot, BooleanSupplier attach) {
+        runInBackground(() -> controller.applyReturn(seat, snapshot, attach));
     }
 
     @Override

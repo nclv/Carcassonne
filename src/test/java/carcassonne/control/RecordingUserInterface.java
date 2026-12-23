@@ -1,23 +1,24 @@
 package carcassonne.control;
 
 import java.lang.reflect.Proxy;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 import carcassonne.model.Player;
 
 /**
- * A user interface for tests that remembers the events it received.
+ * A user interface for tests that remembers the events it received. The lists can be read from another thread while
+ * events arrive.
  */
 final class RecordingUserInterface {
-    final List<String> calls = new ArrayList<>();
-    final List<Integer> tileSelectionOwners = new ArrayList<>();
-    final List<Integer> meepleSelectionOwners = new ArrayList<>();
-    final Set<List<Integer>> freeSpots = new LinkedHashSet<>();
-    final List<String> messages = new ArrayList<>();
-    int tilesShown;
+    final List<String> calls = new CopyOnWriteArrayList<>();
+    final List<Integer> tileSelectionOwners = new CopyOnWriteArrayList<>();
+    final List<Integer> meepleSelectionOwners = new CopyOnWriteArrayList<>();
+    final Set<List<Integer>> freeSpots = new CopyOnWriteArraySet<>();
+    final List<String> messages = new CopyOnWriteArrayList<>();
+    volatile int tilesShown;
     final GameUserInterface userInterface;
 
     RecordingUserInterface() {

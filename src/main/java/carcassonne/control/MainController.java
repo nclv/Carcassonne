@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntPredicate;
 
 import carcassonne.control.replay.GameRecord;
@@ -241,6 +242,42 @@ public class MainController implements ControllerFacade {
             return state.getActivePlayerNumber();
         }
         return OptionalInt.empty();
+    }
+
+    /**
+     * Lets the computer play a seat for the rest of the round, because its remote player left. The request runs on the game
+     * logic thread, so it may be called from any thread. If it is the turn of that seat, the computer plays it at once.
+     * @param seat is the number of the player of the seat.
+     */
+    public void takeOverSeat(int seat) {
+        facade.takeOverWithComputer(seat);
+    }
+
+    // runs on the game logic thread
+    void applyTakeOver(int seat) {
+        stateMachine().getCurrentState().takeOverWithComputer(seat);
+    }
+
+    /**
+     * Brings a remote player who comes back up to date and gives the seat back to that player from the next turn on. Until
+     * then the computer goes on playing it. The request runs on the game logic thread, so no event of the game falls
+     * between the report of the situation and the start of the live events.
+     * @param seat is the number of the player of the seat.
+     * @param snapshot receives a report of the situation of the game.
+     * @param attach is called right after the report and connects the live events. It tells whether that worked, which it
+     * does not if the player is gone again, and then the seat stays with the computer.
+     */
+    public void returnSeat(int seat, GameUserInterface snapshot, BooleanSupplier attach) {
+        facade.returnSeat(seat, snapshot, attach);
+    }
+
+    // runs on the game logic thread
+    void applyReturn(int seat, GameUserInterface snapshot, BooleanSupplier attach) {
+        AbstractGameState state = stateMachine().getCurrentState();
+        state.describeTo(snapshot);
+        if (attach.getAsBoolean()) {
+            state.handBackToHuman(seat);
+        }
     }
 
     private StateMachine stateMachine() {

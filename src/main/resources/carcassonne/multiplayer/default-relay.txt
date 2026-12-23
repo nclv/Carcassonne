@@ -1,0 +1,2 @@
+# The host name of the relay that this version of the game uses when the player has not chosen one, for example
+# carcassonne-relay.example.workers.dev. Leave it empty if there is none: the players then type the address once.

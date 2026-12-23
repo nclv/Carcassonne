@@ -1,6 +1,7 @@
 package carcassonne.testutils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import carcassonne.multiplayer.Link;
@@ -11,8 +12,8 @@ import carcassonne.multiplayer.LinkListener;
  * thread, and every end remembers what it sent.
  */
 public final class MemoryLink implements Link {
-    private final List<String> sent = new ArrayList<>();
-    private final List<String> early = new ArrayList<>();
+    private final List<String> sent = Collections.synchronizedList(new ArrayList<>());
+    private final List<String> early = Collections.synchronizedList(new ArrayList<>());
     private MemoryLink peer;
     private volatile LinkListener listener;
     private volatile boolean closed;

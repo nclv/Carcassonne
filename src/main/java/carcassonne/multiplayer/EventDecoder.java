@@ -66,6 +66,18 @@ public final class EventDecoder {
         }
     }
 
+    /**
+     * Remembers the name of a seat that the host told in a chat message, before the game tells the names.
+     * @param seat is the number of the player of the seat.
+     * @param received is the name as the host wrote it, which is cleaned.
+     */
+    public void rememberName(int seat, String received) {
+        String name = Admission.cleanName(received);
+        if (!name.isEmpty() && seat >= 0 && seat < GameSettings.MAXIMAL_PLAYERS && !name.equals(settings.getPlayerName(seat))) {
+            settings.setPlayerName(name, seat);
+        }
+    }
+
     private void handle(Fields fields) {
         String command = fields.command();
         switch (command) {
@@ -110,6 +122,7 @@ public final class EventDecoder {
                 target.setActivePlayer(player);
             }
             case Commands.REBUILD_SCOREBOARD -> rebuildScoreboard(fields);
+            case Commands.BATCH -> batch(fields);
             case Commands.UPDATE_SCORE -> updateScore(fields);
             case Commands.UPDATE_STACK_SIZE -> {
                 int size = fields.integer(0, MAX_STACK_SIZE);
@@ -143,12 +156,25 @@ public final class EventDecoder {
             }
             case Commands.SHOW_MESSAGE -> {
                 MessageType type = fields.enumeration(MessageType.class);
-                String text = fields.text(0, MAX_MESSAGE_LENGTH);
+                String text = Plain.noMarkup(fields.text(0, MAX_MESSAGE_LENGTH));
                 fields.finish();
                 target.showMessage(type, text);
             }
             default -> throw new ProtocolException("Unknown event: " + command);
         }
+    }
+
+    // each token is one complete event line, which is applied as if it had arrived alone
+    private void batch(Fields fields) {
+        int count = fields.remaining();
+        for (int i = 0; i < count; i++) {
+            String line = fields.text(1, Wire.MAX_LINE_LENGTH);
+            if (line.equals(Commands.BATCH) || line.startsWith(Commands.BATCH + " ")) {
+                throw new ProtocolException("A batch cannot contain a batch.");
+            }
+            accept(line);
+        }
+        fields.finish();
     }
 
     private void rebuildGrid(Fields fields) {
@@ -312,7 +338,8 @@ public final class EventDecoder {
         target.showGameOver(finished);
     }
 
-    private void updateLook(int seat, String name, PlayerColor color) {
+    private void updateLook(int seat, String received, PlayerColor color) {
+        String name = Admission.cleanName(received).isEmpty() ? "?" : Admission.cleanName(received);
         if (!name.equals(settings.getPlayerName(seat))) {
             settings.setPlayerName(name, seat);
         }

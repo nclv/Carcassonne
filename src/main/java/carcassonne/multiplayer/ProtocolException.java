@@ -7,11 +7,11 @@ public class ProtocolException extends RuntimeException {
     private static final long serialVersionUID = -8309563162277583842L;
 
     /**
-     * Creates the exception.
+     * Creates the exception. The message may quote the other side, so it is made one line without markup.
      * @param message describes the problem.
      */
     public ProtocolException(String message) {
-        super(message);
+        super(Plain.line(message));
     }
 
     /**
@@ -20,6 +20,6 @@ public class ProtocolException extends RuntimeException {
      * @param cause is the underlying exception.
      */
     public ProtocolException(String message, Throwable cause) {
-        super(message, cause);
+        super(Plain.line(message), cause);
     }
 }

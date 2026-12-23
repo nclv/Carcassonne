@@ -16,6 +16,9 @@ public record Limits(int maxPendingLinks, Duration handshakeTimeout, int burstLi
     /** The limits for normal use. */
     public static final Limits DEFAULT = new Limits(8, Duration.ofSeconds(10), 30, 10);
 
+    /** The length of the longest line of the protocol, which every {@link Link} has to carry. */
+    public static final int MAX_LINE_LENGTH = Wire.MAX_LINE_LENGTH;
+
     /**
      * Checks the values.
      */

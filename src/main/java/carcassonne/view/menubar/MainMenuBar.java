@@ -53,9 +53,14 @@ public class MainMenuBar extends JMenuBar {
     private static final String LANGUAGE_RESTART = Messages.get("menu.language.restart");
     private static final String LANGUAGE_SYSTEM = Messages.get("menu.language.system");
     private static final String ABOUT = Messages.get("menu.about");
+    private static final String MULTIPLAYER = Messages.get("menu.multiplayer");
+    private static final String HOST = Messages.get("menu.host");
+    private static final String JOIN = Messages.get("menu.join");
+    private static final String LEAVE = Messages.get("menu.leave");
 
     // STATE:
     private final ControllerFacade controller;
+    private final MultiplayerActions multiplayer;
     private JMenuItem itemAbortRound;
     private JMenuItem itemNewRound;
     private final MainView mainView;
@@ -69,27 +74,50 @@ public class MainMenuBar extends JMenuBar {
      * Simple constructor creating the menu bar.
      * @param controller sets the connection to game the controller.
      * @param mainView is the main view instance.
+     * @param multiplayer tells what the multiplayer menu does, and whether this is the window of a remote player, which
+     * cannot manage the game.
      */
-    public MainMenuBar(ControllerFacade controller, MainView mainView) {
+    public MainMenuBar(ControllerFacade controller, MainView mainView, MultiplayerActions multiplayer) {
         this.controller = controller;
         this.mainView = mainView;
+        this.multiplayer = multiplayer;
         settings = controller.getSettings();
         scoreboard = new Scoreboard(settings, mainView);
         tileDistributionUI = new TileDistributionView(settings);
         playerView = new PlayerSettingsView(settings, scoreboard);
         buildGameMenu();
         buildOptionsMenu();
+        buildMultiplayerMenu();
         buildViewMenu();
         add(new JLabel(LARGE_SPACE));
         add(scoreboard);
     }
 
     /**
-     * Enables the start button and disables the abort button.
+     * Enables the start button and disables the abort button, unless this is the window of a remote player. A round that
+     * ends ends the game with the remote players of a host.
      */
     public void enableStart() {
-        itemNewRound.setEnabled(true);
+        multiplayer.roundEnded();
+        itemNewRound.setEnabled(!multiplayer.isRemotePlayer());
         itemAbortRound.setEnabled(false);
+    }
+
+    /**
+     * Shows that a round has started, as if it was started with the start button.
+     */
+    public void roundStarted() {
+        itemNewRound.setEnabled(false);
+        itemAbortRound.setEnabled(true);
+    }
+
+    /**
+     * Keeps the round from starting from the menu while the host waits for the remote players, because the round would
+     * start without them.
+     * @param pending is true while the host sets up a game with remote players.
+     */
+    public void setHostingPending(boolean pending) {
+        itemNewRound.setEnabled(!pending && !itemAbortRound.isEnabled() && !multiplayer.isRemotePlayer());
     }
 
     /**
@@ -123,6 +151,7 @@ public class MainMenuBar extends JMenuBar {
         itemAbout.addActionListener(_ -> GameMessage.showGameInfo());
         itemNewRound.addActionListener(new NewRoundListener(controller, itemNewRound, itemAbortRound));
         itemAbortRound.addActionListener(new AbortRoundListener(controller, itemNewRound, itemAbortRound));
+        itemAbortRound.addActionListener(_ -> multiplayer.roundEnded());
         JMenu menuGame = new JMenu(GAME);
         menuGame.add(itemNewRound);
         menuGame.add(itemAbortRound);
@@ -135,6 +164,11 @@ public class MainMenuBar extends JMenuBar {
         menuGame.add(itemReplayRecord);
         menuGame.addSeparator();
         menuGame.add(itemAbout);
+        if (multiplayer.isRemotePlayer()) { // the host manages the game
+            itemNewRound.setEnabled(false);
+            itemSaveRecord.setEnabled(false);
+            itemReplayRecord.setEnabled(false);
+        }
         add(menuGame);
     }
 
@@ -187,7 +221,29 @@ public class MainMenuBar extends JMenuBar {
         JMenuItem itemDistribution = new JMenuItem(DISTRIBUTION);
         itemDistribution.addActionListener(_ -> tileDistributionUI.setVisible(true));
         menuOptions.add(itemDistribution);
+        if (multiplayer.isRemotePlayer()) { // the settings are those of the host
+            itemPlayerSettings.setEnabled(false);
+            itemGridSize.setEnabled(false);
+            itemDistribution.setEnabled(false);
+        }
         add(menuOptions);
+    }
+
+    private void buildMultiplayerMenu() {
+        JMenu menuMultiplayer = new JMenu(MULTIPLAYER);
+        if (multiplayer.isRemotePlayer()) {
+            JMenuItem itemLeave = new JMenuItem(LEAVE);
+            itemLeave.addActionListener(_ -> multiplayer.leave());
+            menuMultiplayer.add(itemLeave);
+        } else {
+            JMenuItem itemHost = new JMenuItem(HOST);
+            itemHost.addActionListener(_ -> multiplayer.host(mainView));
+            JMenuItem itemJoin = new JMenuItem(JOIN);
+            itemJoin.addActionListener(_ -> multiplayer.join(mainView));
+            menuMultiplayer.add(itemHost);
+            menuMultiplayer.add(itemJoin);
+        }
+        add(menuMultiplayer);
     }
 
     private void buildViewMenu() {

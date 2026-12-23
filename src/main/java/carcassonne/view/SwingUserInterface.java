@@ -30,6 +30,7 @@ public class SwingUserInterface implements GameUserInterface {
     private final Scoreboard scoreboard;
     private final TileView tileView;
     private GameStatisticsView gameStatistics;
+    private volatile boolean gameOver;
     private int jobCounter;
 
     /**
@@ -50,6 +51,7 @@ public class SwingUserInterface implements GameUserInterface {
 
     @Override
     public void resetGrid() {
+        gameOver = false;
         schedule(mainView::resetGrid);
     }
 
@@ -150,6 +152,7 @@ public class SwingUserInterface implements GameUserInterface {
 
     @Override
     public void showGameOver(Round round) {
+        gameOver = true;
         schedule(mainView::resetMenuState);
         GameMessage.showMessage(Messages.format(GAME_OVER_KEY, round.winningPlayers()));
         schedule(() -> gameStatistics = new GameStatisticsView(mainView, round));
@@ -171,6 +174,14 @@ public class SwingUserInterface implements GameUserInterface {
             case WARNING -> GameMessage.showWarning(text);
             case ERROR -> GameMessage.showError(text);
         }
+    }
+
+    /**
+     * Tells whether the game that was shown last has ended.
+     * @return true after the game over was shown and until the next game starts.
+     */
+    public boolean isGameOver() {
+        return gameOver;
     }
 
     /**

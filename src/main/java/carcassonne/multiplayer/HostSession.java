@@ -13,12 +13,15 @@ import java.util.TreeMap;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 
 import carcassonne.control.ControllerFacade;
+import carcassonne.control.GameUserInterface;
 import carcassonne.control.MainController;
 import carcassonne.control.SeatRoutingUserInterface;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 
 /**
  * The host side of a game with remote seats. The host opens a seat and gets a secret join token for it, tells the token
@@ -27,17 +30,29 @@ import carcassonne.settings.GameSettings;
  * <ul>
  * <li>A connection has to introduce itself with a valid token within a time limit, or it is closed. Only a few
  * connections may wait for an introduction at the same time.</li>
- * <li>A token is secret, random (256 bits), compared in constant time, works for one seat and is used up when its
- * connection ends: a seat cannot be rejoined, because the client of a game that is running cannot catch up.</li>
+ * <li>A token is secret, random (256 bits), compared in constant time and works for one seat. Before the game starts it
+ * is used up when its connection ends. In a game that is running it stays valid, so that the player can come back, see
+ * below.</li>
  * <li>Every connection has a limit for the number of lines per second. Any invalid line closes the connection.</li>
- * <li>Seats can only be joined before the first round starts.</li>
+ * <li>New seats can only be joined before the first round starts.</li>
+ * <li>Players can chat: the host decides who the sender is, cleans every text, and limits how fast a player can
+ * write.</li>
  * </ul>
- * When a remote player leaves, the seat becomes local again, see {@link SessionListener#left}.
+ * When a remote player leaves before the game starts, the seat can be opened again. When a player leaves a game that is
+ * running, the game goes on without a pause and the computer plays the seat, see {@link HostGame#seatLeft}. The player
+ * can come back with the same token: the host reports the situation of the game in a few lines, and the player plays
+ * again from the next turn on, see {@link HostGame#seatReturned}. A connection that shows the token of a seat which
+ * still has a connection replaces it, because the old one may be dead without the host having noticed yet.
  */
 public final class HostSession {
     private static final int TOKEN_BYTES = 32;
     private static final int MAX_TOKEN_LENGTH = 128;
     private static final int MAX_VERSION = 1_000;
+    private static final int CHAT_BURST = 5;
+    private static final int CHAT_PER_SECOND = 1;
+    private static final int BATCH_MAX_LINES = Wire.MAX_TOKENS - 1;
+    private static final int BATCH_MAX_CHARS = 7_000;
+    private static final int BATCH_MAX_TOKEN = 3_000;
 
     private final HostGame game;
     private final SeatRoutingUserInterface router;
@@ -53,6 +68,7 @@ public final class HostSession {
     private final Set<Connection> connections = new HashSet<>(); // guarded by lock
     private int pending; // guarded by lock
     private boolean started; // guarded by lock
+    private boolean closing; // guarded by lock
 
     /**
      * Creates the session.
@@ -94,6 +110,16 @@ public final class HostSession {
             @Override
             public void startRound() {
                 controller.getFacade().requestNewRound();
+            }
+
+            @Override
+            public void seatLeft(int seat) {
+                controller.takeOverSeat(seat);
+            }
+
+            @Override
+            public void seatReturned(int seat, GameUserInterface snapshot, BooleanSupplier attach) {
+                controller.returnSeat(seat, snapshot, attach);
             }
         };
         return new HostSession(game, router, controller.getSettings(), timer, Limits.DEFAULT, System::nanoTime, listener);
@@ -195,15 +221,39 @@ public final class HostSession {
     }
 
     /**
-     * Closes every connection and every seat.
+     * Closes every connection and every seat. The game does not continue for the players that are disconnected like this:
+     * the computer does not take over, because the host ends the game with them.
      */
     public void close() {
         List<Connection> open;
         synchronized (lock) {
+            closing = true;
             open = new ArrayList<>(connections);
             seats.clear();
         }
         open.forEach(it -> it.close("The host closed the session."));
+    }
+
+    /**
+     * Writes a message in the chat of the game as the host.
+     * @param text is the text, which is cleaned and cut.
+     */
+    public void say(String text) {
+        Chat.clean(text).ifPresent(it -> broadcastChat(Chat.HOST, it));
+    }
+
+    private void broadcastChat(int sender, String text) {
+        List<Object> tokens = new ArrayList<>(List.of(Commands.CHAT_MESSAGE, sender, text));
+        if (sender != Chat.GAME) {
+            tokens.add(settings.getPlayerName(sender == Chat.HOST ? 0 : sender)); // the game only tells the names when it starts
+        }
+        String line = Wire.join(tokens);
+        List<Connection> active;
+        synchronized (lock) {
+            active = connections.stream().filter(it -> it.state == State.ACTIVE).toList();
+        }
+        active.forEach(it -> it.link.send(line));
+        listener.chat(sender, text);
     }
 
     private static final class OpenSeat {
@@ -226,6 +276,7 @@ public final class HostSession {
     private final class Connection implements LinkListener {
         private final Link link;
         private final RateLimiter rateLimiter;
+        private final RateLimiter chatLimiter;
         private ScheduledFuture<?> timeout; // guarded by lock
         private State state = State.PENDING; // guarded by lock
         private int seat = -1; // guarded by lock
@@ -234,6 +285,7 @@ public final class HostSession {
         private Connection(Link link) {
             this.link = link;
             rateLimiter = new RateLimiter(limits.burstLines(), limits.linesPerSecond(), nanoClock);
+            chatLimiter = new RateLimiter(CHAT_BURST, CHAT_PER_SECOND, nanoClock);
         }
 
         @Override
@@ -252,7 +304,11 @@ public final class HostSession {
                 if (current == State.PENDING) {
                     introduce(line);
                 } else if (current == State.ACTIVE) {
-                    decoder.accept(line);
+                    if (line.startsWith(Commands.CHAT + " ")) {
+                        chat(line);
+                    } else {
+                        decoder.accept(line);
+                    }
                 }
             } catch (ProtocolException exception) {
                 close("Protocol error: " + exception.getMessage());
@@ -277,11 +333,16 @@ public final class HostSession {
                 return;
             }
             int joined = -1;
+            boolean returning = false;
+            Connection replaced = occupantOf(token);
+            if (replaced != null && replaced != this) {
+                replaced.close("The player connected again."); // the computer takes the seat first, and is told to hand it back below
+            }
             synchronized (lock) {
                 OpenSeat match = null;
                 for (OpenSeat open : seats.values()) { // compares with every seat, so the time does not tell which one matches
                     boolean same = MessageDigest.isEqual(open.token, token);
-                    if (same && open.connection == null && match == null && !started) {
+                    if (same && open.connection == null && match == null) {
                         match = open;
                     }
                 }
@@ -295,7 +356,10 @@ public final class HostSession {
                     }
                     requests = new RequestDecoder(game.remoteSeat(seat));
                     link.send(Wire.join(List.of(Commands.WELCOME, seat)));
-                    router.attachRemote(seat, new EventEncoder(link::send, settings));
+                    returning = started;
+                    if (!returning) {
+                        router.attachRemote(seat, new EventEncoder(link::send, settings));
+                    }
                     joined = seat;
                 }
             }
@@ -303,6 +367,90 @@ public final class HostSession {
                 reject(Commands.REJECT_DENIED);
             } else {
                 listener.joined(joined);
+                if (returning) {
+                    comeBack(joined);
+                }
+            }
+        }
+
+        // the connection of the seat that is open for this token and active, in a game that is running
+        private Connection occupantOf(byte[] token) {
+            synchronized (lock) {
+                if (!started) {
+                    return null;
+                }
+                for (OpenSeat open : seats.values()) {
+                    if (MessageDigest.isEqual(open.token, token) && open.connection != null) {
+                        return open.connection;
+                    }
+                }
+                return null;
+            }
+        }
+
+        // brings the player up to date and connects the live events, with no event of the game in between
+        private void comeBack(int returned) {
+            List<String> report = new ArrayList<>();
+            EventEncoder live = new EventEncoder(link::send, settings);
+            game.seatReturned(returned, new EventEncoder(report::add, settings), () -> {
+                synchronized (lock) {
+                    OpenSeat open = seats.get(returned);
+                    if (state != State.ACTIVE || open == null || open.connection != this) {
+                        return false; // the player is gone again, and the computer keeps the seat
+                    }
+                    sendInBatches(report);
+                    router.attachRemote(returned, live);
+                    return true;
+                }
+            });
+            broadcastChat(Chat.GAME, Messages.format("net.chat.back", settings.getPlayerName(returned)));
+        }
+
+        private void sendInBatches(List<String> lines) {
+            List<String> group = new ArrayList<>();
+            int size = 0;
+            for (String line : lines) {
+                int length = Wire.encode(line).length() + 1;
+                if (length > BATCH_MAX_TOKEN) {
+                    sendBatch(group);
+                    group = new ArrayList<>();
+                    size = 0;
+                    link.send(line); // too long to be inside another line
+                    continue;
+                }
+                if (group.size() == BATCH_MAX_LINES || size + length > BATCH_MAX_CHARS) {
+                    sendBatch(group);
+                    group = new ArrayList<>();
+                    size = 0;
+                }
+                group.add(line);
+                size += length;
+            }
+            sendBatch(group);
+        }
+
+        private void sendBatch(List<String> group) {
+            if (group.size() == 1) {
+                link.send(group.getFirst());
+            } else if (!group.isEmpty()) {
+                List<String> tokens = new ArrayList<>();
+                tokens.add(Commands.BATCH);
+                tokens.addAll(group);
+                link.send(Wire.join(tokens));
+            }
+        }
+
+        private void chat(String line) {
+            Fields fields = new Fields(line);
+            fields.command();
+            String text = fields.text(1, Chat.MAX_RAW_LENGTH);
+            fields.finish();
+            int sender;
+            synchronized (lock) {
+                sender = seat;
+            }
+            if (chatLimiter.tryAcquire()) { // a player who writes too fast is not heard, and not disconnected
+                Chat.clean(text).ifPresent(it -> broadcastChat(sender, it));
             }
         }
 
@@ -323,6 +471,7 @@ public final class HostSession {
 
         private void close(String reason) {
             int left = -1;
+            boolean takeOver = false;
             synchronized (lock) {
                 if (state == State.CLOSED) {
                     return;
@@ -331,9 +480,14 @@ public final class HostSession {
                     pending--;
                 } else {
                     left = seat;
+                    takeOver = started && !closing;
                     OpenSeat open = seats.get(seat);
                     if (open != null && open.connection == this) {
-                        seats.remove(seat); // the token is used up
+                        if (takeOver) {
+                            open.connection = null; // the seat stays valid for the player to come back
+                        } else {
+                            seats.remove(seat); // the token is used up
+                        }
                     }
                     router.detachRemote(seat);
                 }
@@ -346,6 +500,10 @@ public final class HostSession {
             link.close();
             if (left >= 0) {
                 listener.left(left, reason);
+                if (takeOver) {
+                    game.seatLeft(left);
+                    broadcastChat(Chat.GAME, Messages.format("net.chat.left", settings.getPlayerName(left)));
+                }
             }
         }
     }

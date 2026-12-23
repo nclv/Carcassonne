@@ -40,12 +40,19 @@ final class Commands {
     static final String CLOSE_GAME_OVER = "closeGameOver";
     static final String SHOW_MESSAGE = "showMessage";
 
+    // several events in one line, which brings a player who returns to a running game up to date in a few lines
+    static final String BATCH = "batch";
+
     // requests:
     static final String PLACE_TILE = "placeTile";
     static final String SELECT_TILE = "selectTile";
     static final String ROTATE_TILE = "rotateTile";
     static final String PLACE_MEEPLE = "placeMeeple";
     static final String SKIP = "skip";
+
+    // chat: a request from a seat, and the event that the host sends to every seat
+    static final String CHAT = "chat";
+    static final String CHAT_MESSAGE = "chatMessage";
 
     private Commands() {
         // private constructor ensures non-instantiability!

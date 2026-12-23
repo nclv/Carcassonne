@@ -23,6 +23,7 @@ public class Round {
     private Player[] players;
     private final int playerCount;
     private final TileStack tileStack;
+    private final boolean[] handBackAtNextTurn = new boolean[GameSettings.MAXIMAL_PLAYERS];
 
     /**
      * Simple constructor that creates the grid, the tile stack and the players.
@@ -104,6 +105,30 @@ public class Round {
      */
     public void nextTurn() {
         activePlayerIndex = ++activePlayerIndex % players.length;
+        for (int i = 0; i < players.length; i++) {
+            if (handBackAtNextTurn[i]) {
+                handBackAtNextTurn[i] = false;
+                players[i].setComputerControlled(false);
+            }
+        }
+    }
+
+    /**
+     * Lets a player that the computer plays for the moment, because the human left, be played by the human again from the
+     * next turn on. The turn that is going on is finished by the computer.
+     * @param playerNumber is the number of the player.
+     */
+    public void handBackAtNextTurn(int playerNumber) {
+        handBackAtNextTurn[playerNumber] = true;
+    }
+
+    /**
+     * Lets the computer play a player for the rest of the round and cancels a hand back that was planned.
+     * @param playerNumber is the number of the player.
+     */
+    public void giveToComputer(int playerNumber) {
+        handBackAtNextTurn[playerNumber] = false;
+        players[playerNumber].setComputerControlled(true);
     }
 
     /**

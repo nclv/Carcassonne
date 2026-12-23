@@ -23,7 +23,7 @@ public class Player {
     private Map<TerrainType, Integer> terrainSpecificScores;
     private final GameSettings settings;
     private final List<Tile> handOfTiles;
-    private final boolean computerControlled;
+    private volatile boolean computerControlled;
     private final List<Meeple> placedMeeples;
 
     /**
@@ -208,5 +208,13 @@ public class Player {
      */
     public boolean isComputerControlled() {
         return computerControlled;
+    }
+
+    /**
+     * Hands the player over to the computer or back, for the rest of the round. A new round reads the settings again.
+     * @param computerControlled is true if the computer plays this player.
+     */
+    public void setComputerControlled(boolean computerControlled) {
+        this.computerControlled = computerControlled;
     }
 }

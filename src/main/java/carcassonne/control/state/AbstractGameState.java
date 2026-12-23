@@ -1,7 +1,12 @@
 package carcassonne.control.state;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.OptionalInt;
 import java.util.Random;
+import java.util.Set;
 
 import carcassonne.control.GameUserInterface;
 import carcassonne.control.replay.GameRecorder;
@@ -97,6 +102,78 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
      */
     public OptionalInt getActivePlayerNumber() {
         return round == null ? OptionalInt.empty() : OptionalInt.of(round.getActivePlayer().getNumber());
+    }
+
+    /**
+     * Lets the computer play a player for the rest of the round, for example because a remote player left. The states that
+     * wait for a human move play the turn of the player at once.
+     * @param playerNumber is the number of the player.
+     */
+    public void takeOverWithComputer(int playerNumber) {
+        if (round != null && playerNumber >= 0 && playerNumber < round.getPlayerCount()) {
+            round.giveToComputer(playerNumber);
+        }
+    }
+
+    /**
+     * Lets a player who was taken over by the computer be played by the human again, from the next turn on. The computer
+     * finishes the turn that is going on.
+     * @param playerNumber is the number of the player.
+     */
+    public void handBackToHuman(int playerNumber) {
+        if (round != null && playerNumber >= 0 && playerNumber < round.getPlayerCount()) {
+            round.handBackAtNextTurn(playerNumber);
+        }
+    }
+
+    /**
+     * Reports the public situation of the round to a user interface that has not seen the game so far: the scoreboard, the
+     * tiles in an order in which each one touches an earlier one, the free spots next to them, the meeples, the scores, the
+     * stack size and whose turn it is. Nothing that a player keeps hidden is reported.
+     * @param target is the user interface to bring up to date.
+     */
+    public void describeTo(GameUserInterface target) {
+        if (round == null) {
+            return;
+        }
+        target.rebuildScoreboard(round.getPlayerCount());
+        Set<GridSpot> placed = new LinkedHashSet<>();
+        Deque<GridSpot> queue = new ArrayDeque<>();
+        queue.add(grid.getFoundation());
+        while (!queue.isEmpty()) {
+            GridSpot spot = queue.poll();
+            if (spot.isOccupied() && placed.add(spot)) {
+                target.showTile(spot.getTile(), spot.getX(), spot.getY());
+                queue.addAll(grid.getNeighbors(spot, false, GridDirection.directNeighbors()));
+            }
+        }
+        Set<GridSpot> free = new HashSet<>();
+        for (GridSpot spot : placed) {
+            for (GridSpot neighbor : grid.getNeighbors(spot, true, GridDirection.directNeighbors())) {
+                if (neighbor.isFree() && free.add(neighbor)) {
+                    target.highlightFreeSpot(neighbor.getX(), neighbor.getY());
+                }
+            }
+        }
+        for (GridSpot spot : placed) {
+            if (spot.getTile().hasMeeple()) {
+                target.showMeeple(spot.getTile(), spot.getTile().getMeeple().getPosition(), spot.getTile().getMeeple().getOwner());
+            }
+        }
+        for (int seat = 0; seat < round.getPlayerCount(); seat++) {
+            target.updateScore(round.getPlayer(seat)); // after the meeples, which the receiver counts
+        }
+        target.updateStackSize(tileStack.getSize());
+        target.setActivePlayer(round.getActivePlayer());
+    }
+
+    /**
+     * Tells whether it is the turn of a player.
+     * @param playerNumber is the number of the player.
+     * @return true if the player is the active player of a round.
+     */
+    protected boolean isTurnOf(int playerNumber) {
+        return round != null && round.getActivePlayer().getNumber() == playerNumber;
     }
 
     /**

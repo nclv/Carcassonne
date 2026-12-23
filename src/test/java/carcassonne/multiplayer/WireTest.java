@@ -13,6 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import carcassonne.control.ControllerFacade;
+import carcassonne.model.terrain.TerrainType;
 import carcassonne.settings.GameSettings;
 import carcassonne.testutils.TestUserInterface;
 
@@ -27,7 +28,7 @@ class WireTest {
             Commands.UPDATE_SCORE, Commands.UPDATE_STACK_SIZE, Commands.DISABLE_SCOREBOARD, Commands.SHOW_TILE_SELECTION,
             Commands.UPDATE_TILE_SELECTION, Commands.HIDE_TILE_SELECTION, Commands.SHOW_MEEPLE_SELECTION, Commands.HIDE_MEEPLE_SELECTION,
             Commands.SHOW_GAME_OVER, Commands.CLOSE_GAME_OVER, Commands.SHOW_MESSAGE, Commands.PLACE_TILE, Commands.SELECT_TILE, Commands.ROTATE_TILE,
-            Commands.PLACE_MEEPLE, Commands.SKIP);
+            Commands.PLACE_MEEPLE, Commands.SKIP, Commands.BATCH);
     private static final List<String> WORDS = List.of("0", "1", "2", "3", "4", "5", "9", "98", "99", "100", "-1", "2147483648", "true", "false", "UP",
             "TILTED_RIGHT", "UPSIDE_DOWN", "TILTED_LEFT", "Null", "Road", "CastleCenter", "RoadCurve", "NORTH", "CENTER", "LEFT", "RIGHT", "INFO",
             "WARNING", "ERROR", "~", "x", "%41", "%", "%G0", "255", "256", "1000000", "1000001");
@@ -75,6 +76,33 @@ class WireTest {
         assertThrows(ProtocolException.class, () -> Wire.split("a".repeat(Wire.MAX_TOKEN_LENGTH + 1)));
         assertThrows(ProtocolException.class, () -> Wire.split("a".repeat(Wire.MAX_LINE_LENGTH + 1)));
         assertThrows(ProtocolException.class, () -> Wire.split(" ".repeat(Wire.MAX_LINE_LENGTH)));
+    }
+
+    @Test
+    @DisplayName("Names and messages from another computer arrive without angle brackets, so Swing cannot show them as a web page")
+    void testNoMarkupFromTheNetwork() {
+        GameSettings settings = new GameSettings();
+        EventDecoder decoder = new EventDecoder(TestUserInterface.create(false), settings);
+        List<Object> scoreboard = new ArrayList<>(List.of(Commands.REBUILD_SCOREBOARD, 2, 9, 9, true, true, true));
+        for (int i = 0; i < TerrainType.basicTerrain().size(); i++) {
+            scoreboard.add(true);
+        }
+        scoreboard.addAll(List.of("<html><img src=x>Ann", 1, 2, 3, "<<>>", 4, 5, 6));
+        decoder.accept(Wire.join(scoreboard));
+        assertEquals("htmlimg src=xAnn", settings.getPlayerName(0));
+        assertEquals("?", settings.getPlayerName(1));
+    }
+
+    @Test
+    @DisplayName("A batch applies its events one after the other, cannot hold a batch, and a bad event in it is a protocol error")
+    void testBatch() {
+        EventDecoder decoder = new EventDecoder(TestUserInterface.create(false), new GameSettings());
+        String stack = Wire.join(List.of(Commands.UPDATE_STACK_SIZE, 5));
+        assertDoesNotThrow(() -> decoder.accept(Wire.join(List.of(Commands.BATCH, stack, stack))));
+        assertThrows(ProtocolException.class, () -> decoder.accept(Wire.join(List.of(Commands.BATCH, Wire.join(List.of(Commands.BATCH, stack))))));
+        assertThrows(ProtocolException.class, () -> decoder.accept(Wire.join(List.of(Commands.BATCH, stack, "bogus"))));
+        assertThrows(ProtocolException.class,
+                () -> decoder.accept(Wire.join(List.of(Commands.BATCH, stack, Wire.join(List.of(Commands.PLACE_TILE, 1, 1))))));
     }
 
     @Test

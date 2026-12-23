@@ -62,6 +62,11 @@ final class Fields {
         return token;
     }
 
+    /** Tells how many tokens are left. */
+    int remaining() {
+        return tokens.size() - position;
+    }
+
     /** Checks that the message has no tokens left. */
     void finish() {
         if (position != tokens.size()) {
