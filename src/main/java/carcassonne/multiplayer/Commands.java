@@ -5,6 +5,16 @@ package carcassonne.multiplayer;
  * seat to the host.
  */
 final class Commands {
+    /** The version of the protocol. A host and a client only play together if they have the same one. */
+    static final int PROTOCOL_VERSION = 1;
+
+    // introduction:
+    static final String HELLO = "hello";
+    static final String WELCOME = "welcome";
+    static final String REJECT = "reject";
+    static final String REJECT_VERSION = "version";
+    static final String REJECT_DENIED = "denied";
+
     // events:
     static final String RESET_GRID = "resetGrid";
     static final String REBUILD_GRID = "rebuildGrid";

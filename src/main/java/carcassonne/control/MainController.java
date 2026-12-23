@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.IntPredicate;
 
 import carcassonne.control.replay.GameRecord;
 import carcassonne.control.replay.GameReplay;
@@ -66,6 +67,26 @@ public class MainController implements ControllerFacade {
      */
     public ControllerFacade getFacade() {
         return facade;
+    }
+
+    /**
+     * Returns the view for the user interface of the host in a game with remote seats. It runs on the game logic thread
+     * like {@link #getFacade()}, but ignores the requests that come in the turn of a remote seat.
+     * @param remoteSeat tells which seats are controlled by a remote user interface.
+     * @return the view of the host.
+     */
+    public ControllerFacade getLocalSeatsFacade(IntPredicate remoteSeat) {
+        return facade.forLocalSeats(remoteSeat);
+    }
+
+    /**
+     * Returns the view for one remote seat. Its requests only take effect in the turn of that seat, and it cannot manage
+     * the game or read the settings.
+     * @param seat is the number of the player of the seat.
+     * @return the view of the seat.
+     */
+    public ControllerFacade getRemoteSeatFacade(int seat) {
+        return facade.forRemoteSeat(seat);
     }
 
     /**
