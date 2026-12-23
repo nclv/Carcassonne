@@ -23,6 +23,7 @@ import carcassonne.model.tile.TileDistributionPreset;
 import carcassonne.model.tile.TileType;
 import carcassonne.settings.GameSettings;
 import carcassonne.view.util.MouseClickListener;
+import carcassonne.view.util.TextScale;
 import carcassonne.view.util.ThreadingUtil;
 
 /**
@@ -156,7 +157,7 @@ public class TileDistributionView extends JDialog {
 
         ButtonGroup buttonGroup = new ButtonGroup();
         stackSizeLabel = new JLabel();
-        Dimension size = new Dimension(160, 24);
+        Dimension size = new Dimension(TextScale.scaled(160), TextScale.scaled(24));
         stackSizeLabel.setPreferredSize(size);
         stackSizeLabel.setMinimumSize(size);
         stackSizeLabel.setMaximumSize(size);

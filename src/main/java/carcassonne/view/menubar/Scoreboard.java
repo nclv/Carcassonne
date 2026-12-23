@@ -13,6 +13,7 @@ import carcassonne.settings.GameSettings;
 import carcassonne.view.NotifiableView;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.SwingColors;
+import carcassonne.view.util.TextScale;
 
 /**
  * Is the scoreboard class of the game. Manages a score label for each player.
@@ -20,6 +21,7 @@ import carcassonne.view.util.SwingColors;
  */
 public class Scoreboard implements NotifiableView {
     private static final String FONT_TYPE = "Helvetica";
+    private static final int FONT_SIZE = 12;
     private static final String TOOL_TIP = "Settings for player ";
     private final JLabel[] scoreLabels;
     private final JLabel stackSizeLabel;
@@ -47,7 +49,7 @@ public class Scoreboard implements NotifiableView {
         allLabels = new ArrayList<>(Arrays.asList(scoreLabels));
         allLabels.add(stackSizeLabel);
         for (JLabel label : allLabels) {
-            label.setFont(new Font(FONT_TYPE, Font.BOLD, 12));
+            label.setFont(new Font(FONT_TYPE, Font.BOLD, TextScale.scaled(FONT_SIZE)));
         }
     }
 

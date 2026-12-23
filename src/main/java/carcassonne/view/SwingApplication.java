@@ -16,6 +16,7 @@ import carcassonne.view.main.MainView;
 import carcassonne.view.secondary.MeepleView;
 import carcassonne.view.secondary.TileView;
 import carcassonne.view.util.GameMessage;
+import carcassonne.view.util.TextScale;
 
 /**
  * Starts the game with the Swing user interface: configures Swing, creates the game controller, builds the views
@@ -55,6 +56,7 @@ public final class SwingApplication {
     public static void launch() {
         disableMetalOnMac();
         setLookAndFeel();
+        TextScale.apply(TextScale.load());
         ToolTipManager.sharedInstance().setDismissDelay(TOOL_TIP_DISMISS_DELAY_IN_MILLISECONDS);
         GameSettings settings = new GameSettings();
         settings.addListener(PaintShop::clearCachedImages); // registered first, so views repaint with fresh images

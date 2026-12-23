@@ -31,6 +31,7 @@ import carcassonne.view.menubar.Scoreboard;
 import carcassonne.view.util.FixedSizeLabel;
 import carcassonne.view.util.MouseClickListener;
 import carcassonne.view.util.SwingColors;
+import carcassonne.view.util.TextScale;
 
 /**
  * All-in-one settings UI for the player settings. This includes the player name, the player type and the number of
@@ -103,7 +104,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     @Override
     public void notifyChange() {
         for (int player = 0; player < GameSettings.MAXIMAL_PLAYERS; player++) {
-            JLabel label = new FixedSizeLabel(SPACE + settings.getPlayerName(player), PLAYER_LABEL_WIDTH);
+            JLabel label = new FixedSizeLabel(SPACE + settings.getPlayerName(player), TextScale.scaled(PLAYER_LABEL_WIDTH));
             label.setForeground(SwingColors.of(settings.getPlayerColor(player)));
             if (playerLabels.size() == GameSettings.MAXIMAL_PLAYERS) {
                 playerPanels.get(player).remove(playerLabels.remove(player));
@@ -173,7 +174,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         slider.setSnapToTicks(true);
         slider.setMinorTickSpacing(1);
         slider.setPreferredSize(new Dimension(AI_MOVE_DELAY_SLIDER_WIDTH, slider.getPreferredSize().height));
-        JLabel valueLabel = new FixedSizeLabel(describeAIMoveDelay(settings.getAIMoveDelay()), AI_MOVE_DELAY_VALUE_WIDTH);
+        JLabel valueLabel = new FixedSizeLabel(describeAIMoveDelay(settings.getAIMoveDelay()), TextScale.scaled(AI_MOVE_DELAY_VALUE_WIDTH));
         slider.addChangeListener(_ -> {
             int delayInMilliseconds = slider.getValue() * stepInMilliseconds;
             settings.setAIMoveDelay(delayInMilliseconds);
@@ -201,7 +202,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private JPanel createCloseButton() {
         JButton closeButton = new JButton(CLOSE);
         closeButton.addActionListener(_ -> dispose());
-        closeButton.setPreferredSize(new Dimension(CLOSE_BUTTON_WIDTH, closeButton.getPreferredSize().height));
+        closeButton.setPreferredSize(new Dimension(TextScale.scaled(CLOSE_BUTTON_WIDTH), closeButton.getPreferredSize().height));
         JPanel buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
         buttonPanel.add(closeButton); // Weirdly, the button needs to be in a panel, or it will not be centered.
@@ -329,7 +330,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         });
         panel.add(checkBox);
         panel.add(difficultyDropdown);
-        panel.add(Box.createHorizontalStrut(BUTTON_HORIZONTAL_STRUT));
+        panel.add(Box.createHorizontalStrut(TextScale.scaled(BUTTON_HORIZONTAL_STRUT)));
         JButton configurationButton = new JButton(CUSTOMIZE);
         configurationButton.addActionListener(scoreboard.getSettingsListener(playerNumber));
         panel.add(configurationButton);

@@ -48,7 +48,8 @@ Development and test runs always use the jar, never the packaged `Carcassonne.ex
 
 ## Playing
 
-- The **Game** menu starts and aborts a round, **Options** has the players (name, colour, human or computer, difficulty), grid size, hand of tiles and rule options, **View** has zoom.
+- The **Game** menu starts and aborts a round, **Options** has the players (name, colour, human or computer, difficulty), grid size, hand of tiles and rule options, **View** has zoom and the text size.
+- **View > Text Size** offers Normal (100%), Large (125%), Larger (150%) and Largest (200%) for menus, dialogs and the scoreboard. The choice is stored and applies the next time the game starts. The tiles and meeples keep their size, use the zoom slider for those. At Largest, the end of a few labels in the Player Settings dialog (for example "AI player") is cut off.
 - Click a free spot next to a tile to place the tile you drew. The arrow keys rotate it. After placing it you may click a meeple spot on it, or press **Esc** to skip.
 - Player 1 ("You") is human; the other players are computer-controlled by default.
 

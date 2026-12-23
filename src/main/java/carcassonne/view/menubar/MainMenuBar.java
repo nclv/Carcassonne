@@ -2,13 +2,16 @@ package carcassonne.view.menubar;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 
+import javax.swing.ButtonGroup;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
+import javax.swing.JRadioButtonMenuItem;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import carcassonne.control.ControllerFacade;
@@ -18,6 +21,7 @@ import carcassonne.view.tertiary.GridSizeDialog;
 import carcassonne.view.tertiary.PlayerSettingsView;
 import carcassonne.view.tertiary.TileDistributionView;
 import carcassonne.view.util.GameMessage;
+import carcassonne.view.util.TextScale;
 
 /**
  * The menu bar for the main view.
@@ -41,6 +45,8 @@ public class MainMenuBar extends JMenuBar {
     private static final String REPLAY_RECORD = "Replay Game Record...";
     private static final String SAVE_RECORD = "Save Game Record...";
     private static final String VIEW = "View";
+    private static final String TEXT_SIZE = "Text Size";
+    private static final String TEXT_SIZE_RESTART = "The text size changes the next time the game starts.";
     private static final String ABOUT = "About";
 
     // STATE:
@@ -185,6 +191,24 @@ public class MainMenuBar extends JMenuBar {
         menuView.add(slider.getZoomIn());
         menuView.add(slider);
         menuView.add(slider.getZoomOut());
+        menuView.addSeparator();
+        menuView.add(buildTextSizeMenu());
         add(menuView);
+    }
+
+    private JMenu buildTextSizeMenu() {
+        JMenu menuTextSize = new JMenu(TEXT_SIZE);
+        ButtonGroup group = new ButtonGroup();
+        double stored = TextScale.load();
+        for (Map.Entry<String, Double> choice : TextScale.CHOICES) {
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(choice.getKey(), choice.getValue() == stored);
+            item.addActionListener(_ -> {
+                TextScale.save(choice.getValue());
+                GameMessage.showMessage(TEXT_SIZE_RESTART);
+            });
+            group.add(item);
+            menuTextSize.add(item);
+        }
+        return menuTextSize;
     }
 }
