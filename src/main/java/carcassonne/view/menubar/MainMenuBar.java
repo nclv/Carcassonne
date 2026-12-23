@@ -1,9 +1,15 @@
 package carcassonne.view.menubar;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import carcassonne.control.ControllerFacade;
 import carcassonne.settings.GameSettings;
@@ -30,6 +36,10 @@ public class MainMenuBar extends JMenuBar {
     private static final String NEW_ROUND = "Start New Round";
     private static final String OPTIONS = "Options";
     private static final String PLAYER_SETTINGS = "Player Settings";
+    private static final String RECORD_DESCRIPTION = "Carcassonne game record (*.replay)";
+    private static final String RECORD_EXTENSION = "replay";
+    private static final String REPLAY_RECORD = "Replay Game Record...";
+    private static final String SAVE_RECORD = "Save Game Record...";
     private static final String VIEW = "View";
     private static final String ABOUT = "About";
 
@@ -106,8 +116,51 @@ public class MainMenuBar extends JMenuBar {
         menuGame.add(itemNewRound);
         menuGame.add(itemAbortRound);
         menuGame.addSeparator();
+        JMenuItem itemSaveRecord = new JMenuItem(SAVE_RECORD);
+        itemSaveRecord.addActionListener(_ -> saveRecord());
+        JMenuItem itemReplayRecord = new JMenuItem(REPLAY_RECORD);
+        itemReplayRecord.addActionListener(_ -> replayRecord());
+        menuGame.add(itemSaveRecord);
+        menuGame.add(itemReplayRecord);
+        menuGame.addSeparator();
         menuGame.add(itemAbout);
         add(menuGame);
+    }
+
+    private void saveRecord() {
+        JFileChooser chooser = createRecordChooser(SAVE_RECORD);
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        Path file = chooser.getSelectedFile().toPath();
+        if (!file.getFileName().toString().endsWith('.' + RECORD_EXTENSION)) {
+            file = file.resolveSibling(file.getFileName() + "." + RECORD_EXTENSION);
+        }
+        boolean replace = !Files.exists(file) || JOptionPane.showConfirmDialog(this, file.getFileName() + " exists. Replace it?", SAVE_RECORD,
+                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+        if (replace) {
+            controller.requestSaveGameRecord(file);
+        }
+    }
+
+    private void replayRecord() {
+        if (itemAbortRound.isEnabled()) {
+            GameMessage.showWarning("Abort the current game before replaying one.");
+            return;
+        }
+        JFileChooser chooser = createRecordChooser(REPLAY_RECORD);
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            controller.requestReplayGameRecord(chooser.getSelectedFile().toPath());
+            itemAbortRound.setEnabled(true);
+            itemNewRound.setEnabled(false);
+        }
+    }
+
+    private static JFileChooser createRecordChooser(String title) {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle(title);
+        chooser.setFileFilter(new FileNameExtensionFilter(RECORD_DESCRIPTION, RECORD_EXTENSION));
+        return chooser;
     }
 
     private void buildOptionsMenu() {

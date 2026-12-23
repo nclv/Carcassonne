@@ -1,5 +1,7 @@
 package carcassonne.control;
 
+import java.nio.file.Path;
+
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.RotationDirection;
 import carcassonne.settings.GameSettings;
@@ -26,6 +28,20 @@ public interface ControllerFacade {
      * Requests to start a new round.
      */
     void requestNewRound();
+
+    /**
+     * Requests to play a recorded game again. Reports an error to the user interface if the file is not a game record, and
+     * a warning if a game is running.
+     * @param file is the file with the game record.
+     */
+    void requestReplayGameRecord(Path file);
+
+    /**
+     * Requests to write the record of the current or the last game to a file. Informs the user interface if there is no
+     * game yet.
+     * @param file is the file to write.
+     */
+    void requestSaveGameRecord(Path file);
 
     /**
      * Requests to skip either the current tile placement or the current meeple placement.

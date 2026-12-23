@@ -1,8 +1,21 @@
 package carcassonne.control;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Optional;
+
+import carcassonne.control.replay.GameRecord;
+import carcassonne.control.replay.GameReplay;
+import carcassonne.control.replay.ReplayAI;
+import carcassonne.control.state.AbstractGameState;
+import carcassonne.control.state.StateGameOver;
 import carcassonne.control.state.StateMachine;
-import carcassonne.model.ai.ArtificialIntelligence;
+import carcassonne.control.state.StateManning;
+import carcassonne.control.state.StatePlacing;
 import carcassonne.model.ai.RuleBasedAI;
+import carcassonne.model.ai.SwitchingAI;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.RotationDirection;
 import carcassonne.settings.GameSettings;
@@ -19,6 +32,7 @@ public class MainController implements ControllerFacade {
     private final GameSettings settings;
     private final ControllerAdapter facade;
     private StateMachine stateMachine;
+    private SwitchingAI playerAI;
     private GameUserInterface userInterface;
 
     /**
@@ -39,7 +53,7 @@ public class MainController implements ControllerFacade {
             throw new IllegalStateException("A user interface is already connected to the game controller.");
         }
         this.userInterface = userInterface;
-        ArtificialIntelligence playerAI = new RuleBasedAI(settings);
+        playerAI = new SwitchingAI(new RuleBasedAI(settings)); // the AI is replaced while a recorded game is replayed
         stateMachine = new StateMachine(userInterface, playerAI, settings);
     }
 
@@ -94,6 +108,68 @@ public class MainController implements ControllerFacade {
     @Override
     public void requestNewRound() {
         stateMachine().getCurrentState().newRound(settings.getNumberOfPlayers());
+    }
+
+    /**
+     * Writes the record of the current or the last game to a file.
+     * @param file is the file to write.
+     */
+    @Override
+    public void requestSaveGameRecord(Path file) {
+        Optional<GameRecord> record = stateMachine().getRecorder().getRecord();
+        if (record.isEmpty()) {
+            userInterface.showMessage(MessageType.INFO, "There is no game to save yet. Start a round first.");
+            return;
+        }
+        try {
+            Files.writeString(file, record.get().toText(), StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            userInterface.showMessage(MessageType.ERROR, "Could not save the game record to " + file.getFileName() + ": " + exception.getMessage());
+        }
+    }
+
+    /**
+     * Plays a recorded game again with the settings and the user interface of this controller. The settings of the record
+     * are used while it is played and restored afterwards. If the record ends before the game is over, or a recorded
+     * decision is not legal, the game is aborted and the user is told.
+     * @param file is the file with the game record.
+     */
+    @Override
+    public void requestReplayGameRecord(Path file) {
+        GameRecord record;
+        try {
+            record = GameRecord.parse(Files.readString(file, StandardCharsets.UTF_8));
+        } catch (IOException | IllegalArgumentException exception) {
+            userInterface.showMessage(MessageType.ERROR, "Could not read the game record " + file.getFileName() + ": " + exception.getMessage());
+            return;
+        }
+        AbstractGameState state = stateMachine().getCurrentState();
+        if (state instanceof StatePlacing || state instanceof StateManning) {
+            userInterface.showMessage(MessageType.WARNING, "Abort the current game before replaying one.");
+            return;
+        }
+        Runnable restoreSettings = GameReplay.applyTemporarily(record, settings);
+        playerAI.use(new ReplayAI(settings, record));
+        String problem = null;
+        try {
+            try {
+                state.newRound(record.playerCount());
+            } catch (ReplayAI.ReplayFinishedException _) {
+                problem = record.aborted() ? null : "The game record ends before the game was over.";
+            } catch (IllegalStateException exception) {
+                problem = "The game record does not fit the rules: " + exception.getMessage();
+            }
+            if (!(stateMachine().getCurrentState() instanceof StateGameOver)) {
+                stateMachine().getCurrentState().abortGame(); // scores the open patterns with the rules of the record
+            }
+        } finally {
+            playerAI.useDefault();
+            restoreSettings.run();
+            stateMachine().setAbortRequested(false);
+        }
+        if (problem != null) {
+            userInterface.showMessage(MessageType.WARNING, problem);
+        }
     }
 
     /**

@@ -1,5 +1,6 @@
 package carcassonne.control;
 
+import java.nio.file.Path;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -51,6 +52,16 @@ public class ControllerAdapter implements ControllerFacade {
     @Override
     public void requestSkip() {
         runInBackground(controller::requestSkip);
+    }
+
+    @Override
+    public void requestReplayGameRecord(Path file) {
+        runInBackground(() -> controller.requestReplayGameRecord(file));
+    }
+
+    @Override
+    public void requestSaveGameRecord(Path file) {
+        runInBackground(() -> controller.requestSaveGameRecord(file));
     }
 
     @Override
