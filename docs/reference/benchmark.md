@@ -37,6 +37,7 @@ tools\mvnh.cmd test -Dtest=AiBenchmark -Dbenchmark.table=hard,moderate -Dbenchma
 | `easy`, `moderate`, `hard` | `RuleBasedAI` at that difficulty ([details](rule-based-ai.md)) |
 | `greedy` | Plays the move with the highest immediate zero-sum value and ignores meeple heuristics; ties at random |
 | `random` | Random legal tile placement, then a random meeple option (including none) |
+| `hard-enclave`, `hard-drop` | Experiments based on `RuleBasedAI` at Hard difficulty, see [AI experiments](ai-experiments.md) |
 
 Names are case-insensitive. An unknown name fails with the list of valid names.
 

@@ -22,6 +22,7 @@ Notes for working on [tsaglam/Carcassonne](https://github.com/tsaglam/Carcassonn
 - [Benchmark: properties, output, statistics](reference/benchmark.md)
 - [Baseline benchmark results](reference/baseline-results.md)
 - [Game replay](reference/game-replay.md)
+- [AI experiments](reference/ai-experiments.md)
 - [The rule-based AI](reference/rule-based-ai.md)
 - [Rules: this game versus the official game](reference/rules-vs-official-game.md)
 - [Architecture map](reference/architecture-map.md)
