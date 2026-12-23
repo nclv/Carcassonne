@@ -17,6 +17,7 @@ import carcassonne.model.terrain.RotationDirection;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileType;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 import carcassonne.view.PaintShop;
 import carcassonne.view.image.ImageLoadingUtil;
 import carcassonne.view.main.MainView;
@@ -35,7 +36,7 @@ public class TileView extends SecondaryView {
     private static final int VERTICAL_SPACE = 10;
     private static final double SELECTION_FACTOR = 0.9;
     private static final int SELECTION_BORDER_WIDTH = 3;
-    private static final String TOOL_TIP = "Tile of type ";
+    private static final String TOOL_TIP_KEY = "tile.tip";
     private final int selectionSize;
     private final int defaultSize;
     private List<JLabel> tileLabels;
@@ -141,9 +142,9 @@ public class TileView extends SecondaryView {
         JButton buttonRotateLeft = new JButton(ImageLoadingUtil.LEFT.createHighDpiImageIcon());
         JButton buttonRotateRight = new JButton(ImageLoadingUtil.RIGHT.createHighDpiImageIcon());
         // set tool tips:
-        buttonSkip.setToolTipText("Don't place tile and skip turn");
-        buttonRotateLeft.setToolTipText("Rotate left");
-        buttonRotateRight.setToolTipText("Rotate right");
+        buttonSkip.setToolTipText(Messages.get("tile.skip"));
+        buttonRotateLeft.setToolTipText(Messages.get("tile.rotateLeft"));
+        buttonRotateRight.setToolTipText(Messages.get("tile.rotateRight"));
         // set listeners:
         buttonSkip.addMouseListener((MouseClickListener) _ -> controller.requestSkip());
         buttonRotateLeft.addMouseListener((MouseClickListener) _ -> rotateLeft());
@@ -179,7 +180,7 @@ public class TileView extends SecondaryView {
         boolean singleTile = tiles.size() == 1;
         boolean selected = index == selectionIndex; // is the label selected or not?
         ImageIcon icon = PaintShop.getTileIcon(tiles.get(index), selected || singleTile ? selectionSize : defaultSize);
-        tileLabels.get(index).setToolTipText(TOOL_TIP + tiles.get(index).getType().readableRepresentation());
+        tileLabels.get(index).setToolTipText(Messages.format(TOOL_TIP_KEY, tiles.get(index).getType().readableRepresentation()));
         tileLabels.get(index).setIcon(icon);
         tileLabels.get(index).setBorder(selected && !singleTile ? createSelectionBorder() : null);
     }

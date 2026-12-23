@@ -10,6 +10,7 @@ import javax.swing.JLabel;
 
 import carcassonne.model.Player;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 import carcassonne.view.NotifiableView;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.SwingColors;
@@ -22,8 +23,12 @@ import carcassonne.view.util.TextScale;
 public class Scoreboard implements NotifiableView {
     private static final String FONT_TYPE = "Helvetica";
     private static final int FONT_SIZE = 12;
-    private static final String TOOL_TIP = "Settings for player ";
+    private static final String TOOL_TIP_KEY = "scoreboard.tip";
+    private static final String PLAYER_SPACE = "    ";
+    private static final String STACK_SPACE = "   ";
     private final JLabel[] scoreLabels;
+    private final int[] scores;
+    private final int[] freeMeeples;
     private final JLabel stackSizeLabel;
     private final List<JLabel> allLabels;
     private final List<ActionListener> settingsListeners;
@@ -37,6 +42,8 @@ public class Scoreboard implements NotifiableView {
     public Scoreboard(GameSettings settings, MainView mainView) { // TODO (MEDIUM) [UI] link with players?
         this.settings = settings;
         scoreLabels = new JLabel[GameSettings.MAXIMAL_PLAYERS];
+        scores = new int[GameSettings.MAXIMAL_PLAYERS];
+        freeMeeples = new int[GameSettings.MAXIMAL_PLAYERS];
         settingsListeners = new ArrayList<>();
         for (int i = 0; i < scoreLabels.length; i++) {
             scoreLabels[i] = new JLabel();
@@ -85,10 +92,11 @@ public class Scoreboard implements NotifiableView {
      * @param player is the player whose scoreboard should be updated.
      */
     public void update(Player player) {
-        String playerName = player.getName();
-        String text = "[" + playerName + ": " + player.getScore() + " points, " + player.getFreeMeeples() + " meeples]    ";
-        scoreLabels[player.getNumber()].setText(text);
-        scoreLabels[player.getNumber()].setToolTipText(TOOL_TIP + player.getName());
+        int number = player.getNumber();
+        scores[number] = player.getScore();
+        freeMeeples[number] = player.getFreeMeeples();
+        scoreLabels[number].setText(describe(number, player.getName()));
+        scoreLabels[number].setToolTipText(Messages.format(TOOL_TIP_KEY, player.getName()));
     }
 
     /**
@@ -96,7 +104,7 @@ public class Scoreboard implements NotifiableView {
      * @param stackSize is the updated size of the stack.
      */
     public void updateStackSize(int stackSize) {
-        stackSizeLabel.setText("   [Stack Size: " + stackSize + "]");
+        stackSizeLabel.setText(STACK_SPACE + Messages.format("scoreboard.stack", stackSize));
     }
 
     /**
@@ -111,9 +119,15 @@ public class Scoreboard implements NotifiableView {
     @Override
     public void notifyChange() {
         for (int i = 0; i < scoreLabels.length; i++) {
-            scoreLabels[i].setForeground(SwingColors.of(settings.getPlayerColor(i))); // replace only color and player name:
-            scoreLabels[i].setText(scoreLabels[i].getText().replaceFirst("\\[[^:]*+:", "[" + settings.getPlayerName(i) + ":"));
-            scoreLabels[i].setToolTipText(TOOL_TIP + settings.getPlayerName(i));
+            scoreLabels[i].setForeground(SwingColors.of(settings.getPlayerColor(i)));
+            if (!scoreLabels[i].getText().isEmpty()) { // replace only the player name:
+                scoreLabels[i].setText(describe(i, settings.getPlayerName(i)));
+            }
+            scoreLabels[i].setToolTipText(Messages.format(TOOL_TIP_KEY, settings.getPlayerName(i)));
         }
+    }
+
+    private String describe(int number, String playerName) {
+        return Messages.format("scoreboard.player", playerName, scores[number], freeMeeples[number]) + PLAYER_SPACE;
     }
 }

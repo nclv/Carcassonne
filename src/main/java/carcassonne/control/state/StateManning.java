@@ -11,6 +11,7 @@ import carcassonne.model.grid.GridPattern;
 import carcassonne.model.grid.GridSpot;
 import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 
 /**
  * The specific state when a Meeple can be placed.
@@ -40,7 +41,7 @@ public class StateManning extends AbstractGameState {
 
     @Override
     public void newRound(int playerCount) {
-        userInterface.showMessage(MessageType.WARNING, "Abort the current game before starting a new one.");
+        userInterface.showMessage(MessageType.WARNING, Messages.get("game.abortFirstNew"));
     }
 
     @Override
@@ -74,7 +75,7 @@ public class StateManning extends AbstractGameState {
 
             startNextTurn();
         } else {
-            userInterface.showMessage(MessageType.WARNING, "You can't place meeple directly on an occupied Castle or Road!");
+            userInterface.showMessage(MessageType.WARNING, Messages.get("game.meepleOccupied"));
         }
     }
 
@@ -137,8 +138,7 @@ public class StateManning extends AbstractGameState {
             }
         } else {
             if (!noMeeplesNotification[player.getNumber()] && !player.isComputerControlled()) { // Only warn player once until he regains meeples
-                userInterface.showMessage(MessageType.INFO,
-                        "You have no Meeples left. Regain Meeples by completing patterns to place Meeples again.");
+                userInterface.showMessage(MessageType.INFO, Messages.get("game.noMeeples"));
                 noMeeplesNotification[player.getNumber()] = true;
             }
             startNextTurn();

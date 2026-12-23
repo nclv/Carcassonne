@@ -1,26 +1,28 @@
 package carcassonne.model.ai;
 
+import carcassonne.util.Messages;
+
 /**
  * Difficulty levels of an AI player.
  * @author Timur Saglam
  */
 public enum Difficulty {
-    EASY("Easy", 12, 2),
-    MODERATE("Moderate", 12, 1),
-    HARD("Hard", 6, 1);
+    EASY("difficulty.easy", 12, 2),
+    MODERATE("difficulty.moderate", 12, 1),
+    HARD("difficulty.hard", 6, 1);
 
-    private final String name;
+    private final String nameKey;
     private final double requiredFieldValue;
     private final int numberOfTopMoves;
 
     /**
      * Creates a difficulty level.
-     * @param name is the readable name of the level.
+     * @param nameKey is the key of the readable name of the level in {@link Messages}.
      * @param requiredFieldValue is the field value a farmer needs early in the game, which drops to zero towards the end.
      * @param numberOfTopMoves is the number of top moves among which the AI picks its move at random.
      */
-    Difficulty(String name, double requiredFieldValue, int numberOfTopMoves) {
-        this.name = name;
+    Difficulty(String nameKey, double requiredFieldValue, int numberOfTopMoves) {
+        this.nameKey = nameKey;
         this.requiredFieldValue = requiredFieldValue;
         this.numberOfTopMoves = numberOfTopMoves;
     }
@@ -43,6 +45,6 @@ public enum Difficulty {
 
     @Override
     public String toString() {
-        return name;
+        return Messages.get(nameKey);
     }
 }

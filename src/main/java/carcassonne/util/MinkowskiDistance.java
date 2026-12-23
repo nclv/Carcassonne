@@ -5,21 +5,22 @@ package carcassonne.util;
  * @author Timur Saglam
  */
 public enum MinkowskiDistance {
-    COMPASS(Math.pow(2, -0.5), "Compass"),
-    MANHATTAN(1, "Diamond"),
-    EUCLIDEAN(2, "Round"),
-    ROUNDED_SQUARE(Math.pow(2, 1.5), "Rounded Square");
+    COMPASS(Math.pow(2, -0.5), "distance.compass"),
+    MANHATTAN(1, "distance.manhattan"),
+    EUCLIDEAN(2, "distance.euclidean"),
+    ROUNDED_SQUARE(Math.pow(2, 1.5), "distance.roundedSquare");
 
     private final double order;
-    private final String description;
+    private final String descriptionKey;
 
     /**
      * Minkowski distance of a certain order.
      * @param order specifies the order.
+     * @param descriptionKey is the key of the description in {@link Messages}.
      */
-    MinkowskiDistance(double order, String description) {
+    MinkowskiDistance(double order, String descriptionKey) {
         this.order = order;
-        this.description = description;
+        this.descriptionKey = descriptionKey;
     }
 
     /**
@@ -39,7 +40,7 @@ public enum MinkowskiDistance {
      * @return the textual description.
      */
     public String getDescription() {
-        return description;
+        return Messages.get(descriptionKey);
     }
 
     /**

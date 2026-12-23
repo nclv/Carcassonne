@@ -12,6 +12,7 @@ import javax.swing.UnsupportedLookAndFeelException;
 import carcassonne.control.ControllerFacade;
 import carcassonne.control.MainController;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 import carcassonne.view.main.MainView;
 import carcassonne.view.secondary.MeepleView;
 import carcassonne.view.secondary.TileView;
@@ -25,8 +26,6 @@ import carcassonne.view.util.TextScale;
  */
 public final class SwingApplication {
     private static final int TOOL_TIP_DISMISS_DELAY_IN_MILLISECONDS = 30000;
-    private static final String LOOK_AND_FEEL_ERROR = "Could not use Nimbus LookAndFeel. Using default instead (";
-    private static final String CLOSING_BRACKET = ").";
     private static final String NIMBUS = "Nimbus";
     private static final String MAC = "Mac";
     private static final String OS_NAME_KEY = "os.name";
@@ -54,6 +53,7 @@ public final class SwingApplication {
      * Configures Swing, creates the game and shows the main window. Must be called before AWT or Swing is initialized.
      */
     public static void launch() {
+        Messages.initialize(); // before any class with texts is loaded
         disableMetalOnMac();
         setLookAndFeel();
         TextScale.apply(TextScale.load());
@@ -75,7 +75,7 @@ public final class SwingApplication {
             EventQueue.invokeAndWait(() -> result[0] = createOnEventDispatchThread(controller));
         } catch (InvocationTargetException | InterruptedException exception) {
             exception.printStackTrace();
-            GameMessage.showError("Could not create user interface: " + exception.getCause().getMessage());
+            GameMessage.showError(Messages.format("game.createError", exception.getCause().getMessage()));
             throw new IllegalStateException("Could not create user interface.", exception);
         }
         return result[0];
@@ -120,7 +120,7 @@ public final class SwingApplication {
                     try {
                         UIManager.setLookAndFeel(lookAndFeel.getClassName());
                     } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | UnsupportedLookAndFeelException exception) {
-                        GameMessage.showError(LOOK_AND_FEEL_ERROR + exception.getMessage() + CLOSING_BRACKET);
+                        GameMessage.showError(Messages.format("game.lookAndFeelError", exception.getMessage()));
                     }
                 }
             }

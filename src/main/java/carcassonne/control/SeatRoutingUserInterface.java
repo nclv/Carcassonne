@@ -17,14 +17,14 @@ import carcassonne.model.tile.Tile;
  * <li>Everything about the shared grid, the scores, the stack size and the end of the game goes to all of them.</li>
  * <li>The tile choice (the hand of tiles) and the meeple choice and preview go only to the user interface of the seat
  * they belong to. The updates and hides that follow go to the same seat.</li>
- * <li>A message goes to the user interface of the active seat, or to the local one outside of a turn. A warning that the
- * host provoked during the turn of a remote seat therefore reaches that seat.</li>
+ * <li>A message goes to the user interface of the active seat, or to the local one outside of a turn. A warning that
+ * the host provoked during the turn of a remote seat therefore reaches that seat.</li>
  * <li>Waiting for the presentation only waits for the local user interface.</li>
  * </ul>
  * A seat without a remote user interface is local. The events carry {@link Player} and {@link Round} objects, which
- * include the hands of tiles: a remote user interface must send only the public parts (name, colour, score, meeples) and
- * never the objects themselves. Like every {@link GameUserInterface}, remote ones are called on the game logic thread
- * and must neither block nor throw.
+ * include the hands of tiles: a remote user interface must send only the public parts (name, colour, score, meeples)
+ * and never the objects themselves. Like every {@link GameUserInterface}, remote ones are called on the game logic
+ * thread and must neither block nor throw.
  */
 public final class SeatRoutingUserInterface implements GameUserInterface {
     private static final int NO_SEAT = -1;

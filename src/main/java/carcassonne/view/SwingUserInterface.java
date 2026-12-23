@@ -10,6 +10,7 @@ import carcassonne.model.Round;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
 import carcassonne.model.tile.Tile;
+import carcassonne.util.Messages;
 import carcassonne.view.main.MainView;
 import carcassonne.view.menubar.Scoreboard;
 import carcassonne.view.secondary.MeepleView;
@@ -23,7 +24,7 @@ import carcassonne.view.util.GameMessage;
  * @author Timur Saglam
  */
 public class SwingUserInterface implements GameUserInterface {
-    private static final String GAME_OVER_MESSAGE = "The game is over. Winning player(s): ";
+    private static final String GAME_OVER_KEY = "game.over";
     private final MainView mainView;
     private final MeepleView meepleView;
     private final Scoreboard scoreboard;
@@ -150,7 +151,7 @@ public class SwingUserInterface implements GameUserInterface {
     @Override
     public void showGameOver(Round round) {
         schedule(mainView::resetMenuState);
-        GameMessage.showMessage(GAME_OVER_MESSAGE + round.winningPlayers());
+        GameMessage.showMessage(Messages.format(GAME_OVER_KEY, round.winningPlayers()));
         schedule(() -> gameStatistics = new GameStatisticsView(mainView, round));
     }
 

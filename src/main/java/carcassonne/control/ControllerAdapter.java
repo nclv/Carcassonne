@@ -11,6 +11,7 @@ import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.RotationDirection;
 import carcassonne.settings.GameSettings;
 import carcassonne.util.ErrorReportingRunnable;
+import carcassonne.util.Messages;
 
 /**
  * ControllerFacade adapter for user interfaces that runs every request on a single game logic thread and delegates it
@@ -19,7 +20,7 @@ import carcassonne.util.ErrorReportingRunnable;
 public class ControllerAdapter implements ControllerFacade {
 
     private final MainController controller;
-    private static final String REQUEST_ERROR = "UI request led to an error:" + System.lineSeparator();
+    private static final String REQUEST_ERROR_KEY = "game.requestError";
     private final Executor service;
     private final Consumer<String> errorHandler;
 
@@ -118,7 +119,7 @@ public class ControllerAdapter implements ControllerFacade {
     }
 
     private void runInBackground(Runnable task) {
-        service.execute(new ErrorReportingRunnable(task, REQUEST_ERROR, errorHandler));
+        service.execute(new ErrorReportingRunnable(task, Messages.get(REQUEST_ERROR_KEY) + System.lineSeparator(), errorHandler));
     }
 
     // runs the action only if the turn belongs to an allowed seat; outside of turns only the host may act

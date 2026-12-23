@@ -22,6 +22,7 @@ import carcassonne.model.tile.TileDistribution;
 import carcassonne.model.tile.TileDistributionPreset;
 import carcassonne.model.tile.TileType;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 import carcassonne.view.util.MouseClickListener;
 import carcassonne.view.util.TextScale;
 import carcassonne.view.util.ThreadingUtil;
@@ -32,13 +33,13 @@ import carcassonne.view.util.ThreadingUtil;
  */
 public class TileDistributionView extends JDialog {
     private static final long serialVersionUID = 1805511300999150753L;
-    private static final String MULTIPLIER_LABEL = "Tile Stack Size Multiplier: ";
-    private static final String STACK_SIZE_PREFIX = "\t (";
-    private static final String STACK_SIZE_SUFFIX = " tiles on the stack)";
-    private static final String PRESETS_LABEL = "Tile Presets:";
-    private static final String SHUFFLE = "Shuffle";
-    private static final String ACCEPT = "Accept";
-    private static final String TITLE = "Tile Distribution";
+    private static final String MULTIPLIER_LABEL = Messages.get("distribution.multiplier") + " ";
+    private static final String STACK_SIZE_PREFIX = "\t ";
+    private static final String STACK_SIZE_KEY = "distribution.stackSize";
+    private static final String PRESETS_LABEL = Messages.get("distribution.presets");
+    private static final String SHUFFLE = Messages.get("distribution.shuffle");
+    private static final String ACCEPT = Messages.get("distribution.accept");
+    private static final String TITLE = Messages.get("distribution.title");
     private static final int GRID_WIDTH = 11;
     private static final int GRID_HEIGHT = 3;
     private static final int PADDING = 5;
@@ -70,7 +71,7 @@ public class TileDistributionView extends JDialog {
     public void updateStackSizePreview() {
         if (stackSizeLabel != null) {
             int totalSize = calculateTotalStackSize(stackSizeMultiplier);
-            stackSizeLabel.setText(STACK_SIZE_PREFIX + totalSize + STACK_SIZE_SUFFIX);
+            stackSizeLabel.setText(STACK_SIZE_PREFIX + Messages.format(STACK_SIZE_KEY, totalSize));
             validate();
         }
     }

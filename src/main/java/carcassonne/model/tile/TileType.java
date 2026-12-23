@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 import carcassonne.model.terrain.TerrainType;
+import carcassonne.util.Messages;
 
 /**
  * Enumeration for the specific type of tiles. It allows easy construction of tile objects. This enum show the entirety
@@ -94,10 +95,14 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     }
 
     /**
-     * Returns the tile type name with spaces between names in lower case.
+     * Returns the tile type name in lower case in the language of the user.
      * @return the readable representation, such as "castle wall".
      */
     public String readableRepresentation() {
+        String key = "tiletype." + name();
+        if (Messages.has(key)) {
+            return Messages.get(key);
+        }
         return toString().replaceAll("([^_])([A-Z])", "$1 $2").toLowerCase(Locale.UK);
     }
 

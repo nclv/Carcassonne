@@ -18,6 +18,7 @@ import javax.swing.event.ChangeListener;
 
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 import carcassonne.view.PaintShop;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.GameMessage;
@@ -31,10 +32,10 @@ import carcassonne.view.util.ThreadingUtil;
 public class PlayerEstheticsView extends JDialog implements ChangeListener, ActionListener {
     private static final int MEEPLE_PREVIEW_SIZE = 30;
     private static final long serialVersionUID = 1293883978626527260L; // generated serial UID
-    private static final String CHANGE_COLOR = "Choose Meeple Color:";
-    private static final String EMPTY_NAME = "The player name cannot be empty!";
-    private static final String ACCEPT_CHANGES = "Accept Changes";
-    private static final String CHANGE_NAME = "Choose Player Name:";
+    private static final String CHANGE_COLOR = Messages.get("player.chooseColor");
+    private static final String EMPTY_NAME = Messages.get("player.emptyName");
+    private static final String ACCEPT_CHANGES = Messages.get("player.accept");
+    private static final String CHANGE_NAME = Messages.get("player.chooseName");
     private JColorChooser colorChooser;
     private Map<TerrainType, JLabel> labelMap;
     private final GameSettings settings;

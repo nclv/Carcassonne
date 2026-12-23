@@ -17,7 +17,7 @@ public final class Contestants {
 
     static {
         for (Difficulty difficulty : Difficulty.values()) {
-            register(new Contestant(difficulty.toString().toLowerCase(Locale.ROOT), (settings, seat, random) -> {
+            register(new Contestant(difficulty.name().toLowerCase(Locale.ROOT), (settings, seat, random) -> {
                 settings.setDifficulty(difficulty, seat);
                 return new RuleBasedAI(settings, random);
             }));

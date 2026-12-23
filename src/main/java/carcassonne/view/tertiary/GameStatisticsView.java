@@ -17,6 +17,7 @@ import javax.swing.table.TableColumnModel;
 
 import carcassonne.control.ControllerFacade;
 import carcassonne.model.Round;
+import carcassonne.util.Messages;
 import carcassonne.view.GlobalKeyBindingManager;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.MouseClickListener;
@@ -68,7 +69,7 @@ public class GameStatisticsView extends JDialog {
     }
 
     private void buildButtonClose() {
-        buttonClose = new JButton("Close");
+        buttonClose = new JButton(Messages.get("statistics.close"));
         buttonClose.addMouseListener((MouseClickListener) _ -> {
             setVisible(false);
             controller.requestSkip();

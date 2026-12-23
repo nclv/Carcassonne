@@ -2,6 +2,7 @@ package carcassonne.view.menubar;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.swing.ButtonGroup;
@@ -16,6 +17,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 
 import carcassonne.control.ControllerFacade;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 import carcassonne.view.main.MainView;
 import carcassonne.view.tertiary.GridSizeDialog;
 import carcassonne.view.tertiary.PlayerSettingsView;
@@ -32,22 +34,25 @@ public class MainMenuBar extends JMenuBar {
     private static final long serialVersionUID = -599734693130415390L;
 
     // TEXT:
-    private static final String DISTRIBUTION = "Change Tile Distribution";
-    private static final String GRID_SIZE = "Change Grid Size";
-    private static final String ABORT = "Abort Current Game";
-    private static final String GAME = "Game";
+    private static final String DISTRIBUTION = Messages.get("menu.distribution");
+    private static final String GRID_SIZE = Messages.get("menu.gridSize");
+    private static final String ABORT = Messages.get("menu.abort");
+    private static final String GAME = Messages.get("menu.game");
     private static final String LARGE_SPACE = "          ";
-    private static final String NEW_ROUND = "Start New Round";
-    private static final String OPTIONS = "Options";
-    private static final String PLAYER_SETTINGS = "Player Settings";
-    private static final String RECORD_DESCRIPTION = "Carcassonne game record (*.replay)";
+    private static final String NEW_ROUND = Messages.get("menu.newRound");
+    private static final String OPTIONS = Messages.get("menu.options");
+    private static final String PLAYER_SETTINGS = Messages.get("menu.playerSettings");
+    private static final String RECORD_DESCRIPTION = Messages.get("record.description");
     private static final String RECORD_EXTENSION = "replay";
-    private static final String REPLAY_RECORD = "Replay Game Record...";
-    private static final String SAVE_RECORD = "Save Game Record...";
-    private static final String VIEW = "View";
-    private static final String TEXT_SIZE = "Text Size";
-    private static final String TEXT_SIZE_RESTART = "The text size changes the next time the game starts.";
-    private static final String ABOUT = "About";
+    private static final String REPLAY_RECORD = Messages.get("menu.replayRecord");
+    private static final String SAVE_RECORD = Messages.get("menu.saveRecord");
+    private static final String VIEW = Messages.get("menu.view");
+    private static final String TEXT_SIZE = Messages.get("menu.textSize");
+    private static final String TEXT_SIZE_RESTART = Messages.get("menu.textSize.restart");
+    private static final String LANGUAGE = Messages.get("menu.language");
+    private static final String LANGUAGE_RESTART = Messages.get("menu.language.restart");
+    private static final String LANGUAGE_SYSTEM = Messages.get("menu.language.system");
+    private static final String ABOUT = Messages.get("menu.about");
 
     // STATE:
     private final ControllerFacade controller;
@@ -142,8 +147,8 @@ public class MainMenuBar extends JMenuBar {
         if (!file.getFileName().toString().endsWith('.' + RECORD_EXTENSION)) {
             file = file.resolveSibling(file.getFileName() + "." + RECORD_EXTENSION);
         }
-        boolean replace = !Files.exists(file) || JOptionPane.showConfirmDialog(this, file.getFileName() + " exists. Replace it?", SAVE_RECORD,
-                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+        boolean replace = !Files.exists(file) || JOptionPane.showConfirmDialog(this, Messages.format("record.replace", file.getFileName()),
+                SAVE_RECORD, JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
         if (replace) {
             controller.requestSaveGameRecord(file);
         }
@@ -151,7 +156,7 @@ public class MainMenuBar extends JMenuBar {
 
     private void replayRecord() {
         if (itemAbortRound.isEnabled()) {
-            GameMessage.showWarning("Abort the current game before replaying one.");
+            GameMessage.showWarning(Messages.get("game.abortFirstReplay"));
             return;
         }
         JFileChooser chooser = createRecordChooser(REPLAY_RECORD);
@@ -193,6 +198,7 @@ public class MainMenuBar extends JMenuBar {
         menuView.add(slider.getZoomOut());
         menuView.addSeparator();
         menuView.add(buildTextSizeMenu());
+        menuView.add(buildLanguageMenu());
         add(menuView);
     }
 
@@ -201,7 +207,8 @@ public class MainMenuBar extends JMenuBar {
         ButtonGroup group = new ButtonGroup();
         double stored = TextScale.load();
         for (Map.Entry<String, Double> choice : TextScale.CHOICES) {
-            JRadioButtonMenuItem item = new JRadioButtonMenuItem(choice.getKey(), choice.getValue() == stored);
+            String label = Messages.get("textSize." + choice.getKey().toLowerCase(Locale.ROOT));
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(label, choice.getValue() == stored);
             item.addActionListener(_ -> {
                 TextScale.save(choice.getValue());
                 GameMessage.showMessage(TEXT_SIZE_RESTART);
@@ -210,5 +217,22 @@ public class MainMenuBar extends JMenuBar {
             menuTextSize.add(item);
         }
         return menuTextSize;
+    }
+
+    private JMenu buildLanguageMenu() {
+        JMenu menuLanguage = new JMenu(LANGUAGE);
+        ButtonGroup group = new ButtonGroup();
+        String stored = Messages.loadPreference();
+        for (Map.Entry<String, String> language : Messages.LANGUAGES) {
+            String label = language.getKey().isEmpty() ? LANGUAGE_SYSTEM : language.getValue();
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(label, language.getKey().equals(stored));
+            item.addActionListener(_ -> {
+                Messages.savePreference(language.getKey());
+                GameMessage.showMessage(LANGUAGE_RESTART);
+            });
+            group.add(item);
+            menuLanguage.add(item);
+        }
+        return menuLanguage;
     }
 }

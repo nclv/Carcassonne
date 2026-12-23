@@ -14,14 +14,13 @@ import carcassonne.model.grid.GridSpot;
 import carcassonne.model.terrain.RotationDirection;
 import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 
 /**
  * The specific state when a Tile can be placed.
  * @author Timur Saglam
  */
 public class StatePlacing extends AbstractGameState {
-
-    private static final String INTERRUPTED_ERROR = "Waiting for the user interface was interrupted:";
 
     /**
      * Constructor of the state.
@@ -42,7 +41,7 @@ public class StatePlacing extends AbstractGameState {
 
     @Override
     public void newRound(int playerCount) {
-        userInterface.showMessage(MessageType.WARNING, "Abort the current game before starting a new one.");
+        userInterface.showMessage(MessageType.WARNING, Messages.get("game.abortFirstNew"));
     }
 
     @Override
@@ -147,7 +146,7 @@ public class StatePlacing extends AbstractGameState {
         } catch (InterruptedException exception) {
             exception.printStackTrace();
             Thread.currentThread().interrupt();
-            userInterface.showMessage(MessageType.ERROR, INTERRUPTED_ERROR + System.lineSeparator() + exception.getMessage());
+            userInterface.showMessage(MessageType.ERROR, Messages.get("game.interrupted") + System.lineSeparator() + exception.getMessage());
         }
     }
 

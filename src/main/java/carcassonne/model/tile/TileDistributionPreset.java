@@ -1,6 +1,7 @@
 package carcassonne.model.tile;
 
 import carcassonne.model.terrain.TerrainType;
+import carcassonne.util.Messages;
 
 /**
  * Defines preset configurations for tile distributions.
@@ -8,11 +9,11 @@ import carcassonne.model.terrain.TerrainType;
  */
 public enum TileDistributionPreset {
 
-    AUTHORS_CHOICE("Author's Choice", it -> {
+    AUTHORS_CHOICE("preset.authorsChoice", it -> {
         // No change required from the default
     }),
 
-    ORIGINAL("Carcassonne Original", it -> {
+    ORIGINAL("preset.original", it -> {
         // No homebrew/expansion tiles:
         it.setQuantity(TileType.CastleMini, 0);
         it.setQuantity(TileType.MonasteryRoad, 0);
@@ -36,7 +37,7 @@ public enum TileDistributionPreset {
         it.setQuantity(TileType.RoadJunctionSmall, 4);
     }),
 
-    CASTLE_HEAVY("Castle-Heavy", it -> {
+    CASTLE_HEAVY("preset.castleHeavy", it -> {
         for (TileType type : TileType.enabledTiles()) {
             if (type.containsTerrain(TerrainType.CASTLE)) {
                 it.setQuantity(type, type.getAmount() * 2); // double all castle tiles
@@ -44,7 +45,7 @@ public enum TileDistributionPreset {
         }
     }),
 
-    LAND_OF_CATHEDRALS("Land of Cathedrals", it -> {
+    LAND_OF_CATHEDRALS("preset.landOfCathedrals", it -> {
         // first, increase castle tiles by one:
         for (TileType type : TileType.enabledTiles()) {
             if (type.containsTerrain(TerrainType.CASTLE)) {
@@ -62,7 +63,7 @@ public enum TileDistributionPreset {
         it.setQuantity(TileType.CastleMini, 5);
     }),
 
-    NO_ROADS("No Roads", it -> {
+    NO_ROADS("preset.noRoads", it -> {
         for (TileType type : TileType.enabledTiles()) {
             if (type.containsTerrain(TerrainType.ROAD)) {
                 it.setQuantity(type, 0);
@@ -70,24 +71,24 @@ public enum TileDistributionPreset {
         }
     }),
 
-    NO_MONASTERIES("No Monasteries", it -> {
+    NO_MONASTERIES("preset.noMonasteries", it -> {
         it.setQuantity(TileType.Monastery, 0);
         it.setQuantity(TileType.MonasteryRoad, 0);
         it.setQuantity(TileType.MonasteryCastle, 0);
         it.setQuantity(TileType.MonasteryJunction, 0);
     });
 
-    private final String name;
+    private final String nameKey;
     private final PresetApplier applier;
 
     /**
      * Creates a preset for a tile distribution.
-     * @param name is the name of the distribution.
+     * @param nameKey is the key of the name of the distribution in {@link Messages}.
      * @param applier is the function that adapts tile quantities of a given default distribution.
      * @see TileDistribution
      */
-    TileDistributionPreset(String name, PresetApplier applier) {
-        this.name = name;
+    TileDistributionPreset(String nameKey, PresetApplier applier) {
+        this.nameKey = nameKey;
         this.applier = applier;
     }
 
@@ -104,12 +105,12 @@ public enum TileDistributionPreset {
      * @return the name of the distribution.
      */
     public String getName() {
-        return name;
+        return Messages.get(nameKey);
     }
 
     @Override
     public String toString() {
-        return name;
+        return getName();
     }
 
     @FunctionalInterface

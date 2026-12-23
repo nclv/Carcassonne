@@ -5,6 +5,7 @@ import carcassonne.control.MessageType;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 
 /**
  * The specific state if no game is running.
@@ -26,7 +27,7 @@ public class StateIdle extends AbstractGameState {
 
     @Override
     public void abortGame() {
-        userInterface.showMessage(MessageType.INFO, "There is currently no game running.");
+        userInterface.showMessage(MessageType.INFO, Messages.get("game.noGame"));
     }
 
     @Override

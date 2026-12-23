@@ -6,7 +6,6 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -25,6 +24,7 @@ import javax.swing.JSlider;
 import carcassonne.model.ai.Difficulty;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 import carcassonne.util.MinkowskiDistance;
 import carcassonne.view.NotifiableView;
 import carcassonne.view.menubar.Scoreboard;
@@ -52,35 +52,35 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final int AI_MOVE_DELAY_SLIDER_WIDTH = 280;
     private static final int AI_MOVE_DELAY_VALUE_WIDTH = 40;
     private static final double MILLISECONDS_PER_SECOND = 1000.0;
+    private static final String SPACE = " ";
 
     // TEXT:
-    private static final String AESTHETIC = "AI Aesthetic:";
-    private static final String AESTHETIC_TOOL_TIP = "Affects how AI players place tiles. The effect is most pronounced with only AI players and a bigger tile stack.";
-    private static final String AI_MOVE_DELAY = "AI Move Delay:";
-    private static final String AI_MOVE_DELAY_TOOL_TIP = "Minimum time each AI move takes, so that the moves of several AI players stay easy to follow.";
-    private static final String NO_AI_MOVE_DELAY = "None";
-    private static final String AI_MOVE_DELAY_FORMAT = "%.1f s";
-    private static final String HAND_TOOL_TIP = "Number of tiles on the player's hand";
-    private static final String HAND = "Hand of Tiles:";
-    private static final String MEEPLE_RULES = "Meeple Placement on:";
-    private static final String MEEPLE_RULES_TOOL_TIP = "Allow or forbid placing meeples on certain terrain";
-    private static final String FORTIFYING = " Allow Fortifying Own Patterns:";
-    private static final String FORTIFYING_TOOL_TIP = "Allow or forbid directly placing meeples on own patterns";
-    private static final String ENCLAVE = "Allow Enclaves of Free Spots";
-    private static final String ENCLAVE_TOOL_TIP = "Allow or forbid enclosing free spots in the grid, leading to these spots forming enclaves.";
-    private static final String SCORE_SPLITTING = " Split Score on Shared Patterns:";
-    private static final String SCORE_SPLITTING_TOOL_TIP = "Split score among dominant players of pattern instead of warding the full score.";
-    private static final String MULTI_TILE = " Tiles";
-    private static final String CLASSIC = " Tile (Classic)";
-    private static final String CUSTOMIZE = "Customize";
-    private static final String AI_PLAYER = "AI player";
-    private static final String DIFFICULTY_TOOL_TIP = "Hard places farmers earlier, easy sometimes picks a weaker move at random.";
-    private static final String PLAYERS = "Players:";
-    private static final String CLOSE = "Close";
-    private static final String TITLE = "Player Settings";
-    private static final String COLON = ":";
-    private static final String PLAYER = "Player ";
-    private static final String SPACE = " ";
+    private static final String AESTHETIC = Messages.get("settings.aesthetic");
+    private static final String AESTHETIC_TOOL_TIP = Messages.get("settings.aesthetic.tip");
+    private static final String AI_MOVE_DELAY = Messages.get("settings.moveDelay");
+    private static final String AI_MOVE_DELAY_TOOL_TIP = Messages.get("settings.moveDelay.tip");
+    private static final String NO_AI_MOVE_DELAY = Messages.get("settings.moveDelay.none");
+    private static final String AI_MOVE_DELAY_FORMAT_KEY = "settings.moveDelay.format";
+    private static final String HAND_TOOL_TIP = Messages.get("settings.hand.tip");
+    private static final String HAND = Messages.get("settings.hand");
+    private static final String MEEPLE_RULES = Messages.get("settings.meepleRules");
+    private static final String MEEPLE_RULES_TOOL_TIP = Messages.get("settings.meepleRules.tip");
+    private static final String FORTIFYING = SPACE + Messages.get("settings.fortifying");
+    private static final String FORTIFYING_TOOL_TIP = Messages.get("settings.fortifying.tip");
+    private static final String ENCLAVE = Messages.get("settings.enclave");
+    private static final String ENCLAVE_TOOL_TIP = Messages.get("settings.enclave.tip");
+    private static final String SCORE_SPLITTING = SPACE + Messages.get("settings.split");
+    private static final String SCORE_SPLITTING_TOOL_TIP = Messages.get("settings.split.tip");
+    private static final String HAND_ONE_KEY = "settings.hand.one";
+    private static final String HAND_MANY_KEY = "settings.hand.many";
+    private static final String CUSTOMIZE = Messages.get("settings.customize");
+    private static final String AI_PLAYER = Messages.get("settings.aiPlayer");
+    private static final String DIFFICULTY_TOOL_TIP = Messages.get("settings.difficulty.tip");
+    private static final String PLAYERS = Messages.get("settings.players");
+    private static final String PLAYER_COUNT_KEY = "settings.playerCount";
+    private static final String CLOSE = Messages.get("settings.close");
+    private static final String TITLE = Messages.get("settings.title");
+    private static final String PLAYER_KEY = "settings.player";
 
     // STATE:
     private final GameSettings settings;
@@ -250,7 +250,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     }
 
     private void createHandOfTileButton(int numberOfTiles, JPanel panel, ButtonGroup group) {
-        String description = numberOfTiles + (numberOfTiles == 1 ? CLASSIC : MULTI_TILE);
+        String description = Messages.format(numberOfTiles == 1 ? HAND_ONE_KEY : HAND_MANY_KEY, numberOfTiles);
         JRadioButton button = new JRadioButton(description);
         button.setSelected(settings.getTilesPerPlayer() == numberOfTiles);
         button.addMouseListener((MouseClickListener) _ -> settings.setTilesPerPlayer(numberOfTiles));
@@ -285,7 +285,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     }
 
     private void createPlayerNumberButton(int numberOfPlayers, JPanel panel, ButtonGroup group) {
-        JRadioButton button = new JRadioButton(numberOfPlayers + SPACE + PLAYERS);
+        JRadioButton button = new JRadioButton(Messages.format(PLAYER_COUNT_KEY, numberOfPlayers));
         button.setSelected(settings.getNumberOfPlayers() == numberOfPlayers);
         button.addMouseListener((MouseClickListener) _ -> settings.setNumberOfPlayers(numberOfPlayers));
         group.add(button);
@@ -316,7 +316,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         playerPanels.add(panel);
         panel.setLayout(new FlowLayout(FlowLayout.LEFT));
         panel.setOpaque(false);
-        panel.add(embolden(new JLabel(PLAYER + (playerNumber + 1) + COLON)));
+        panel.add(embolden(new JLabel(Messages.format(PLAYER_KEY, playerNumber + 1))));
         JComboBox<Difficulty> difficultyDropdown = new JComboBox<>(Difficulty.values());
         difficultyDropdown.setSelectedItem(settings.getDifficulty(playerNumber));
         difficultyDropdown.setEnabled(settings.isPlayerComputerControlled(playerNumber));
@@ -341,7 +341,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         if (delayInMilliseconds == 0) {
             return NO_AI_MOVE_DELAY;
         }
-        return String.format(Locale.ROOT, AI_MOVE_DELAY_FORMAT, delayInMilliseconds / MILLISECONDS_PER_SECOND);
+        return Messages.format(AI_MOVE_DELAY_FORMAT_KEY, delayInMilliseconds / MILLISECONDS_PER_SECOND);
     }
 
     private JLabel embolden(JLabel label) {

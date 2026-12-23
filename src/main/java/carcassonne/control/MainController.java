@@ -20,6 +20,7 @@ import carcassonne.model.ai.SwitchingAI;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.RotationDirection;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 
 /**
  * Central class of the game logic. Receives requests from a user interface and controls the game through the state
@@ -119,13 +120,13 @@ public class MainController implements ControllerFacade {
     public void requestSaveGameRecord(Path file) {
         Optional<GameRecord> record = stateMachine().getRecorder().getRecord();
         if (record.isEmpty()) {
-            userInterface.showMessage(MessageType.INFO, "There is no game to save yet. Start a round first.");
+            userInterface.showMessage(MessageType.INFO, Messages.get("game.noRecord"));
             return;
         }
         try {
             Files.writeString(file, record.get().toText(), StandardCharsets.UTF_8);
         } catch (IOException exception) {
-            userInterface.showMessage(MessageType.ERROR, "Could not save the game record to " + file.getFileName() + ": " + exception.getMessage());
+            userInterface.showMessage(MessageType.ERROR, Messages.format("game.saveFailed", file.getFileName(), exception.getMessage()));
         }
     }
 
@@ -141,12 +142,12 @@ public class MainController implements ControllerFacade {
         try {
             record = GameRecord.parse(Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException | IllegalArgumentException exception) {
-            userInterface.showMessage(MessageType.ERROR, "Could not read the game record " + file.getFileName() + ": " + exception.getMessage());
+            userInterface.showMessage(MessageType.ERROR, Messages.format("game.readFailed", file.getFileName(), exception.getMessage()));
             return;
         }
         AbstractGameState state = stateMachine().getCurrentState();
         if (state instanceof StatePlacing || state instanceof StateManning) {
-            userInterface.showMessage(MessageType.WARNING, "Abort the current game before replaying one.");
+            userInterface.showMessage(MessageType.WARNING, Messages.get("game.abortFirstReplay"));
             return;
         }
         Runnable restoreSettings = GameReplay.applyTemporarily(record, settings);
@@ -156,9 +157,9 @@ public class MainController implements ControllerFacade {
             try {
                 state.newRound(record.playerCount());
             } catch (ReplayAI.ReplayFinishedException _) {
-                problem = record.aborted() ? null : "The game record ends before the game was over.";
+                problem = record.aborted() ? null : Messages.get("game.recordEnds");
             } catch (IllegalStateException exception) {
-                problem = "The game record does not fit the rules: " + exception.getMessage();
+                problem = Messages.format("game.recordRules", exception.getMessage());
             }
             if (!(stateMachine().getCurrentState() instanceof StateGameOver)) {
                 stateMachine().getCurrentState().abortGame(); // scores the open patterns with the rules of the record

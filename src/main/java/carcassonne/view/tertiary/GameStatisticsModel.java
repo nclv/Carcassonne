@@ -4,6 +4,7 @@ import javax.swing.table.AbstractTableModel;
 
 import carcassonne.model.Round;
 import carcassonne.model.terrain.TerrainType;
+import carcassonne.util.Messages;
 
 /**
  * Model class for the game statistics view. Acts as an adapter that offers the data of the round to the game statistics
@@ -14,7 +15,8 @@ public class GameStatisticsModel extends AbstractTableModel {
 
     private static final long serialVersionUID = -7138458001360243937L; // generated UID
     private final Round round;
-    private static final String[] HEADER = {"Player", "Castle", "Road", "Monastery", "Field", "SCORE"};
+    private static final String[] HEADER = {Messages.get("statistics.player"), Messages.get("statistics.castle"), Messages.get("statistics.road"),
+            Messages.get("statistics.monastery"), Messages.get("statistics.field"), Messages.get("statistics.score")};
 
     /**
      * Creates the game statistics model with the current round.

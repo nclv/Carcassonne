@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 
 import carcassonne.model.terrain.RotationDirection;
+import carcassonne.util.Messages;
 
 /**
  * Enumeration for grid directions and tile positions. It is used either to specify a direction on the grid from a
@@ -110,11 +111,11 @@ public enum GridDirection {
     }
 
     /**
-     * Returns a lower case version of the grid direction with spaces instead of underscores.
-     * @return the readable version.
+     * Returns the name of the grid direction in the language of the user.
+     * @return the readable version, such as "north east".
      */
     public String toReadableString() {
-        return toString().toLowerCase(Locale.UK).replace('_', ' ');
+        return Messages.get("direction." + name().toLowerCase(Locale.ROOT));
     }
 
     private int bigOpposite(int ordinal) {

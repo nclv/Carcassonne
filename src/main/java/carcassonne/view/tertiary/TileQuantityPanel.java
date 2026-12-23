@@ -16,6 +16,7 @@ import javax.swing.text.NumberFormatter;
 
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileType;
+import carcassonne.util.Messages;
 import carcassonne.view.PaintShop;
 import carcassonne.view.util.MouseClickListener;
 
@@ -27,7 +28,7 @@ public class TileQuantityPanel extends JPanel {
     private static final long serialVersionUID = 6368792603603753333L;
     private static final int TILE_SIZE = 100;
     private static final int BORDER_SIZE = 2;
-    private static final String CLICK_TO_ROTATE = "Click to rotate the tile of type ";
+    private static final String CLICK_TO_ROTATE_KEY = "tile.clickToRotate";
     private static final Color NORMAL_BACKGROUND = Color.GRAY;
     private static final Color HIGHLIGHT_INCREASE = new Color(34, 139, 34);
     private static final Color HIGHLIGHT_DECREASE = new Color(178, 34, 34);
@@ -140,7 +141,7 @@ public class TileQuantityPanel extends JPanel {
     private void createTileLabel(TileType type) {
         Tile tile = new Tile(type);
         JLabel label = new JLabel(PaintShop.getTileIcon(tile, TILE_SIZE));
-        label.setToolTipText(CLICK_TO_ROTATE + type.readableRepresentation());
+        label.setToolTipText(Messages.format(CLICK_TO_ROTATE_KEY, type.readableRepresentation()));
         Font font = label.getFont();
         label.setFont(font.deriveFont(font.getStyle() | Font.BOLD));
         label.addMouseListener((MouseClickListener) _ -> {

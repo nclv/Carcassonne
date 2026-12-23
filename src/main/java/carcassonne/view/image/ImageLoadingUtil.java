@@ -12,6 +12,7 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 
+import carcassonne.util.Messages;
 import carcassonne.view.PaintShop;
 import carcassonne.view.util.GameMessage;
 
@@ -128,7 +129,7 @@ public enum ImageLoadingUtil {
             return ImageIO.read(PaintShop.class.getClassLoader().getResourceAsStream(path));
         } catch (IOException exception) {
             exception.printStackTrace();
-            GameMessage.showError("ERROR: Could not load image located at " + path);
+            GameMessage.showError(Messages.format("game.imageError", path));
             return new BufferedImage(PLACEHOLDER_IMAGE_SIZE, PLACEHOLDER_IMAGE_SIZE, BufferedImage.TYPE_INT_ARGB);
         }
     }

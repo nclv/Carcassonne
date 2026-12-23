@@ -14,6 +14,7 @@ import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 import carcassonne.view.image.ImageLoadingUtil;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.MouseClickListener;
@@ -68,7 +69,7 @@ public class MeepleView extends SecondaryView {
         int index = 0;
         for (GridDirection direction : GridDirection.byRow()) {
             JButton button = new PlacementButton(controller, direction);
-            button.setToolTipText("Place Meeple on the " + direction.toReadableString() + " of the tile.");
+            button.setToolTipText(Messages.format("meeple.place", direction.toReadableString()));
             constraints.gridx = index % 3; // from 0 to 2
             constraints.gridy = index / 3 + 1; // from 1 to 3
             dialogPanel.add(button, constraints);
@@ -79,7 +80,7 @@ public class MeepleView extends SecondaryView {
 
     private void buildButtonSkip() {
         JButton buttonSkip = new JButton(ImageLoadingUtil.SKIP.createHighDpiImageIcon());
-        buttonSkip.setToolTipText("Don't place meeple and preserve for later use");
+        buttonSkip.setToolTipText(Messages.get("meeple.skip"));
         defaultButtonColor = buttonSkip.getBackground();
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.fill = GridBagConstraints.BOTH;

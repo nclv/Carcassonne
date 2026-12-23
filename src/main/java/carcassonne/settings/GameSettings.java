@@ -14,6 +14,7 @@ import carcassonne.model.Player;
 import carcassonne.model.ai.Difficulty;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.TileDistribution;
+import carcassonne.util.Messages;
 import carcassonne.util.MinkowskiDistance;
 
 /**
@@ -37,7 +38,7 @@ public class GameSettings {
     private static final String MEEPLE_PATH = "meeple/meeple_";
     private static final String PNG = ".png";
     private static final String TEMPLATE = "_template";
-    private static final String[] DEFAULT_NAMES = {"You", "Alice", "Bob", "Carol", "Dan"};
+    private static final String[] DEFAULT_NAMES = {Messages.get("player.name.0"), "Alice", "Bob", "Carol", "Dan"};
 
     // COLOR CONSTANTS:
     private static final PlayerColor[] DEFAULT_COLORS = {new PlayerColor(30, 26, 197), new PlayerColor(151, 4, 12), new PlayerColor(14, 119, 25),

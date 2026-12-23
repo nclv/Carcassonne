@@ -13,6 +13,7 @@ import javax.swing.SwingConstants;
 import javax.swing.text.NumberFormatter;
 
 import carcassonne.settings.GameSettings;
+import carcassonne.util.Messages;
 import carcassonne.view.util.GameMessage;
 
 /**
@@ -22,15 +23,13 @@ import carcassonne.view.util.GameMessage;
 public class GridSizeDialog extends JPanel {
 
     private static final long serialVersionUID = 6533357898928866596L;
-    private static final String BRACKET = ")";
-    private static final String TOTAL_TILES = "(spots to place tiles: ";
-    private static final String INVALID_SIZE = "Invalid grid size!";
-    private static final String CROSS = " x ";
+    private static final String TOTAL_TILES_KEY = "grid.spots";
+    private static final String INVALID_SIZE = Messages.get("grid.invalid");
     private static final String TITLE = "Carcassonne";
-    private static final String WIDTH = "Width:";
-    private static final String HEIGHT = "Height:";
-    private static final String NOT_CORRECT = " is not a valid grid sizes!";
-    private static final String MESSAGE = "<html>Changes to the grid size will affect the next game. Choose values between 3 and 99.<br/>Large grids may affect the performance!</html>";
+    private static final String WIDTH = Messages.get("grid.width");
+    private static final String HEIGHT = Messages.get("grid.height");
+    private static final String NOT_CORRECT_KEY = "grid.notValid";
+    private static final String MESSAGE = Messages.get("grid.message");
     private static final int MIN_VALUE = 3;
     private static final int GAP = 5;
     private static final int SPACE = 100;
@@ -85,7 +84,7 @@ public class GridSizeDialog extends JPanel {
 
     private void updateNumberOfTiles(int width, int height) {
         int maxTiles = width * height;
-        numberOfTiles.setText(TOTAL_TILES + maxTiles + BRACKET);
+        numberOfTiles.setText(Messages.format(TOTAL_TILES_KEY, maxTiles));
     }
 
     private void updateNumberOfTiles() {
@@ -108,7 +107,7 @@ public class GridSizeDialog extends JPanel {
             settings.setGridWidth(Integer.parseInt(widthInput.getText()));
             settings.setGridHeight(Integer.parseInt(heightInput.getText()));
         } catch (NumberFormatException _) {
-            GameMessage.showWarning(widthInput.getText() + CROSS + heightInput.getText() + NOT_CORRECT);
+            GameMessage.showWarning(Messages.format(NOT_CORRECT_KEY, widthInput.getText(), heightInput.getText()));
         }
     }
 

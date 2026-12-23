@@ -4,6 +4,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JSlider;
 import javax.swing.SwingConstants;
 
+import carcassonne.util.Messages;
 import carcassonne.view.main.MainView;
 import carcassonne.view.main.ZoomMode;
 import carcassonne.view.util.ZoomConfig;
@@ -18,8 +19,8 @@ public class ZoomSlider extends JSlider {
     // UI CONSTANTS:
     private static final int MAJOR_TICK = 64;
     private static final int MINOR_TICK = 8;
-    private static final String ZOOM_OUT = "Zoom Out (-)";
-    private static final String ZOOM_IN = "Zoom In (+)";
+    private static final String ZOOM_OUT = Messages.get("menu.zoomOut");
+    private static final String ZOOM_IN = Messages.get("menu.zoomIn");
 
     // FIELDS:
     private final JMenuItem zoomOut;
