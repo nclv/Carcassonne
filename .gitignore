@@ -16,3 +16,10 @@ target/
 *.log
 *.DS_Store
 
+# Local tooling (see docs/reference/scripts.md): downloaded Maven, its repository, logs, packages
+/tools/apache-maven-*/
+/tools/m2-repo/
+/tools/logs/
+/tools/.verify-tmp/
+/dist/
+
