@@ -18,6 +18,8 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
+import carcassonne.model.Goods;
+import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.util.Messages;
 
@@ -115,13 +117,70 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     RiverStraight(0, false, Set.of(), FIELDS, RIVER, FIELDS, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, RIVER),
     RiverCastleCurve(0, false, Set.of(), CASTLE, RIVER, RIVER, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, RIVER),
     RiverRoadCurve(0, false, Set.of(), ROAD, ROAD, RIVER, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
-    RiverCurve(0, false, Set.of(), FIELDS, FIELDS, RIVER, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, RIVER);
+    RiverCurve(0, false, Set.of(), FIELDS, FIELDS, RIVER, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, RIVER),
+
+    // Tiles of Traders and Builders, with the art of the classic edition. The city that shows goods gives one token to the
+    // player who completes it. The position is a side of that city. A city that the tile shares with a second city (the
+    // tube with a small city) and the road crossing are approximated, because the nine terrain positions cannot keep
+    // them apart.
+    CastleEdgeGrain(0, Goods.GRAIN, GridDirection.NORTH, CASTLE, FIELDS, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, FIELDS),
+    CastleEdgeWine(0, Goods.WINE, GridDirection.NORTH, CASTLE, FIELDS, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, FIELDS),
+    CastleTubeBaseCloth(0, Goods.CLOTH, GridDirection.WEST, FIELDS, CASTLE, CASTLE, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
+    CastleTubeBaseWine(0, Goods.WINE, GridDirection.WEST, FIELDS, CASTLE, CASTLE, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
+    CastleCenterSideGrain(0, Goods.GRAIN, GridDirection.NORTH, CASTLE, CASTLE, FIELDS, CASTLE, CASTLE, FIELDS, FIELDS, CASTLE, CASTLE),
+    CastleThreeCloth(0, Goods.CLOTH, GridDirection.NORTH, CASTLE, CASTLE, CASTLE, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, FIELDS),
+    CastleEdgeRoadsCloth(
+            0,
+            Goods.CLOTH,
+            GridDirection.NORTH,
+            Set.of(CASTLE_ENTRIES),
+            CASTLE,
+            ROAD,
+            ROAD,
+            CASTLE,
+            FIELDS,
+            FIELDS,
+            FIELDS,
+            CASTLE,
+            OTHER),
+    CastleEdgeRoadsWine(
+            0,
+            Goods.WINE,
+            GridDirection.NORTH,
+            Set.of(CASTLE_ENTRIES),
+            CASTLE,
+            ROAD,
+            ROAD,
+            CASTLE,
+            FIELDS,
+            FIELDS,
+            FIELDS,
+            CASTLE,
+            OTHER),
+    CastleEdgeBaseRoadCloth(0, Goods.CLOTH, GridDirection.NORTH, CASTLE, ROAD, CASTLE, CASTLE, FIELDS, FIELDS, OTHER, CASTLE, ROAD),
+    CastleEdgeBaseRoadGrain(0, Goods.GRAIN, GridDirection.NORTH, CASTLE, ROAD, CASTLE, CASTLE, FIELDS, FIELDS, OTHER, CASTLE, ROAD),
+    CastleEdgeEntryCloth(0, Goods.CLOTH, GridDirection.NORTH, CASTLE, ROAD, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
+    CastleEdgeEntryWine(0, Goods.WINE, GridDirection.NORTH, CASTLE, ROAD, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
+    CastleCenterEntryWine(0, Goods.WINE, GridDirection.NORTH, CASTLE, CASTLE, ROAD, CASTLE, CASTLE, FIELDS, FIELDS, CASTLE, CASTLE),
+    CastleCornersWine(0, Goods.WINE, GridDirection.NORTH, CASTLE, CASTLE, CASTLE, CASTLE, FIELDS, CASTLE, FIELDS, CASTLE, FIELDS),
+    CastleTubeWine(0, Goods.WINE, GridDirection.WEST, FIELDS, CASTLE, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
+    CastleWallRoadEnd(0, false, Set.of(), CASTLE, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    CastleTubeEntryGrain(0, Goods.GRAIN, GridDirection.WEST, FIELDS, CASTLE, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
+    CastleTubeEntryWine(0, Goods.WINE, GridDirection.WEST, FIELDS, CASTLE, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
+    CastleTubeRoadsWine(0, Goods.WINE, GridDirection.WEST, ROAD, CASTLE, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
+    MonasteryRoadsThree(0, false, Set.of(), FIELDS, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, MONASTERY),
+    CastleEdgeRoadGrain(0, Goods.GRAIN, GridDirection.NORTH, CASTLE, FIELDS, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
+    CastleEdgeRoadGrainAlt(0, Goods.GRAIN, GridDirection.NORTH, CASTLE, FIELDS, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
+    CastleWallRoadsEnd(0, false, Set.of(CASTLE_ENTRIES), CASTLE, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
+    RoadCrossing(0, false, Set.of(), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER);
 
     private final TerrainType[] terrain;
     private final int amount;
     private final TileType look;
     private final Boolean emblem;
     private final Set<TileMark> marks;
+    private final Goods goods;
+    private final GridDirection goodsPosition;
 
     /**
      * Basic constructor for the terrain type, sets the terrain and the amount.
@@ -134,6 +193,8 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
         look = this;
         emblem = null;
         marks = Set.of();
+        goods = null;
+        goodsPosition = null;
     }
 
     /**
@@ -149,6 +210,37 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
         look = this;
         this.emblem = emblem;
         this.marks = marks;
+        goods = null;
+        goodsPosition = null;
+    }
+
+    /**
+     * Constructor for a tile type with a city that shows goods, and no emblem.
+     * @param amount is the standard amount of tiles of this type in a stack.
+     * @param goods are the goods the city shows.
+     * @param goodsPosition is a side of the city with the goods, when the tile is not rotated.
+     * @param terrain are the terrain types on the tiles of this tile type
+     */
+    TileType(int amount, Goods goods, GridDirection goodsPosition, TerrainType... terrain) {
+        this(amount, goods, goodsPosition, Set.of(), terrain);
+    }
+
+    /**
+     * Constructor for a tile type with a city that shows goods, marks and no emblem.
+     * @param amount is the standard amount of tiles of this type in a stack.
+     * @param goods are the goods the city shows.
+     * @param goodsPosition is a side of the city with the goods, when the tile is not rotated.
+     * @param marks are the marks of the tiles.
+     * @param terrain are the terrain types on the tiles of this tile type
+     */
+    TileType(int amount, Goods goods, GridDirection goodsPosition, Set<TileMark> marks, TerrainType... terrain) {
+        this.amount = amount;
+        this.terrain = terrain;
+        look = this;
+        emblem = false;
+        this.marks = marks;
+        this.goods = goods;
+        this.goodsPosition = goodsPosition;
     }
 
     /**
@@ -163,6 +255,24 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
         this.look = look;
         this.emblem = emblem;
         this.marks = look.marks;
+        goods = null;
+        goodsPosition = null;
+    }
+
+    /**
+     * Returns the goods that a city of this tile type shows.
+     * @return the goods, or empty if no city of the tile shows goods.
+     */
+    public Optional<Goods> getGoods() {
+        return Optional.ofNullable(goods);
+    }
+
+    /**
+     * Returns a side of the city with the goods, when the tile is not rotated.
+     * @return the side, or null if the tile shows no goods.
+     */
+    public GridDirection getGoodsPosition() {
+        return goodsPosition;
     }
 
     /**

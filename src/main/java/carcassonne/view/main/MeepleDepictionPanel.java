@@ -58,9 +58,10 @@ public class MeepleDepictionPanel extends JPanel {
      * @param position is the specific position where the meeple is placed, correlating to the position on the tile.
      * @param owner is the player that owns the meeple.
      * @param kind is the kind of the meeple.
+     * @param companion is the builder or pig next to the meeple, or null.
      */
-    public void placeMeeple(TerrainType terrain, GridDirection position, Player owner, MeepleKind kind) {
-        labels.get(position).setIcon(terrain, owner, kind);
+    public void placeMeeple(TerrainType terrain, GridDirection position, Player owner, MeepleKind kind, MeepleKind companion) {
+        labels.get(position).setIcon(terrain, owner, kind, companion);
     }
 
     /**

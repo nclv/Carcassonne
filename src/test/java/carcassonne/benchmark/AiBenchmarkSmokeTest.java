@@ -20,8 +20,10 @@ class AiBenchmarkSmokeTest {
     @DisplayName("All registered AIs finish games against each other")
     void testAllContestantsFinishGames() throws InterruptedException {
         List<Contestant> all = Contestants.names().stream().map(Contestants::get).toList();
-        playTable(all.subList(0, TABLE_SIZE), 1);
-        playTable(all.subList(all.size() - TABLE_SIZE, all.size()), 2); // two tiles in hand also exercise dropping tiles
+        for (int first = 0; first < all.size(); first += TABLE_SIZE) {
+            int start = Math.min(first, all.size() - TABLE_SIZE); // the last table is filled up with the ones before
+            playTable(all.subList(start, start + TABLE_SIZE), first / TABLE_SIZE % 2 + 1); // two tiles in hand also exercise dropping tiles
+        }
     }
 
     private static void playTable(List<Contestant> table, int hand) throws InterruptedException {

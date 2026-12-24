@@ -33,6 +33,15 @@ public class MonasteryPattern extends GridPattern {
         containedSpots.addAll(neighbors);
         if (neighbors.size() == GridDirection.neighbors().size()) {
             complete = true;
+        } else {
+            for (GridDirection direction : GridDirection.neighbors()) {
+                recordOpenSide(monasterySpot, direction); // only free or missing spots are recorded
+            }
         }
+    }
+
+    @Override
+    public int getPatternScoreIfComplete() {
+        return (GridDirection.neighbors().size() + 1) * scoreMultiplier;
     }
 }

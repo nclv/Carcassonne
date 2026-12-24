@@ -82,8 +82,23 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
      * @param y is the y coordinate of the placement.
      * @param meeple is the position of the meeple on the tile, or null if no meeple was placed.
      * @param kind is the kind of the meeple.
+     * @param companion is the builder or pig next to the meeple, or null for none.
      */
-    public record Move(TileType tile, TileRotation rotation, int x, int y, GridDirection meeple, MeepleKind kind) implements Decision {
+    public record Move(TileType tile, TileRotation rotation, int x, int y, GridDirection meeple, MeepleKind kind, MeepleKind companion)
+            implements Decision {
+
+        /**
+         * Creates a move with a meeple of any kind and no builder or pig.
+         * @param tile is the type of the placed tile.
+         * @param rotation is the rotation of the tile.
+         * @param x is the x coordinate of the placement.
+         * @param y is the y coordinate of the placement.
+         * @param meeple is the position of the meeple on the tile, or null if no meeple was placed.
+         * @param kind is the kind of the meeple.
+         */
+        public Move(TileType tile, TileRotation rotation, int x, int y, GridDirection meeple, MeepleKind kind) {
+            this(tile, rotation, x, y, meeple, kind, null);
+        }
 
         /**
          * Creates a move with a standard or the large meeple.
@@ -108,8 +123,10 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
 
         @Override
         public String toLine() {
-            return "move %s %s %d %d %s%s".formatted(tile, rotation, x, y, meeple == null ? NO_MEEPLE : meeple,
-                    kind == MeepleKind.STANDARD ? "" : " " + kind.name().toLowerCase(Locale.ROOT));
+            boolean showKind = kind != MeepleKind.STANDARD || companion != null;
+            return "move %s %s %d %d %s%s%s".formatted(tile, rotation, x, y, meeple == null ? NO_MEEPLE : meeple,
+                    showKind ? " " + kind.name().toLowerCase(Locale.ROOT) : "",
+                    companion == null ? "" : " +" + companion.name().toLowerCase(Locale.ROOT));
         }
     }
 
@@ -283,9 +300,17 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
 
     private static Move parseMove(String[] parts) {
         GridDirection meeple = NO_MEEPLE.equals(parts[5]) ? null : GridDirection.valueOf(parts[5]);
-        MeepleKind kind = parts.length > 6 ? MeepleKind.valueOf(parts[6].toUpperCase(Locale.ROOT)) : MeepleKind.STANDARD;
+        MeepleKind kind = MeepleKind.STANDARD;
+        MeepleKind companion = null;
+        for (int i = 6; i < parts.length; i++) {
+            if (parts[i].startsWith("+")) {
+                companion = MeepleKind.valueOf(parts[i].substring(1).toUpperCase(Locale.ROOT));
+            } else {
+                kind = MeepleKind.valueOf(parts[i].toUpperCase(Locale.ROOT));
+            }
+        }
         return new Move(TileType.valueOf(parts[1]), TileRotation.valueOf(parts[2]), Integer.parseInt(parts[3]), Integer.parseInt(parts[4]), meeple,
-                kind);
+                kind, companion);
     }
 
     private static Wagon parseWagon(String[] parts) {

@@ -89,6 +89,16 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
     }
 
     /**
+     * Places a meeple of the active player on the selected tile and puts a builder or pig next to it.
+     * @param position is the position on the tile.
+     * @param kind is the kind of the meeple.
+     * @param companion is the builder or the pig, or null for none.
+     */
+    public void placeMeeple(GridDirection position, MeepleKind kind, MeepleKind companion) {
+        placeMeeple(position, kind);
+    }
+
+    /**
      * Method for the view to call if a user places a tile.
      * @param x is the x coordinate.
      * @param y is the y coordinate.

@@ -10,6 +10,7 @@ import java.util.Map;
 import javax.swing.ButtonGroup;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 
@@ -36,12 +37,14 @@ import carcassonne.view.util.TextScale;
 public class MeepleView extends SecondaryView {
     private static final long serialVersionUID = 1449264387665531286L;
     private static final String PIECE_KEY = "piece.";
+    private static final String COMPANION_KEY = "piece.companion";
     private static final int PIECE_COLUMNS = 3;
     private static final int PIECE_GAP = 2;
     private static final int PIECE_ICON_SIZE = 20;
-    private Map<GridDirection, JButton> meepleButtons;
+    private Map<GridDirection, PlacementButton> meepleButtons;
     private Map<MeepleKind, JToggleButton> pieceButtons;
     private JPanel piecePanel;
+    private JCheckBox companionBox;
     private final Map<TerrainType, ImageIcon> meepleIcons;
     private Color defaultButtonColor;
     private Tile tile;
@@ -82,10 +85,11 @@ public class MeepleView extends SecondaryView {
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.fill = GridBagConstraints.BOTH;
         constraints.gridwidth = 1;
+        constraints.weightx = 1; // the wider piece selector below must not stretch only the last column
         meepleButtons = new EnumMap<>(GridDirection.class);
         int index = 0;
         for (GridDirection direction : GridDirection.byRow()) {
-            JButton button = new PlacementButton(controller, direction);
+            PlacementButton button = new PlacementButton(controller, direction);
             button.setToolTipText(Messages.format("meeple.place", direction.toReadableString()));
             constraints.gridx = index % 3; // from 0 to 2
             constraints.gridy = index / 3 + 1; // from 1 to 3
@@ -101,6 +105,9 @@ public class MeepleView extends SecondaryView {
         piecePanel.setOpaque(false);
         ButtonGroup group = new ButtonGroup();
         for (MeepleKind kind : MeepleKind.values()) {
+            if (kind.isCompanion()) {
+                continue; // the builder and the pig are chosen with the checkbox
+            }
             String key = PIECE_KEY + kind.name().toLowerCase(Locale.ROOT);
             JToggleButton button = new JToggleButton(Messages.get(key));
             button.setToolTipText(Messages.get(key + ".tip"));
@@ -119,6 +126,16 @@ public class MeepleView extends SecondaryView {
         constraints.gridx = 0;
         constraints.gridy = 4;
         dialogPanel.add(piecePanel, constraints);
+        companionBox = new JCheckBox(Messages.get(COMPANION_KEY));
+        companionBox.setToolTipText(Messages.get(COMPANION_KEY + ".tip"));
+        companionBox.setOpaque(false);
+        companionBox.setFocusable(false);
+        companionBox.addActionListener(_ -> {
+            PieceChoice.setWithCompanion(companionBox.isSelected());
+            updatePlacementButtons();
+        });
+        constraints.gridy = 5;
+        dialogPanel.add(companionBox, constraints);
     }
 
     // offers the pieces of the player and keeps the choice on one of them
@@ -127,6 +144,9 @@ public class MeepleView extends SecondaryView {
         MeepleKind fallback = null;
         PieceChoice.set(MeepleKind.STANDARD); // every placement starts with the standard meeple
         for (MeepleKind kind : MeepleKind.values()) {
+            if (kind.isCompanion()) {
+                continue;
+            }
             boolean has = currentPlayer.hasMeeple(kind);
             pieceButtons.get(kind).setVisible(has);
             if (PieceIcons.hasIcon(kind)) {
@@ -142,6 +162,9 @@ public class MeepleView extends SecondaryView {
         }
         pieceButtons.get(PieceChoice.get()).setSelected(true);
         piecePanel.setVisible(offered > 1); // nothing to choose with only standard meeples
+        PieceChoice.setWithCompanion(false); // every placement starts without builder or pig
+        companionBox.setSelected(false);
+        companionBox.setVisible(currentPlayer.hasSpecialMeeple(MeepleKind.BUILDER) || currentPlayer.hasSpecialMeeple(MeepleKind.PIG));
         pack();
     }
 
@@ -166,7 +189,8 @@ public class MeepleView extends SecondaryView {
             boolean spot = tile.hasMeepleSpot(direction) && controller.getSettings().getMeepleRule(terrain);
             boolean fits = (spot || kind == MeepleKind.BARN) && currentPlayer.hasMeeple(kind)
                     && tile.allowsPlacingMeeple(direction, currentPlayer, kind, controller.getSettings());
-            JButton button = meepleButtons.get(direction);
+            PlacementButton button = meepleButtons.get(direction);
+            button.setCompanionFinder(wanted -> PieceChoice.companionFor(terrain, currentPlayer, wanted));
             if (spot || fits) {
                 button.setIcon(getMeepleIcon(terrain));
             } else {

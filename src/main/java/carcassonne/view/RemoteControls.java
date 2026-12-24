@@ -35,8 +35,8 @@ final class RemoteControls implements ControllerFacade {
     }
 
     @Override
-    public void requestMeeplePlacement(GridDirection position, MeepleKind kind) {
-        forward(it -> it.requestMeeplePlacement(position, kind));
+    public void requestMeeplePlacement(GridDirection position, MeepleKind kind, MeepleKind companion) {
+        forward(it -> it.requestMeeplePlacement(position, kind, companion));
     }
 
     @Override

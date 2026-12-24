@@ -4,11 +4,11 @@ How to decide that one AI is better than another, and how not to fool yourself. 
 
 ## One game says almost nothing
 
-Carcassonne has luck in the tile order. In the first run of 20 games, Hard beat Moderate 12 to 8 with a win rate of 60%, but the 95% interval was 39% to 78%: that is compatible with the AIs being equal. The benchmark therefore reports intervals next to every number, and a result is only worth acting on when the intervals separate.
+Carcassonne has luck in the tile order. In a 20-game run (seed 1), Hard beat Moderate 12 to 8 with a win rate of 60%, but the 95% interval was 39% to 78%: that is compatible with the AIs being equal. The benchmark therefore reports intervals next to every number, and a result is only worth acting on when the intervals separate.
 
 | Games | Win-rate interval half width (at 50%) |
 |---:|---:|
-| 20 | about plus or minus 22 points |
+| 20 | about plus or minus 20 (22 with the simple formula $0.98 / \sqrt{n}$) |
 | 100 | about plus or minus 10 |
 | 400 | about plus or minus 5 |
 | 1600 | about plus or minus 2.5 |
@@ -31,7 +31,7 @@ Games are seeded: the tile stack of game `n` depends only on `benchmark.seed` an
 
 ## Pitfalls
 
-- **Overfitting to one opponent.** An AI tuned only against Moderate can lose to Easy or to `greedy`. Keep a fixed panel of opponents (`easy`, `moderate`, `hard`, `greedy`, `random`) and report against all.
+- **Overfitting to one opponent.** An AI tuned only against Moderate can lose to Easy or to `greedy`. Keep a fixed panel of opponents (`easy`, `moderate`, `hard`, `greedy`, `random`) and report against all. `tools\run-panel.ps1` runs a candidate and a reference against the same panel ([Scripts](../reference/scripts.md#run-panelps1)). A lower required field value, for example, beats the Hard that it was tuned against but loses ground against `greedy` ([AI experiments](../reference/ai-experiments.md#required-field-value)).
 - **Sanity baselines.** `random` must lose to everything and `greedy` should beat `random`; if not, the harness or the rules are broken. Check this first on any new setup.
 - **Many comparisons.** With ten comparisons at 95%, about one looks significant by chance. Decide the comparison before the run, or require a larger margin.
 - **Time.** An AI that is 5 points better but 50 times slower may be unusable at the default 400 ms move delay; the report lists `ms/move`.

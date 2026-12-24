@@ -29,6 +29,7 @@ tools\mvnh.cmd test -Dtest=AiBenchmark -Dbenchmark.table=hard,moderate -Dbenchma
 | `benchmark.threads` | half the CPU cores | Games simulated in parallel (each game owns its objects) |
 | `benchmark.seed` | 1 | Seeds the tile stack of every game and the random source of every AI; see [Limits](#limits) |
 | `benchmark.out` | `target/benchmark` | Output directory |
+| `benchmark.preset` | none (the default distribution) | Name of a `TileDistributionPreset`, case-insensitive, for example `official` or `official_all`; `tools\run-benchmark.ps1` sets it |
 
 ## Built-in contestants
 
@@ -37,7 +38,10 @@ tools\mvnh.cmd test -Dtest=AiBenchmark -Dbenchmark.table=hard,moderate -Dbenchma
 | `easy`, `moderate`, `hard` | `RuleBasedAI` at that difficulty ([details](rule-based-ai.md)) |
 | `greedy` | Plays the move with the highest immediate zero-sum value and ignores meeple heuristics; ties at random |
 | `random` | Random legal tile placement, then a random meeple option (including none) |
-| `hard-enclave`, `hard-drop` | Experiments based on `RuleBasedAI` at Hard difficulty, see [AI experiments](ai-experiments.md) |
+| `hard-enclave`, `hard-drop`, `hard-odds` | Experiments based on `RuleBasedAI` at Hard difficulty, see [AI experiments](ai-experiments.md) |
+| `hard-field-neg6`, `hard-field-neg3`, `hard-field-0`, `hard-field-3`, `hard-field-9`, `hard-field-12` | `FieldValueAI`: Hard, but a field move needs that required field value early in the game (`hard` uses 6). The names with `neg` are negative values, see [AI experiments](ai-experiments.md) |
+| `hard-large-never`, `hard-large-features`, `hard-large-valuable` | `LargeMeepleAI`: Hard, but the large meeple of Inns and Cathedrals is placed by a policy: never; on every feature but fields; on features and fields when the move scores at least 4. They differ from `hard` only in games with that expansion |
+| `hard-abbey-0`, `hard-abbey-3`, `hard-abbey-8`, `hard-abbey-12` | `AbbeyThresholdAI`: Hard, but a move with the abbey of Abbey and Mayor needs that value (`hard` uses 5). They differ from `hard` only in games with that expansion |
 
 Names are case-insensitive. An unknown name fails with the list of valid names.
 
@@ -75,14 +79,16 @@ Seat 0 moves first; the seat table shows how much the turn order matters.
 | `SeatDispatchingAI` | The state machine accepts one AI for all computer players; this adapter forwards each call to the AI of the moving seat and measures thinking time |
 | `Contestants`, `Contestant` | Registry and factory type |
 | `GreedyAI`, `RandomMoveAI` | Baselines |
+| `EnclaveAwareAI`, `TileDropAI`, `LargeMeepleAI`, `AbbeyThresholdAI`, `OddsAI`, `FieldValueAI` | The experiments of the contestants above |
 | `BenchmarkReport`, `GameResult` | Statistics and rendering |
-| `BenchmarkReportTest`, `AiBenchmarkSmokeTest`, `SeededGameTest` | Unit tests of the statistics, a smoke test that plays a game with every contestant, and a test that a seed reproduces games (also with parallel threads) |
+| `BenchmarkReportTest`, `AiBenchmarkSmokeTest`, `SeededGameTest` | Unit tests of the statistics, a smoke test that plays games on a 9 x 9 grid with every registered contestant, five at a table, and a test that a seed reproduces games (also with parallel threads) |
+| `OfficialGameTest`, `ExpansionGameTest` | Play complete games of `hard` against `moderate` with the `official` preset (72 tiles) and with the presets `official_river`, `official_abbey_mayor` and `official_all` |
 
-The only changes outside the new package are an additional constructor of the test class `StateExposingStateMachine` that accepts an AI and the seed support described in the [Architecture map](architecture-map.md#randomness).
+The benchmark reuses the test class `StateExposingStateMachine`, which has a constructor that accepts an AI, and the seed support described in the [Architecture map](architecture-map.md#randomness).
 
 ## Limits
 
 - The tile stack of game `n` depends only on the seed and `n`, so two tables run with the same seed play the same tile orders. The same seed, table and number of games reproduce the results exactly, except for the timings ([Architecture map](architecture-map.md#randomness)). A seed is one sample: use enough games and compare the intervals.
-- Games are played on the default tile distribution (84 tiles) and the default rules; options such as split scoring are not exposed as properties yet.
+- Without `benchmark.preset` games are played on the default tile distribution (84 tiles) and the default rules; options such as split scoring are not exposed as properties.
 - Thinking time depends on the machine and on parallel load; compare contestants within one run only.
 - A game that throws is recorded as failed and excluded from the statistics; the report lists it.

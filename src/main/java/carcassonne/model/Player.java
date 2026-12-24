@@ -31,6 +31,8 @@ public class Player {
     private final Set<MeepleKind> freeSpecialMeeples = EnumSet.noneOf(MeepleKind.class);
     private Tile abbey;
     private volatile MeepleKind onlyKind;
+    private final Map<Goods, Integer> goods = new EnumMap<>(Goods.class);
+    private Meeple builderAside;
 
     /**
      * Simple constructor.
@@ -52,6 +54,10 @@ public class Player {
             freeSpecialMeeples.add(MeepleKind.BARN);
             freeSpecialMeeples.add(MeepleKind.WAGON);
             abbey = new Tile(TileType.Abbey);
+        }
+        if (settings.isTradersAndBuildersEnabled()) {
+            freeSpecialMeeples.add(MeepleKind.BUILDER);
+            freeSpecialMeeples.add(MeepleKind.PIG);
         }
         computerControlled = settings.isPlayerComputerControlled(number);
         initializeScores();
@@ -93,7 +99,55 @@ public class Player {
     }
 
     /**
-     * Checks whether the player still has the abbey tile.
+     * Returns the meeples of the player that stand on the grid, in the order they were placed. The builder and the pig that
+     * stand next to them are not part of the list.
+     * @return a copy of the list.
+     */
+    public List<Meeple> getPlacedMeeples() {
+        return placedMeeples.stream().filter(Meeple::isPlaced).toList();
+    }
+
+    /**
+     * Puts the builder next to the tile stacks, where it waits for the second turn it grants.
+     * @param builder is the builder, which was taken from its meeple.
+     */
+    public void setBuilderAside(Meeple builder) {
+        builderAside = builder;
+    }
+
+    /**
+     * Takes the builder from next to the tile stacks back into the supply.
+     * @return true if the builder was there, which means the player has a second turn.
+     */
+    public boolean takeBuilderBack() {
+        if (builderAside == null) {
+            return false;
+        }
+        returnMeeple(builderAside);
+        builderAside = null;
+        return true;
+    }
+
+    /**
+     * Adds goods tokens to the tokens of the player.
+     * @param kind is the kind of goods.
+     * @param count is the number of tokens.
+     */
+    public void addGoods(Goods kind, int count) {
+        goods.merge(kind, count, Integer::sum);
+    }
+
+    /**
+     * Returns the number of goods tokens of a kind that the player has.
+     * @param kind is the kind of goods.
+     * @return the number of tokens.
+     */
+    public int getGoodsCount(Goods kind) {
+        return goods.getOrDefault(kind, 0);
+    }
+
+    /**
+     * Checks whether the player has the abbey tile.
      * @return true if the abbey is part of the game and not placed.
      */
     public boolean hasAbbey() {
@@ -198,7 +252,7 @@ public class Player {
      * @return true if a standard or a special meeple is free.
      */
     public boolean canPlaceMeeple() {
-        return hasFreeMeeples() || !freeSpecialMeeples.isEmpty();
+        return hasFreeMeeples() || freeSpecialMeeples.stream().anyMatch(it -> !it.isCompanion()); // a builder or pig needs a meeple
     }
 
     /**

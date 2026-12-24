@@ -41,7 +41,17 @@ public interface ControllerFacade {
      * @param position is the position on the tile where the meeple is to be placed.
      * @param kind is the kind of the meeple.
      */
-    void requestMeeplePlacement(GridDirection position, MeepleKind kind);
+    default void requestMeeplePlacement(GridDirection position, MeepleKind kind) {
+        requestMeeplePlacement(position, kind, null);
+    }
+
+    /**
+     * Requests to place a meeple with a builder or a pig on the current selected tile.
+     * @param position is the position on the tile where the meeple is to be placed.
+     * @param kind is the kind of the meeple.
+     * @param companion is the builder or the pig that goes next to the meeple, or null for none.
+     */
+    void requestMeeplePlacement(GridDirection position, MeepleKind kind, MeepleKind companion);
 
     /**
      * Requests to start a new round.

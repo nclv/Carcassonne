@@ -14,6 +14,7 @@ import carcassonne.model.Player;
 import carcassonne.model.WagonJump;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.ai.ArtificialIntelligence;
+import carcassonne.model.grid.CastleAndRoadPattern;
 import carcassonne.model.grid.FieldsPattern;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridPattern;
@@ -30,6 +31,7 @@ import carcassonne.util.Messages;
 public class StateManning extends AbstractGameState {
     private static final int FARMER_POINTS_PER_CASTLE_AT_BARN = 3;
     private static final int FARMER_POINTS_PER_CASTLE_AT_JOINED_BARN = 1;
+    private static final int PIG_POINTS_PER_CASTLE = 3;
     private final boolean[] noMeeplesNotification;
     private Tile takenOverTile; // the tile of a human whose turn the computer finishes, which the computer has no move for
 
@@ -63,10 +65,15 @@ public class StateManning extends AbstractGameState {
 
     @Override
     public void placeMeeple(GridDirection position, MeepleKind kind) {
+        placeMeeple(position, kind, null);
+    }
+
+    @Override
+    public void placeMeeple(GridDirection position, MeepleKind kind, MeepleKind companion) {
         if (!round.getActivePlayer().isComputerControlled()) {
             Tile tile = getTileSelection().getSelected();
             userInterface.resetMeeplePreview(tile.getGridSpot());
-            placeMeeple(position, tile, kind);
+            placeMeeple(position, tile, kind, companion);
         }
     }
 
@@ -99,11 +106,12 @@ public class StateManning extends AbstractGameState {
         }
     }
 
-    private void placeMeeple(GridDirection position, Tile tile, MeepleKind kind) {
+    private void placeMeeple(GridDirection position, Tile tile, MeepleKind kind, MeepleKind companion) {
         Player player = round.getActivePlayer();
-        if (player.hasMeeple(kind) && tile.allowsPlacingMeeple(position, player, kind, settings)) {
-            tile.placeMeeple(player, position, kind, settings);
-            getRecorder().meeplePlaced(position, kind);
+        boolean companionFits = companion == null || tile.allowsCompanion(position, player, kind, companion);
+        if (player.hasMeeple(kind) && tile.allowsPlacingMeeple(position, player, kind, settings) && companionFits) {
+            tile.placeMeeple(player, position, kind, companion, settings);
+            getRecorder().meeplePlaced(position, kind, companion);
             userInterface.showMeeple(tile, position, player);
             if (kind == MeepleKind.BARN) {
                 scoreFarmersNextToBarns(List.of(grid.getSpot(tile.getGridSpot().getX(), tile.getGridSpot().getY()).createPattern(position)),
@@ -114,6 +122,8 @@ public class StateManning extends AbstractGameState {
             startNextTurn();
         } else if (!player.hasMeeple(kind)) {
             userInterface.showMessage(MessageType.WARNING, Messages.get("game.noSpecialMeeple"));
+        } else if (!companionFits) {
+            userInterface.showMessage(MessageType.WARNING, Messages.get("game.companionInvalid"));
         } else {
             userInterface.showMessage(MessageType.WARNING, Messages.get("game.meepleOccupied"));
         }
@@ -133,10 +143,15 @@ public class StateManning extends AbstractGameState {
         List<GridPattern> completed = new ArrayList<>();
         Collection<GridPattern> modified = grid.getModifiedPatterns(tile.getGridSpot());
         List<WagonJump> wagonJumps = new ArrayList<>();
+        boolean emblemCastleCompleted = false;
         scoreFarmersNextToBarns(modified, FARMER_POINTS_PER_CASTLE_AT_JOINED_BARN);
         for (GridPattern pattern : modified) {
             if (pattern.isComplete()) {
                 completed.add(pattern);
+                if (pattern instanceof CastleAndRoadPattern castle && castle.getType() == TerrainType.CASTLE) {
+                    round.awardGoods(round.getActivePlayer(), castle.getGoods()); // the player who completes a city trades, whoever scores it
+                    emblemCastleCompleted |= castle.getEmblemCount() > 0;
+                }
                 for (Meeple meeple : pattern.getMeepleList()) {
                     GridSpot spot = meeple.getLocation();
                     userInterface.removeMeeple(spot.getX(), spot.getY());
@@ -152,8 +167,34 @@ public class StateManning extends AbstractGameState {
         int first = round.getActivePlayer().getNumber();
         wagonJumps.sort(Comparator.comparingInt(it -> (it.owner().getNumber() - first + players) % players)); // clockwise from the active player
         round.addWagonJumps(wagonJumps);
+        if (emblemCastleCompleted) {
+            scorePigs();
+        }
         if (settings.isKingAndRobber()) {
             round.getKingAndRobber().patternsCompleted(completed, round.getActivePlayer());
+        }
+    }
+
+    // A castle with an emblem was completed: every pig scores 3 points per completed castle next to its field, starting
+    // with the
+    // active player, and returns to its owner. The farmer stays.
+    private void scorePigs() {
+        int players = round.getPlayerCount();
+        int first = round.getActivePlayer().getNumber();
+        for (int turn = 0; turn < players; turn++) {
+            Player player = round.getPlayer((first + turn) % players);
+            for (Meeple farmer : player.getPlacedMeeples()) {
+                Meeple pig = farmer.getCompanion();
+                if (pig != null && pig.getKind() == MeepleKind.PIG) {
+                    GridSpot spot = farmer.getLocation();
+                    GridPattern field = grid.getSpot(spot.getX(), spot.getY()).createPattern(farmer.getPosition());
+                    player.addPoints(PIG_POINTS_PER_CASTLE * ((FieldsPattern) field).getCastleCount(), TerrainType.FIELDS);
+                    farmer.detachCompanion();
+                    player.returnMeeple(pig);
+                    userInterface.showMeeple(spot.getTile(), farmer.getPosition(), player);
+                    updateScores();
+                }
+            }
         }
     }
 
@@ -207,7 +248,7 @@ public class StateManning extends AbstractGameState {
             if (kind == null) {
                 skipPlacingMeeple();
             } else {
-                placeMeeple(move.getMeeplePosition(), tile, kind);
+                placeMeeple(move.getMeeplePosition(), tile, kind, kind == move.getMeepleKind() ? move.getCompanion() : null);
             }
         } else {
             skipPlacingMeeple();

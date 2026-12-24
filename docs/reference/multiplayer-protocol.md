@@ -41,7 +41,7 @@ Every decoder checks the length, the token count, the token length and the argum
 | `approved <token>` | host | The host let the player in; the token is the key of the seat, and the normal introduction with `hello` follows on the same connection |
 | `denied` | host | The host refused; the connection is closed |
 
-**Chat**: a player sends `chat <text>`; the host decides who the sender is and sends `chatMessage <sender> <text> <name>` to every seat. The sender is a seat number, `-2` for the host or `-1` for the game (a player left or came back); a message of the game has no name. The name is the one the host knows for the seat (seat 0 for the host), so that everybody can show it before the game has sent the names. The host reads at most 1,000 characters, removes control characters, invisible characters and characters that change the text direction, collapses spaces, and cuts the text to 200 characters. A player may send a burst of 5 messages and then 1 per second; more are dropped, and the player is not disconnected.
+**Chat**: a player sends `chat <text>`; the host decides who the sender is and sends `chatMessage <sender> <text> <name>` to every seat. The sender is a seat number, `-2` for the host or `-1` for the game (a player left or came back); a message of the game has no name. The name is the one the host knows for the seat (seat 0 for the host), so that everybody can show it before the game has sent the names. The host reads a token of at most 1,000 characters in its escaped form (so fewer for text with characters outside ASCII), removes control characters, invisible characters and characters that change the text direction, collapses spaces, and cuts the text to 200 characters. A player may send a burst of 5 messages and then 1 per second; more are dropped, and the player is not disconnected.
 
 **Batch**: `batch <line> <line> ...` carries complete event lines, each as one token, so that a player who comes back to a running game is brought up to date in a few lines. At most 63 lines, 7,000 characters in total and 3,000 characters per token; a batch cannot contain a batch.
 
@@ -49,7 +49,7 @@ Every decoder checks the length, the token count, the token length and the argum
 
 Events about the shared board go to every seat. The tile selection (the hand), the meeple selection and the meeple preview go only to the seat they belong to. A message goes to the seat whose turn it is. The events carry public data only (names, colours, scores, meeples), never the hands of other players.
 
-**Requests**, from a player to the host: `placeTile <x> <y>`, `selectTile <index>`, `rotateTile <direction>`, `placeMeeple <direction>`, `skip`. The host accepts a request only in the turn of the seat that sent it. Starting, aborting, saving and replaying are not requests: only the host does these.
+**Requests**, from a player to the host: `placeTile <x> <y>`, `selectTile <index>`, `rotateTile <direction>`, `placeMeeple <direction> <kind>`, `skip`. The host accepts a request only in the turn of the seat that sent it. Starting, aborting, saving and replaying are not requests: only the host does these.
 
 **Limits on the host, per connection** (`Limits.DEFAULT`): at most 8 connections waiting for the introduction at once, 10 seconds to introduce, a burst of 30 lines and then 10 lines per second.
 
@@ -65,7 +65,7 @@ A player who joins with a short invitation code has no seat key yet. That player
 | `n <message>` | host | The second handshake message (48 bytes) |
 | `e <message>` | both | One game line, UTF-8, as one Noise transport message (the line plus a 16 byte tag), base64url without padding |
 
-Anything that does not match, in any state, closes the connection and gets no answer: not for an unknown seat, not for a wrong key, not for a wrong room. Base64 must be canonical (the receiver encodes what it decoded and compares). An encrypted line is at most 10,946 characters (a game line of 8192 characters plus the tag, in base64url, plus the 2 characters of the prefix). The host closes a connection that does not finish the handshake within 10 seconds and allows at most 4 handshakes at once. Lines that the player sends before the host has answered wait in a queue of at most 64 and go out in order afterwards.
+Anything that does not match, in any state, closes the connection and gets no answer: not for an unknown seat, not for a wrong key, not for a wrong room. Base64 must be canonical (the receiver encodes what it decoded and compares). An encrypted line is at most 10,946 characters (a game line of 8192 characters plus the tag, in base64url, plus the 2 characters of the prefix). The host closes a connection that does not finish the handshake within 10 seconds and allows at most 4 handshakes at once (a limit of its own, besides the 8 connections of layer 1). Lines that the player sends before the host has answered wait in a queue of at most 64 and go out in order afterwards.
 
 The two directions have different keys and a counter as the nonce; a failed decryption does not advance the counter, and the connection is closed on the first failure.
 
@@ -105,7 +105,7 @@ A guest's connection carries the lines directly, without these prefixes. The hos
 | Request | Answer |
 |---|---|
 | `POST /rooms`, no body | `200` with the room id and the host token on two lines; `401` if the relay has an access key and the request has no `Authorization: Bearer <access key>` with it; `429` if the client address made too many requests |
-| `POST /codes`, header `Authorization: Bearer <host token>`, body: the room id, then one code per line (at most 8, 1,024 bytes in all) | `200`; `400` for a code of the wrong shape; `409` if another room has the code; `404` for a token that does not belong to the room, or a body that is too long |
+| `POST /codes`, header `Authorization: Bearer <host token>`, body: the room id, then one code per line (at most 8, 1,024 bytes in all) | `200`; `400` for a code of the wrong shape, a code twice in the request or more than 8 codes; `409` if another room has the code; `404` for a token that does not belong to the room, or a body that is too long |
 | `GET /resolve/<code>` | `200` with the room id; `404` for an unknown or expired code; `429` for too many requests |
 | Any other method or path | `404` |
 

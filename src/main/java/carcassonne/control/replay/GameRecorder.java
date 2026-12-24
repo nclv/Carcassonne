@@ -55,10 +55,11 @@ public class GameRecorder {
      * Reports the meeple that was placed on the tile of the current move.
      * @param position is the position of the meeple on the tile.
      * @param kind is the kind of the meeple.
+     * @param companion is the builder or pig next to the meeple, or null for none.
      */
-    public synchronized void meeplePlaced(GridDirection position, MeepleKind kind) {
+    public synchronized void meeplePlaced(GridDirection position, MeepleKind kind, MeepleKind companion) {
         if (pendingMove != null) {
-            pendingMove = new Move(pendingMove.tile(), pendingMove.rotation(), pendingMove.x(), pendingMove.y(), position, kind);
+            pendingMove = new Move(pendingMove.tile(), pendingMove.rotation(), pendingMove.x(), pendingMove.y(), position, kind, companion);
         }
     }
 

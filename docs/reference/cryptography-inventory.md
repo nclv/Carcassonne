@@ -8,7 +8,7 @@ Every cryptographic primitive that remote play uses, where, and who provides it.
 | Key agreement of a session | X25519 (RFC 7748) | Game, `carcassonne.multiplayer.crypto` | JDK |
 | Encryption of every game line | ChaCha20-Poly1305 (RFC 8439), a counter as the nonce, one key per direction | Game | JDK |
 | Handshake | `Noise_NNpsk0_25519_ChaChaPoly_SHA256`, written out in the game from the Noise specification | Game | The game, on the JDK primitives |
-| Hash and key derivation of the handshake | SHA-256, HMAC-SHA256, HKDF | Game | JDK |
+| Hash and key derivation of the handshake | SHA-256 and HMAC-SHA256 from the JDK; HKDF (Noise specification, section 4.3) written in the game on top of the JDK HMAC | Game | JDK and the game |
 | Key of a seat, join code | 32 random bytes | Game | `SecureRandom` |
 | Short invitation code | three words from a list of 1,024 (30 bits) | Game | `SecureRandom` |
 | Key of a visitor before the host lets a player in | `SHA-256("carcassonne/visitor/1 " + room id)`. Public on purpose: it only keeps out someone who merely listens | Game | JDK |

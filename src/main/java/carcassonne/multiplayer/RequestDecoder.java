@@ -52,8 +52,9 @@ public final class RequestDecoder {
             case Commands.PLACE_MEEPLE -> {
                 GridDirection position = fields.enumeration(GridDirection.class);
                 MeepleKind kind = fields.enumeration(MeepleKind.class);
+                MeepleKind companion = fields.remaining() > 0 ? fields.enumeration(MeepleKind.class) : null;
                 fields.finish();
-                seat.requestMeeplePlacement(position, kind);
+                seat.requestMeeplePlacement(position, kind, companion);
             }
             case Commands.SKIP -> {
                 fields.finish();

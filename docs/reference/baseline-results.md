@@ -1,15 +1,15 @@
 # Baseline benchmark results
 
-Measurements of the built-in AIs, taken on 2026-12-23 with the benchmark of this repository on upstream `main` (2026-12-19) plus the seed support of this repository. They are the reference to compare any AI change against.
+Measurements of the built-in AIs with the benchmark of this repository. They are the reference to compare any AI change against.
 
 - Rules and options: defaults (84-tile distribution, grid 45 x 27, one tile in hand, split scoring off, fortifying off, enclaves allowed).
 - Seed 1, seating rotates every game. The runs are seeded: `tools\run-baseline.ps1` gives exactly these numbers again (except the timings). The intervals are 95% intervals.
-- Thinking time per move was measured with 4 games running in parallel on a laptop; compare it only within a row.
+- Thinking time per move depends on the machine and on the games running in parallel (here 4 games); compare it only within a row.
 - Reproduce one row: `tools\mvnh.cmd test -Dtest=AiBenchmark -Dbenchmark.table=hard,moderate -Dbenchmark.games=300 -Dbenchmark.threads=4`. `tools\run-baseline.ps1` runs all rows.
 
 ## Head to head (two players)
 
-Margin is the first AI's average score minus the second's, per game. Win rate is for the first AI with its Wilson interval; ties count half.
+Margin is the first AI's average score minus the second's, per game. Win rate is for the first AI with its Wilson interval; ties count half. The report prints the contestants in alphabetical order, so a head-to-head margin in the report has the opposite sign when the first AI of a row is later in the alphabet.
 
 | First AI | Second AI | Games | Margin (points) | Win rate of first | Wins (first / second / tied) |
 |---|---|---:|---:|---:|---|
@@ -42,11 +42,11 @@ Average points per source in the same runs (castle / road / monastery / fields):
 ## What the numbers say
 
 - **Order of strength**: hard > moderate > easy, and every rule-based level beats both baselines clearly. The sanity baselines behave as they should: `greedy` beats `random` in every game, and the rule-based AIs beat `greedy` in 92% of games.
-- **Hard against Moderate is a small gap**: a margin of 4.7 ±3.2 points and a 62% win rate whose interval excludes 50%. Hard earns about 16 more field points and about 3 fewer castle points, 4 fewer road points and 3 fewer monastery points.
+- **Hard against Moderate is a small gap**: a margin of 4.7 ±3.2 points and a 62% win rate whose interval excludes 50%. Hard earns about 16 more field points and about 3 fewer castle points, 4 fewer road points and 3.5 fewer monastery points.
 - **Hard and Moderate against `greedy` are equal**: 92.5% and 91.8% wins with overlapping intervals.
 - **Seat effect is small**: in the 300-game run seat 0 averaged 138.3 and seat 1 138.7 points, with win rates of 50.3% and 49.7%.
-- **Scores**: the rule-based AIs average 134 to 145 points per game in these two-player games, `greedy` 93 to 108 and `random` 21.
-- **Speed**: 300 games took 79 seconds with 4 games in parallel (about 0.26 s of wall time per game); the rule-based AIs need 8 to 16 ms per move.
+- **Scores**: in these two-player games Hard and Moderate average 134 to 145 points per game, Easy 123 to 128, `greedy` 93 to 108 and `random` 21.
+- **Speed** depends on the machine and its load. In the runs of these tables 300 games took 79 seconds with 4 games in parallel (about 0.26 s of wall time per game), and the rule-based AIs needed 8 to 16 ms per move.
 
 ## Three players (hard, moderate, easy)
 

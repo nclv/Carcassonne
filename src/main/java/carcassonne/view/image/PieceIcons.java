@@ -36,7 +36,7 @@ public final class PieceIcons {
     private static final Color DETAIL = Color.WHITE;
     private static final Pattern PATH_TOKEN = Pattern.compile("[MmLlHhVvCcSsZz]|-?(?:\\d+\\.?\\d*|\\.\\d+)");
     private static final Map<MeepleKind, String> NAMES = Map.of(MeepleKind.LARGE, "big-follower", MeepleKind.MAYOR, "mayor", MeepleKind.WAGON,
-            "wagon", MeepleKind.BARN, "barn");
+            "wagon", MeepleKind.BARN, "barn", MeepleKind.BUILDER, "builder", MeepleKind.PIG, "pig");
     private static final Map<String, Piece> PIECES = load();
     private static final Map<String, ImageIcon> CACHE = new ConcurrentHashMap<>();
 

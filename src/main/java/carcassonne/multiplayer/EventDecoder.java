@@ -5,6 +5,8 @@ import java.util.List;
 
 import carcassonne.control.GameUserInterface;
 import carcassonne.control.MessageType;
+import carcassonne.model.Goods;
+import carcassonne.model.Meeple;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.Round;
@@ -221,9 +223,29 @@ public final class EventDecoder {
         GridDirection position = fields.enumeration(GridDirection.class);
         Player owner = player(fields);
         MeepleKind kind = fields.enumeration(MeepleKind.class);
+        MeepleKind companion = fields.remaining() > 0 ? fields.enumeration(MeepleKind.class) : null;
         fields.finish();
-        owner.grantSpecialMeeple(kind); // the guest has not seen the tile distribution of the host
-        tile.placeMeeple(owner, position, kind, settings);
+        if (companion != null && !companion.isCompanion()) {
+            throw new ProtocolException("A " + companion + " is not a builder or a pig.");
+        }
+        Meeple existing = tile.getMeeple();
+        if (existing != null && existing.getOwner() == owner && existing.getPosition() == position && existing.getKind() == kind) {
+            // the meeple stays, but its builder or pig changed
+            Meeple old = existing.detachCompanion();
+            if (old != null) {
+                owner.returnMeeple(old);
+            }
+            if (companion != null) {
+                owner.grantSpecialMeeple(companion);
+                existing.setCompanion(owner.getMeeple(companion));
+            }
+        } else {
+            owner.grantSpecialMeeple(kind); // the guest has not seen the tile distribution of the host
+            if (companion != null) {
+                owner.grantSpecialMeeple(companion);
+            }
+            tile.placeMeeple(owner, position, kind, companion, settings);
+        }
         target.showMeeple(tile, position, owner);
     }
 
@@ -282,10 +304,20 @@ public final class EventDecoder {
         int freeMeeples = fields.integer(0, GameSettings.MAXIMAL_MEEPLES);
         String name = fields.text(1, MAX_NAME_LENGTH);
         PlayerColor color = color(fields);
+        int[] goods = null;
+        if (fields.remaining() > 0) {
+            goods = new int[Goods.values().length];
+            for (int i = 0; i < goods.length; i++) {
+                goods[i] = fields.integer(0, MAX_SCORE);
+            }
+        }
         fields.finish();
         if (player.getFreeMeeples() != freeMeeples) {
             throw new ProtocolException("The mirror has " + player.getFreeMeeples() + " free meeples for seat " + player.getNumber()
                     + " but the host has " + freeMeeples + ".");
+        }
+        for (Goods kind : Goods.values()) {
+            player.addGoods(kind, (goods == null ? 0 : goods[kind.ordinal()]) - player.getGoodsCount(kind));
         }
         updateLook(player.getNumber(), name, color);
         if (score != player.getScore()) {

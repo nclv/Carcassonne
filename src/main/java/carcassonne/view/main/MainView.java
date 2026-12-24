@@ -17,6 +17,7 @@ import javax.swing.JFrame;
 import javax.swing.WindowConstants;
 
 import carcassonne.control.ControllerFacade;
+import carcassonne.model.Meeple;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
@@ -319,8 +320,9 @@ public class MainView extends JFrame implements NotifiableView {
         int x = tile.getGridSpot().getX();
         int y = tile.getGridSpot().getY();
         checkCoordinates(x, y);
-        meepleLayer.placeMeeple(x, y, tile.getTerrain(position), position, owner,
-                tile.getMeeple() != null ? tile.getMeeple().getKind() : MeepleKind.STANDARD);
+        Meeple meeple = tile.getMeeple();
+        meepleLayer.placeMeeple(x, y, tile.getTerrain(position), position, owner, meeple != null ? meeple.getKind() : MeepleKind.STANDARD,
+                meeple != null && meeple.getCompanion() != null ? meeple.getCompanion().getKind() : null);
         scrollPane.repaintLayers(); // This is required!
     }
 

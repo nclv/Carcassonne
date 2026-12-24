@@ -6,7 +6,7 @@ Builds `dist\Carcassonne-v<version>-windows-x64-portable.zip`: a folder with `Ca
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-windows.ps1
 ```
 
-It needs JDK 25 (with `jlink` and `jpackage`) and the hardened Maven launcher. The JDK is the `-Jdk` parameter, default `CARCASSONNE_JDK` or `JAVA_HOME`. The run takes a few minutes and ends with the zip path, its size (about 101 MB) and its SHA-256, which is also written to `<zip>.sha256`. The script never starts the packaged executable.
+It needs JDK 25 (with `jlink` and `jpackage`) and the hardened Maven launcher. The JDK is the `-Jdk` parameter, default `CARCASSONNE_JDK` or `JAVA_HOME`. The run takes a few minutes and ends with the zip path, its size and its SHA-256, which is also written to `<zip>.sha256`. The script never starts the packaged executable.
 
 ## What the script does
 
@@ -18,13 +18,13 @@ It needs JDK 25 (with `jlink` and `jpackage`) and the hardened Maven launcher. T
 
 These are the steps of the repository's release workflow, except that the workflow builds a `.msi` (that needs the WiX Toolset) and this script stops at the app image.
 
-## How upstream packages the game
+## How the release workflow packages the game
 
 - `mvn package` produces `target/carcassonne-<version>.jar`; its manifest names the main class `carcassonne.Carcassonne`, so `java -jar` works on JDK 25.
 - `.github/workflows/release.yml` runs when a GitHub release is published: it builds the jar, attaches it as `Carcassonne-v<version>.jar`, then builds installers with the same `jdeps`, `jlink` and `jpackage` steps: `.msi` (Windows, per-user, Start menu and desktop shortcut), `.dmg` (macOS, Apple Silicon, ad-hoc signed) and `.deb` (Linux amd64 and arm64). None of them is signed with a certificate.
 
 ## Limits
 
-- Windows x64 only. macOS and Linux packages are built by the upstream workflow on the matching operating systems.
+- Windows x64 only. macOS and Linux packages are built by the release workflow on the matching operating systems.
 - The zip is not signed, so Windows SmartScreen warns on the first start.
 - The packaged executable is not launched during development or in tests (an unknown executable can trigger endpoint detection software). Test the code with the jar: [Run the game](run-the-game.md#option-3-from-the-source-code-with-the-jar).

@@ -12,7 +12,7 @@ import carcassonne.util.Messages;
  * @author Timur Saglam
  */
 public enum Expansion {
-    // The printed set has 18 tiles; the two that the nine terrain positions of a tile cannot express are missing.
+    // All 18 printed tiles; two of them are approximated because nine terrain positions cannot express them exactly.
     INNS_AND_CATHEDRALS(
             "expansion.innsAndCathedrals",
             Map.ofEntries(Map.entry(TileType.CathedralCenter, 2), Map.entry(TileType.MonasteryRoadPair, 1), Map.entry(TileType.CastleSidesQuad, 1),
@@ -37,7 +37,20 @@ public enum Expansion {
                     Map.entry(TileType.CastleGateCurveRight, 1), Map.entry(TileType.RoadRoundabout, 1), Map.entry(TileType.CastleCornerRoadEnds, 1),
                     Map.entry(TileType.CastleTubeGatesPennant, 1), Map.entry(TileType.CastleArmsPennant, 1),
                     Map.entry(TileType.CastleDoublePennant, 1), Map.entry(TileType.CastleBridgeSidePennant, 1),
-                    Map.entry(TileType.CastleBridgeQuadPennant, 1)));
+                    Map.entry(TileType.CastleBridgeQuadPennant, 1))),
+    // The 24 tiles of the classic edition, without the river tile of the third edition. Goods are wine, grain and cloth.
+    TRADERS_AND_BUILDERS(
+            "expansion.tradersAndBuilders",
+            Map.ofEntries(Map.entry(TileType.CastleEdgeGrain, 1), Map.entry(TileType.CastleEdgeWine, 1), Map.entry(TileType.CastleTubeBaseCloth, 1),
+                    Map.entry(TileType.CastleTubeBaseWine, 1), Map.entry(TileType.CastleCenterSideGrain, 1), Map.entry(TileType.CastleThreeCloth, 1),
+                    Map.entry(TileType.CastleEdgeRoadsCloth, 1), Map.entry(TileType.CastleEdgeRoadsWine, 1),
+                    Map.entry(TileType.CastleEdgeBaseRoadCloth, 1), Map.entry(TileType.CastleEdgeBaseRoadGrain, 1),
+                    Map.entry(TileType.CastleEdgeEntryCloth, 1), Map.entry(TileType.CastleEdgeEntryWine, 1),
+                    Map.entry(TileType.CastleCenterEntryWine, 1), Map.entry(TileType.CastleCornersWine, 1), Map.entry(TileType.CastleTubeWine, 1),
+                    Map.entry(TileType.CastleWallRoadEnd, 1), Map.entry(TileType.CastleTubeEntryGrain, 1), Map.entry(TileType.CastleTubeEntryWine, 1),
+                    Map.entry(TileType.CastleTubeRoadsWine, 1), Map.entry(TileType.MonasteryRoadsThree, 1),
+                    Map.entry(TileType.CastleEdgeRoadGrain, 1), Map.entry(TileType.CastleEdgeRoadGrainAlt, 1),
+                    Map.entry(TileType.CastleWallRoadsEnd, 1), Map.entry(TileType.RoadCrossing, 1)));
 
     private final String nameKey;
     private final Map<TileType, Integer> tiles;

@@ -1,6 +1,6 @@
 # Game replay
 
-Every game played by a `StateMachine` is recorded and can be played again. In the Swing window the **Game** menu has **Save Game Record...** and **Replay Game Record...**; from code use `ControllerFacade.requestSaveGameRecord` and `requestReplayGameRecord`, or `GameRecord`, `GameReplay` and `GameRecorder` directly. The behaviour is tested in `GameReplayTest` and `ReplayThroughControllerTest`; the menu itself was not exercised by a test.
+Every game played by a `StateMachine` is recorded and can be played again. In the Swing window the **Game** menu has **Save Game Record...** and **Replay Game Record...**; from code use `ControllerFacade.requestSaveGameRecord` and `requestReplayGameRecord`, or `GameRecord`, `GameReplay` and `GameRecorder` directly. The behaviour is tested in `GameReplayTest` and `ReplayThroughControllerTest`.
 
 - [What is recorded](#what-is-recorded)
 - [Text format](#text-format)
@@ -13,8 +13,8 @@ Every game played by a `StateMachine` is recorded and can be played again. In th
 
 `StateMachine.getRecorder()` returns the `GameRecorder` of the state machine. It holds the record of the current or the last round:
 
-- **Setup** (at the start of a round): player count, grid size, tiles per hand, stack multiplier, the seed of the tile stack, the enclave, fortifying and split-score rules, the meeple rules and the tile amounts that differ from the default distribution. Names, colours, AI difficulties and delays are not part of it, because they do not change the game.
-- **Decisions**, in order: a `Move` (tile type, rotation, x, y, optional meeple position), a `Drop` (the tile that was put back under the stack when a turn was skipped) or a `Wagon` (where a returned wagon moved to, or that its owner left it; recorded after the move of the turn). A move is complete when the turn ends, so a tile placement that was aborted before its meeple decision is not recorded.
+- **Setup** (at the start of a round): player count, grid size, tiles per hand, stack multiplier, the seed of the tile stack, the enclave, fortifying and split-score rules, the rule options (King and Robber, Old Inns and Cathedrals scoring), the meeple rules and the tile amounts that differ from the default distribution. Names, colours, AI difficulties and delays are not part of it, because they do not change the game.
+- **Decisions**, in order: a `Move` (tile type, rotation, x, y, optional meeple position, the meeple kind: standard, large, mayor, wagon or barn, and the builder or pig next to it), a `Drop` (the tile that was put back under the stack when a turn was skipped) or a `Wagon` (where a returned wagon moved to, or that its owner left it; recorded after the move of the turn). A move is complete when the turn ends, so a tile placement that was aborted before its meeple decision is not recorded.
 - **Result**: the final scores of the players, and whether the game was aborted.
 
 The tile stack is always seeded for this: `AbstractGameState.startNewRound()` uses `GameSettings.getTileStackSeed()` if it is set and draws a random seed otherwise, and records it. The rotation of a tile is recorded as one of its distinct rotations (a tile with a symmetric terrain has one, two or four), so equal placements are equal records.
@@ -45,10 +45,10 @@ result 143 128
 | `grid w h` | Grid width and height |
 | `hand n` | Tiles per player |
 | `stack m seed` | Stack size multiplier and the seed of the tile stack |
-| `rules ...` | `enclaves`, `fortifying` and `split` as `true` or `false` |
+| `rules ...` | `enclaves`, `fortifying` and `split` as `true` or `false`, then `options=` with the switched-on rule options (for example `KING_AND_ROBBER,LEGACY_INNS_AND_CATHEDRALS`) if there are any |
 | `meeples ...` | Whether meeples can be placed on `CASTLE`, `ROAD`, `MONASTERY` and `FIELDS` |
 | `distribution Type=n ...` | Only present if a tile amount differs from the default |
-| `move Tile Rotation x y Meeple` | Tile type (`TileType` name), rotation (`TileRotation` name), grid position and the meeple position (`GridDirection` name) or `-` for none |
+| `move Tile Rotation x y Meeple [kind] [+companion]` | Tile type (`TileType` name), rotation (`TileRotation` name), grid position and the meeple position (`GridDirection` name) or `-` for none. A meeple that is not a standard one adds its kind in lower case: `large`, `mayor`, `wagon` or `barn`. A builder or pig placed next to the meeple adds `+builder` or `+pig` (with the kind `standard` in front of it if the meeple is a standard one) |
 | `drop Tile` | A skipped turn with the dropped tile type |
 | `wagon x y Position` or `wagon -` | A wagon that moved to the feature at that position of the tile on `x y`, or was left unplaced |
 | `result s1 s2 ...` | Final scores, only for a game that ended |
@@ -79,7 +79,7 @@ The controller does this with a `SwitchingAI`, which forwards to the normal `Rul
 
 ## Automatic saving
 
-The window saves the record of every game with at least one human player to `~/.carcassonne/games` (`GameAutoSave`), so a game that went wrong can be replayed with **Replay Game Record...**. The files stay on the computer and are named `<date>-<time>-<number>-<reason>.replay`. The reason is `finished`, `aborted`, `error` (a request failed, the record is saved before the error message) or `interrupted` (the program ended in the middle of a game). Only the newest 20 files are kept. Replays and games with only computer players are not saved. The menu entry **Game > Save Games Automatically** switches it off; the choice is kept in the user preferences and the default is on.
+The window saves the record of every game with at least one human player and at least one decision to `~/.carcassonne/games` (`GameAutoSave`), so a game that went wrong can be replayed with **Replay Game Record...**. The files stay on the computer and are named `<date>-<time>-<number>-<reason>.replay`. The reason is `finished`, `aborted`, `error` (a request failed, the record is saved before the error message) or `interrupted` (the program ended in the middle of a game). Only the newest 20 files are kept. Replays and games with only computer players are not saved. The menu entry **Game > Save Games Automatically** switches it off; the choice is kept in the user preferences and the default is on.
 
 ## Limits
 

@@ -1,11 +1,13 @@
 package carcassonne.multiplayer;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
 import carcassonne.control.GameUserInterface;
 import carcassonne.control.MessageType;
+import carcassonne.model.Goods;
 import carcassonne.model.Meeple;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
@@ -75,8 +77,13 @@ public final class EventEncoder implements GameUserInterface {
     @Override
     public void showMeeple(Tile tile, GridDirection position, Player owner) {
         Meeple meeple = tile.getMeeple();
-        send(Commands.SHOW_MEEPLE, tile.getGridSpot().getX(), tile.getGridSpot().getY(), position, owner.getNumber(),
-                meeple != null ? meeple.getKind() : MeepleKind.STANDARD);
+        List<Object> tokens = new ArrayList<>();
+        tokens.addAll(List.of(Commands.SHOW_MEEPLE, tile.getGridSpot().getX(), tile.getGridSpot().getY(), position, owner.getNumber()));
+        tokens.add(meeple != null ? meeple.getKind() : MeepleKind.STANDARD);
+        if (meeple != null && meeple.getCompanion() != null) {
+            tokens.add(meeple.getCompanion().getKind());
+        }
+        send(tokens);
     }
 
     @Override
@@ -116,6 +123,11 @@ public final class EventEncoder implements GameUserInterface {
     public void updateScore(Player player) {
         List<Object> tokens = new ArrayList<>(List.of(Commands.UPDATE_SCORE, player.getNumber(), player.getScore(), player.getFreeMeeples()));
         addPlayerLook(tokens, player.getName(), player.getColor());
+        if (Arrays.stream(Goods.values()).anyMatch(it -> player.getGoodsCount(it) > 0)) {
+            for (Goods kind : Goods.values()) {
+                tokens.add(player.getGoodsCount(kind));
+            }
+        }
         send(tokens);
     }
 

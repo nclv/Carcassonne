@@ -1,6 +1,6 @@
 # Use and audit the hardened Maven setup
 
-`tools\mvnh.cmd` is the only way Maven is run in this repository. It applies the usual JVM supply-chain precautions where a developer machine can.
+`tools\mvnh.cmd` is the only way Maven is run on a developer machine for this repository; the GitHub workflows run `mvn` on GitHub's runners. It applies the usual JVM supply-chain precautions where a developer machine can.
 
 ## What it enforces
 
@@ -31,10 +31,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\audit-dependencies.ps1
 
 Seven read-only steps with pinned plugin versions, written to `tools\logs\audit`: dependency tree and list, unused dependencies, newer dependency and plugin versions, and PGP signature checks of the test classpath and of the build plugins. Update the pinned plugin versions at the top of the script before you run it again.
 
-Result on 2026-12-23 for the game at upstream `main`:
+What the audit covers:
 
-- No runtime dependencies. The only dependencies are JUnit Jupiter 6.1.3 and Mockito 5.25.0 with their libraries (test scope), all at the latest version.
-- All 24 test-classpath artifacts have a valid PGP signature. Of the 268 artifacts including the build plugins, all are signed except `javax.inject:javax.inject:1`.
+- The game has no runtime dependencies. Its only dependency is JUnit Jupiter 6.1.3 with its libraries (test scope), declared in `pom.xml`.
+- The PGP check covers the test classpath and the build plugins with their dependencies. A published artifact without a signature is reported by the check; `javax.inject:javax.inject:1`, which a build plugin pulls in, is one of them.
 - No keys map is configured, so any valid signature is accepted: this detects tampering, not who signed.
 
 ## Running code from other people

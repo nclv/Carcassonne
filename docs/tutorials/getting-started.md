@@ -35,15 +35,15 @@ Expected: `Apache Maven 3.10.3`, `Java version: 25`.
 tools\mvnh.cmd test
 ```
 
-The first run downloads plugins and test libraries into `tools\m2-repo` (this takes a few minutes). A run ends with `Tests run: ... Failures: 0, Errors: 0` and `BUILD SUCCESS`. Upstream has 159 tests, and the benchmark adds 7 more.
+The first run downloads plugins and test libraries into `tools\m2-repo` (this takes a few minutes). A run ends with `Tests run: ... Failures: 0, Errors: 0` and `BUILD SUCCESS`. The summary also counts skipped tests: the tests that need a relay (`RelayEndToEndTest`, `RelaySecurityTest`) and the window test `LiveWindowsTest` only run when `CARCASSONNE_RELAY_HOST` is set, see [The relay](../reference/relay.md). `AiBenchmark` does not run with `test`; it runs when it is named, as below.
 
 ## 4. Play your first benchmark
 
 ```powershell
-tools\mvnh.cmd test -Dtest=AiBenchmark -Dbenchmark.table=hard,moderate -Dbenchmark.games=20
+tools\mvnh.cmd test -Dtest=AiBenchmark -Dbenchmark.table=hard,moderate -Dbenchmark.games=20 -Dbenchmark.threads=4
 ```
 
-20 complete games between the Hard and the Moderate AI run in parallel in roughly 15 seconds on a laptop. Progress lines `Finished 2 of 20 games` appear, then the report.
+20 complete games between the Hard and the Moderate AI run in parallel in roughly 15 seconds with 4 threads on a laptop. Progress lines `Finished 2 of 20 games` appear, then the report.
 
 ## 5. Read the report
 

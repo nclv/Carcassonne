@@ -44,6 +44,28 @@ public final class Contestants {
                 return new AbbeyThresholdAI(settings, random, threshold);
             }));
         }
+        register(new Contestant("hard-odds", (settings, seat, random) -> {
+            settings.setDifficulty(Difficulty.HARD, seat);
+            return new OddsAI(settings, random);
+        }));
+        for (double points : new double[] {1, 2, 4}) {
+            register(new Contestant("hard-goods-" + (int) points, (settings, seat, random) -> {
+                settings.setDifficulty(Difficulty.HARD, seat);
+                return new GoodsValueAI(settings, random, points);
+            }));
+        }
+        for (CompanionAI.Policy policy : CompanionAI.Policy.values()) {
+            register(new Contestant("hard-companion-" + policy.name().toLowerCase(Locale.ROOT), (settings, seat, random) -> {
+                settings.setDifficulty(Difficulty.HARD, seat);
+                return new CompanionAI(settings, random, policy);
+            }));
+        }
+        for (int required : new int[] {-6, -3, 0, 3, 9, 12}) {
+            register(new Contestant("hard-field-" + (required < 0 ? "neg" + -required : required), (settings, seat, random) -> {
+                settings.setDifficulty(Difficulty.HARD, seat);
+                return new FieldValueAI(settings, random, required);
+            }));
+        }
     }
 
     private Contestants() {

@@ -12,6 +12,7 @@ Local data the scripts create is ignored by Git: `tools/apache-maven-*`, `tools/
 | [`run-jar.cmd`](#run-jarcmd) | Start the game from its jar with the JDK |
 | [`run-baseline.ps1`](#run-baselineps1) | Run the series of AI benchmarks |
 | [`run-benchmark.ps1`](#run-benchmarkps1) | Run AI benchmarks with a tile preset on a copy of the sources |
+| [`run-panel.ps1`](#run-panelps1) | Compare an AI with a reference AI against the same panel of opponents |
 | [`audit-dependencies.ps1`](#audit-dependenciesps1) | Audit dependencies, plugins and their signatures |
 | [`package-windows.ps1`](#package-windowsps1) | Build the portable Windows zip |
 | [`check-docs.ps1`](#check-docsps1) | Check the links in `docs` |
@@ -59,7 +60,7 @@ Runs `mvnh.cmd` as a separate process, waits for it, writes `tools\logs\<Name>.o
 tools\run-jar.cmd
 ```
 
-Builds `target\carcassonne-<version>.jar` with `mvnh.cmd -DskipTests package`, so the jar always has the current source, then starts it with `java -jar` on the JDK from `CARCASSONNE_JDK` or `JAVA_HOME`. The command stays open until the game window is closed. This is the development way of running the game.
+Builds `target\carcassonne-<version>.jar` with `mvnh.cmd -q -DskipTests package`, so the jar always has the current source, then starts it with `java -jar` on the JDK from `CARCASSONNE_JDK` or `JAVA_HOME`. The command stays open until the game window is closed. This is the development way of running the game.
 
 ## run-baseline.ps1
 
@@ -75,7 +76,15 @@ Runs the benchmark `AiBenchmark` for the tables in the `$runs` list at the top o
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\run-benchmark.ps1 -Preset official_abbey_mayor -Games 150 -Tables 'hard-abbey-0,hard;hard-abbey-8,hard'
 ```
 
-Runs `AiBenchmark` for tables of contestants in a game with a tile distribution preset (`-Preset`, the name of a `TileDistributionPreset` such as `official_all`; default `official_all`), `-Games` games per table (default 100) and `-Threads` games in parallel (default 4). `-Tables` lists the tables separated by `;`, each table is a comma separated list of contestants from `Contestants.java`; the default is `hard,moderate;hard,greedy`. The script copies `src`, `pom.xml`, `formatter.xml` and `META-INF` to `tools\logs\benchmark-copy-<preset>` and runs Maven there, so the sources can be edited while it runs. Reports and CSV files are copied to `target\benchmark\<preset>\<table>`; Maven logs go to `tools\logs\benchmark-<preset>-<table>.out.txt`; `tools\logs\benchmark-<preset>.progress.txt` gets one line with the exit code per finished table and `tools\logs\benchmark-<preset>.done` appears at the end. Start it with `Start-Process ... -WindowStyle Hidden` to keep working meanwhile.
+Runs `AiBenchmark` for tables of contestants in a game with a tile distribution preset (`-Preset`, the name of a `TileDistributionPreset` such as `official_all`; default `official_all`), `-Games` games per table (default 100) and `-Threads` games in parallel (default 4). `-Tables` lists the tables separated by `;`, each table is a comma separated list of contestants from `Contestants.java`; the default is `hard,moderate;hard,greedy`. The script copies `src`, `pom.xml`, `formatter.xml` and `META-INF` to `tools\logs\benchmark-copy-<preset>` and runs Maven there, so the sources can be edited while it runs. Reports and CSV files are copied to `target\benchmark\<preset>\<table>`; Maven logs go to `tools\logs\benchmark-<preset>-<table>.out.txt`; `<table>` is the table with every `,` replaced by `-vs-`, for example `hard-abbey-0-vs-hard`; `tools\logs\benchmark-<preset>.progress.txt` gets one line with the exit code per finished table and `tools\logs\benchmark-<preset>.done` appears at the end. Start it with `Start-Process ... -WindowStyle Hidden` to keep working meanwhile.
+
+## run-panel.ps1
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\run-panel.ps1 -Candidate hard-field-0 -Games 200 -Seeds 1,2
+```
+
+Plays the contestant `-Candidate` and the contestant `-Reference` (default `hard`) against each opponent of `-Opponents` (default `moderate,easy,greedy`), and the candidate against the reference, so a change cannot look good only because it beats its own predecessor. `-Games` games per table (default 200), once per seed of `-Seeds` (comma separated, default `1`) and `-Threads` games in parallel (default 4). `-SourceRoot` names a folder with `src` and `pom.xml` to take the sources from instead of the repository, for example a snapshot of the sources. It prints and writes to `tools\logs\panel-<Candidate>.txt` a table with the margin and the win rate of the reference and of the candidate per opponent, averaged over the seeds, and a line for the direct comparison. Like `run-benchmark.ps1` it runs Maven on a copy of the sources (`tools\logs\panel-copy`); reports go to `target\benchmark\panel\<table>-s<seed>`, logs to `tools\logs\panel-<table>-s<seed>.out.txt`, and `tools\logs\panel-<Candidate>.done` appears at the end. See [About measuring AI strength](../explanation/measuring-ai-strength.md#pitfalls).
 
 ## audit-dependencies.ps1
 
@@ -92,7 +101,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-windows.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-windows.ps1 -Jdk "<path to JDK 25>"
 ```
 
-Builds `dist\Carcassonne-v<version>-windows-x64-portable.zip` and `dist\<zip>.sha256`. Needs a JDK 25 with `jdeps`, `jlink` and `jpackage`. Steps: delete older `dist\work*` folders, build the jar if missing, copy it with the splash images to `dist\work-<time>`, find the Java modules with `jdeps`, build a minimal runtime with `jlink`, create the app image with `jpackage` and zip it. The script **never starts the packaged executable**. Details and limits: [Package the game](../how-to/package-the-game.md).
+Builds `dist\Carcassonne-v<version>-windows-x64-portable.zip` and `dist\<zip>.sha256`. Needs a JDK 25 with `jdeps`, `jlink` and `jpackage`. Steps: delete older `dist\work*` folders, build the jar (`-DskipTests package`), copy it with the splash images to `dist\work-<time>`, find the Java modules with `jdeps`, build a minimal runtime with `jlink`, create the app image with `jpackage` and zip it. The script **never starts the packaged executable**. Details and limits: [Package the game](../how-to/package-the-game.md).
 
 ## check-docs.ps1
 
@@ -107,12 +116,13 @@ Checks that every relative link in `docs\**\*.md` points to an existing file and
 ```powershell
 java tools\TileImport.java sheet <expansion folder> <sheet.png>
 java tools\TileImport.java import <expansion folder> src\main\resources\tiles RoadInn=...
+java tools\TileImport.java fit <jcz classic folder> <tiles folder> <report file>
 ```
 
 A single-file Java program without dependencies, for developers who add tiles. The input is the tile folder of one expansion in the jcz classic set (300 px JPEG files named by the tile id, for example `IC\RFr.i.jpg`).
 
 - `sheet` writes a contact sheet with the id under every picture.
 - `import` takes entries of the form `<jcz id>=<TileType name>:<number of images>`. It scales each picture to 500 px, paints out the green meeple icon some pictures contain (found by its olive fill and light outline, covered with a grass patch of the same picture), changes the colours towards those of the existing tiles and writes `<TileType name><rotation>.png` for the quarter turns 0 to the given number minus one.
-- `fit` compares the plain base tiles of the jcz set with the tiles of the game and writes the best rotation of each picture and the colour gain and offset per channel that `import` uses.
+- `fit` compares the plain base tiles of the jcz set (folder `BA`) with the tiles of the game and writes the best rotation of each picture and the colour gain and offset per channel to the report file. `import` uses these values as the constants `GAIN` and `OFFSET` in the source.
 
 The tile types, their terrain and the art of the base set are not changed by the program.

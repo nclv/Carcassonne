@@ -1,8 +1,11 @@
 package carcassonne.view.secondary;
 
+import java.util.function.Function;
+
 import javax.swing.JButton;
 
 import carcassonne.control.ControllerFacade;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.grid.GridDirection;
 
 /**
@@ -18,6 +21,24 @@ public class PlacementButton extends JButton {
     private static final String OS_NAME = "os.name";
     private static final String MAC = "Mac";
     private boolean isButtonEnabled; // own enabled variable for the isHackyEnabled() method.
+    private transient Function<MeepleKind, MeepleKind> companions = _ -> null;
+
+    /**
+     * Sets how the button finds the builder or pig that goes next to the meeple it places.
+     * @param finder maps the kind of the meeple to the companion, or to null for none.
+     */
+    public void setCompanionFinder(Function<MeepleKind, MeepleKind> finder) {
+        companions = finder;
+    }
+
+    /**
+     * Returns the builder or pig that goes next to a meeple placed by this button.
+     * @param kind is the kind of the meeple.
+     * @return the companion, or null for none.
+     */
+    public MeepleKind getCompanion(MeepleKind kind) {
+        return companions.apply(kind);
+    }
 
     /**
      * Simple constructor calling the <codeJButton>JButton()</code> constructor.

@@ -5,9 +5,12 @@ import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.StringJoiner;
 
 import javax.swing.JLabel;
 
+import carcassonne.model.Goods;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.settings.GameSettings;
@@ -30,6 +33,8 @@ public class Scoreboard implements NotifiableView {
     private static final String MAYOR_LETTER = Messages.get("meeple.mayorLetter");
     private static final String BARN_LETTER = Messages.get("meeple.barnLetter");
     private static final String WAGON_LETTER = Messages.get("meeple.wagonLetter");
+    private static final String BUILDER_LETTER = Messages.get("meeple.builderLetter");
+    private static final String PIG_LETTER = Messages.get("meeple.pigLetter");
     private static final String ABBEY_LETTER = Messages.get("scoreboard.abbeyLetter");
     private static final String STACK_SPACE = "   ";
     private final JLabel[] scoreLabels;
@@ -143,8 +148,17 @@ public class Scoreboard implements NotifiableView {
         append(text, player.hasSpecialMeeple(MeepleKind.MAYOR), MAYOR_LETTER);
         append(text, player.hasSpecialMeeple(MeepleKind.BARN), BARN_LETTER);
         append(text, player.hasSpecialMeeple(MeepleKind.WAGON), WAGON_LETTER);
+        append(text, player.hasSpecialMeeple(MeepleKind.BUILDER), BUILDER_LETTER);
+        append(text, player.hasSpecialMeeple(MeepleKind.PIG), PIG_LETTER);
         append(text, player.hasAbbey(), ABBEY_LETTER);
-        return text.toString();
+        StringJoiner goods = new StringJoiner(", ", " (", ")");
+        goods.setEmptyValue("");
+        for (Goods kind : Goods.values()) {
+            if (player.getGoodsCount(kind) > 0) {
+                goods.add(Messages.get("goods." + kind.name().toLowerCase(Locale.ROOT)) + " " + player.getGoodsCount(kind));
+            }
+        }
+        return text + goods.toString();
     }
 
     private static void append(StringBuilder text, boolean has, String letter) {

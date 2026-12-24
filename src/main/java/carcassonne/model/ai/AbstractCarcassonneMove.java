@@ -30,6 +30,7 @@ public abstract class AbstractCarcassonneMove implements Comparable<AbstractCarc
     private final double value;
     protected double fieldValue;
     private MeepleKind meepleKind = MeepleKind.STANDARD;
+    private MeepleKind companion;
 
     /**
      * Creates the move. Does not check if the move is legal.
@@ -190,6 +191,31 @@ public abstract class AbstractCarcassonneMove implements Comparable<AbstractCarc
      */
     public void setMeepleKind(MeepleKind kind) {
         meepleKind = kind;
+    }
+
+    /**
+     * Checks whether the builder or pig fits next to the meeple of this move, on the tile in the rotation of the move.
+     * @param newCompanion is the builder or the pig.
+     * @return true if the acting player has it and it goes with the terrain under the meeple.
+     */
+    public boolean allowsCompanion(MeepleKind newCompanion) {
+        return involvesMeeplePlacement() && tile.allowsCompanion(meeplePosition, actingPlayer, meepleKind, newCompanion);
+    }
+
+    /**
+     * Getter for the builder or pig that goes with the meeple of this move.
+     * @return the companion, or null if there is none.
+     */
+    public MeepleKind getCompanion() {
+        return companion;
+    }
+
+    /**
+     * Sets the builder or pig that goes with the meeple of this move.
+     * @param newCompanion is the companion, or null for none.
+     */
+    public void setCompanion(MeepleKind newCompanion) {
+        companion = newCompanion;
     }
 
     /**

@@ -47,8 +47,9 @@ public class RuleBasedAI implements ArtificialIntelligence {
     public Optional<AbstractCarcassonneMove> calculateBestMoveFor(Collection<Tile> tiles, Player player, Grid grid, TileStack stack) {
         currentMove = Optional.empty();
         Collection<AbstractCarcassonneMove> possibleMoves = new ArrayList<>();
+        PatternPotential potential = potentialFor(player, grid, stack);
         for (Tile tile : tiles) {
-            possibleMoves.addAll(grid.getPossibleMoves(tile, player, settings));
+            possibleMoves.addAll(grid.getPossibleMoves(tile, player, settings, potential));
         }
         // RULE 1: Only consider move with a positive value:
         List<AbstractCarcassonneMove> consideredMoves = possibleMoves.stream().filter(it -> it.getValue() >= 0).toList();
@@ -71,8 +72,29 @@ public class RuleBasedAI implements ArtificialIntelligence {
             if (move.getMeepleKind() == MeepleKind.STANDARD) {
                 move.setLargeMeeple(move.involvesMeeplePlacement() && player.hasLargeMeeple() && useLargeMeeple(move, player, stack));
             }
+            move.setCompanion(chooseCompanion(move, player));
         }
         return currentMove;
+    }
+
+    /**
+     * Decides whether the chosen move puts the builder or the pig next to its meeple. By default they always go along when
+     * the player has them and they fit, because they are returned with the meeple and cost nothing. Subclasses can replace
+     * it to try other rules.
+     * @param move is the chosen move.
+     * @param player is the player who moves.
+     * @return the builder or the pig, or null for none.
+     */
+    protected MeepleKind chooseCompanion(AbstractCarcassonneMove move, Player player) {
+        if (!move.involvesMeeplePlacement() || move.getMeepleKind() != MeepleKind.STANDARD && move.getMeepleKind() != MeepleKind.LARGE) {
+            return null;
+        }
+        for (MeepleKind companion : new MeepleKind[] {MeepleKind.BUILDER, MeepleKind.PIG}) {
+            if (move.allowsCompanion(companion)) {
+                return companion;
+            }
+        }
+        return null;
     }
 
     /**
@@ -97,6 +119,18 @@ public class RuleBasedAI implements ArtificialIntelligence {
     @Override
     public Optional<AbstractCarcassonneMove> getCurrentMove() {
         return currentMove;
+    }
+
+    /**
+     * Creates the estimate of the points that unfinished patterns still score, which is added to the value of a move. By
+     * default there is none. Subclasses can replace it to try other rules.
+     * @param player is the player who moves.
+     * @param grid is the grid on which the moves are made.
+     * @param stack is the tile stack.
+     * @return the estimate.
+     */
+    protected PatternPotential potentialFor(Player player, Grid grid, TileStack stack) {
+        return PatternPotential.NONE;
     }
 
     /**
@@ -144,9 +178,19 @@ public class RuleBasedAI implements ArtificialIntelligence {
     private List<AbstractCarcassonneMove> filterEarlyFieldMoves(Collection<AbstractCarcassonneMove> moves, TileStack stack, Player player,
             Difficulty difficulty) {
         double tiles = Math.clamp(stack.getSize(), LOWER_BOUND, UPPER_BOUND);
-        double variableRequiredValue = difficulty.getRequiredFieldValue() * (tiles / (UPPER_BOUND - LOWER_BOUND) - OFFSET);
+        double variableRequiredValue = requiredFieldValue(difficulty) * (tiles / (UPPER_BOUND - LOWER_BOUND) - OFFSET);
         double requiredValue = player.getUnretrievableMeeples() + variableRequiredValue;
         return moves.stream().filter(move -> !move.isFieldMove() || move.getFieldValue() > requiredValue).toList();
+    }
+
+    /**
+     * Returns the value a field move needs early in the game, before the stack shrinks. Subclasses can replace it to try
+     * other rules.
+     * @param difficulty is the difficulty of the player.
+     * @return the required field value of the difficulty.
+     */
+    protected double requiredFieldValue(Difficulty difficulty) {
+        return difficulty.getRequiredFieldValue();
     }
 
     /**
@@ -172,10 +216,11 @@ public class RuleBasedAI implements ArtificialIntelligence {
 
     private double combinedValue(AbstractCarcassonneMove move, TileStack stack) {
         double meepleValue = variableMeepleValue(move, stack);
-        if (move.getValue() > 0 && move.getValue() + meepleValue <= 0 && move.getActingPlayer().getFreeMeeples() > 1) {
+        double value = move.getValue() + (move instanceof ZeroSumMove zeroSumMove ? zeroSumMove.getPotential() : 0);
+        if (move.getValue() > 0 && value + meepleValue <= 0 && move.getActingPlayer().getFreeMeeples() > 1) {
             return EPSILON; // meeple value should only lead to wasted moves if there is only one meeple left
         }
-        return move.getValue() + meepleValue;
+        return value + meepleValue;
     }
 
     /**

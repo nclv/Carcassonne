@@ -13,6 +13,7 @@ public class Meeple {
     private final Player owner;
     private final MeepleKind kind;
     private GridDirection position;
+    private Meeple companion;
 
     /**
      * Basic constructor for a standard meeple.
@@ -73,9 +74,35 @@ public class Meeple {
     public int getStrength() {
         return switch (kind) {
             case LARGE -> 2;
-            case MAYOR, BARN -> 0;
+            case MAYOR, BARN, BUILDER, PIG -> 0;
             default -> 1;
         };
+    }
+
+    /**
+     * Returns the builder or the pig that stands next to this meeple.
+     * @return the companion, or null if there is none.
+     */
+    public Meeple getCompanion() {
+        return companion;
+    }
+
+    /**
+     * Puts the builder or the pig next to this meeple.
+     * @param newCompanion is the companion.
+     */
+    public void setCompanion(Meeple newCompanion) {
+        companion = newCompanion;
+    }
+
+    /**
+     * Takes the companion away from this meeple without returning it to its owner.
+     * @return the companion, or null if there was none.
+     */
+    public Meeple detachCompanion() {
+        Meeple detached = companion;
+        companion = null;
+        return detached;
     }
 
     /**
@@ -128,6 +155,10 @@ public class Meeple {
         if (location != null) {
             owner.returnMeeple(this); // return me.
             location = null; // mark as unplaced.
+            if (companion != null) {
+                companion.getOwner().returnMeeple(companion); // a builder or pig never stays alone
+                companion = null;
+            }
         }
     }
 

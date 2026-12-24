@@ -11,8 +11,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import carcassonne.model.MeepleKind;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.RotationDirection;
+import carcassonne.model.tile.Expansion;
 import carcassonne.multiplayer.EventDecoder;
 import carcassonne.multiplayer.EventEncoder;
 import carcassonne.multiplayer.RequestDecoder;
@@ -47,6 +49,7 @@ class RemoteGameTest {
         hostSettings.setGridHeight(GRID);
         hostSettings.setNumberOfPlayers(2);
         hostSettings.setTileStackSeed(5L);
+        Expansion.TRADERS_AND_BUILDERS.addTo(hostSettings.getTileDistribution()); // the client learns about builders, pigs and goods
         hostSettings.setPlayerComputerControlled(false, 0);
         hostSettings.setPlayerComputerControlled(false, 1);
         hostSettings.setPlayerName("Zo\u00eb Host", 0);
@@ -90,6 +93,8 @@ class RemoteGameTest {
         assertEquals("Guest", clientSettings.getPlayerName(1));
         assertTrue(client.count("updateScore") > 0);
         assertTrue(client.count("showMeeple") > 0 || client.count("showMessage") > 0, "The turns included meeple actions");
+        assertTrue(eventLines.stream().anyMatch(it -> it.startsWith("showMeeple") && (it.endsWith(" BUILDER") || it.endsWith(" PIG"))),
+                "A builder or pig reached the client");
     }
 
     @Test
@@ -124,15 +129,30 @@ class RemoteGameTest {
     // places a tile on any free spot that works, then puts a meeple on the first possible position or skips
     private void playTurn(ControllerFacade control, RecordingUserInterface ui, int seat) {
         assertTrue(placeAnyTile(control, ui), "No tile of seat " + seat + " could be placed");
+        long meeplesBefore = meeplesShown();
         for (GridDirection direction : GridDirection.values()) {
-            if (controller.getActiveSeat().orElse(-1) != seat) {
-                return;
+            if (controller.getActiveSeat().orElse(-1) != seat || meeplesShown() > meeplesBefore) {
+                return; // the turn ended, or the meeple is down while a builder gives the player a second turn
+            }
+            if (seat == 0) { // the host tries the builder on roads and castles and the pig on fields
+                control.requestMeeplePlacement(direction, MeepleKind.STANDARD, MeepleKind.BUILDER);
+                if (meeplesShown() > meeplesBefore) {
+                    return;
+                }
+                control.requestMeeplePlacement(direction, MeepleKind.STANDARD, MeepleKind.PIG);
+                if (meeplesShown() > meeplesBefore) {
+                    return;
+                }
             }
             control.requestMeeplePlacement(direction);
         }
-        if (controller.getActiveSeat().orElse(-1) == seat) {
+        if (controller.getActiveSeat().orElse(-1) == seat && meeplesShown() == meeplesBefore) {
             control.requestSkip();
         }
+    }
+
+    private long meeplesShown() {
+        return eventLines.stream().filter(it -> it.startsWith("showMeeple ")).count();
     }
 
     private boolean placeAnyTile(ControllerFacade control, RecordingUserInterface ui) {

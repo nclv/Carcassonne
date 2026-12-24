@@ -55,6 +55,11 @@ public enum TileDistributionPreset {
         Expansion.ABBEY_AND_MAYOR.addTo(it);
     }),
 
+    OFFICIAL_TRADERS_BUILDERS("preset.officialTradersBuilders", it -> {
+        OFFICIAL.applyTo(it);
+        Expansion.TRADERS_AND_BUILDERS.addTo(it);
+    }),
+
     OFFICIAL_ALL("preset.officialAll", it -> {
         OFFICIAL.applyTo(it);
         for (Expansion expansion : Expansion.values()) {

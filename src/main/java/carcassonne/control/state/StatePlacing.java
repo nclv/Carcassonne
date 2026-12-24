@@ -8,12 +8,15 @@ import java.util.concurrent.TimeUnit;
 
 import carcassonne.control.GameUserInterface;
 import carcassonne.control.MessageType;
+import carcassonne.model.Meeple;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
 import carcassonne.model.terrain.RotationDirection;
+import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
 import carcassonne.util.Messages;
@@ -106,12 +109,33 @@ public class StatePlacing extends AbstractGameState {
             round.getActivePlayer().dropTile(tile);
             getRecorder().tilePlaced(tile, x, y);
             userInterface.showTile(tile, x, y);
+            setBuilderAside(grid.getSpot(x, y));
             if (highlightPlacement) {
                 userInterface.highlightPlacement(x, y);
             }
             GridSpot spot = grid.getSpot(x, y);
             highlightSurroundings(spot);
             changeState(StateManning.class);
+        }
+    }
+
+    // A tile that continues a road or castle with the builder of the active player on it sends the builder next to the
+    // stacks,
+    // which gives the player a second turn at the end of this one.
+    private void setBuilderAside(GridSpot spot) {
+        Player player = round.getActivePlayer();
+        for (GridDirection position : GridDirection.values()) {
+            TerrainType terrain = spot.getTile().getTerrain(position);
+            if (terrain != TerrainType.ROAD && terrain != TerrainType.CASTLE) {
+                continue;
+            }
+            for (Meeple host : spot.createPattern(position).getMeepleList()) {
+                if (host.getOwner() == player && host.getCompanion() != null && host.getCompanion().getKind() == MeepleKind.BUILDER) {
+                    player.setBuilderAside(host.detachCompanion());
+                    userInterface.showMeeple(host.getLocation().getTile(), host.getPosition(), player);
+                    return;
+                }
+            }
         }
     }
 

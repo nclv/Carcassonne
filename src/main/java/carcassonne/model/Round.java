@@ -5,8 +5,10 @@ import java.util.Arrays;
 import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 
 import carcassonne.model.grid.Grid;
+import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.TileStack;
 import carcassonne.settings.GameSettings;
 
@@ -18,6 +20,7 @@ import carcassonne.settings.GameSettings;
 public class Round {
 
     private static final String NOTHING = "";
+    private static final int GOODS_POINTS = 10;
     private static final String SQUARE_BRACKETS = "[\\[\\]]";
 
     private int activePlayerIndex;
@@ -132,6 +135,38 @@ public class Round {
     }
 
     /**
+     * Returns how many goods tokens of a kind are left in the supply.
+     * @param kind is the kind of goods.
+     * @return the number of tokens that no player has.
+     */
+    public int goodsLeft(Goods kind) {
+        return kind.getSupply() - Arrays.stream(players).mapToInt(it -> it.getGoodsCount(kind)).sum();
+    }
+
+    /**
+     * Gives goods tokens from the supply to a player, as far as the supply lasts.
+     * @param player is the player who completed the city.
+     * @param goods are the number of symbols per kind of goods that the city shows.
+     */
+    public void awardGoods(Player player, Map<Goods, Integer> goods) {
+        goods.forEach((kind, count) -> player.addGoods(kind, Math.min(count, goodsLeft(kind))));
+    }
+
+    /**
+     * Scores the goods at the end of the game: for each kind, every player with the most tokens of it gets 10 points.
+     */
+    public void scoreGoods() {
+        for (Goods kind : Goods.values()) {
+            int most = Arrays.stream(players).mapToInt(it -> it.getGoodsCount(kind)).max().orElse(0);
+            for (Player player : players) {
+                if (most > 0 && player.getGoodsCount(kind) == most) {
+                    player.addPoints(GOODS_POINTS, TerrainType.CASTLE);
+                }
+            }
+        }
+    }
+
+    /**
      * Queues the wagons that were returned at the end of a turn, in the order in which their owners move them.
      * @param jumps are the wagons.
      */
@@ -156,9 +191,13 @@ public class Round {
     }
 
     /**
-     * Method the starts the turn of the next players a draws a tile from the stack.
+     * Method the starts the turn of the next players a draws a tile from the stack. A player whose builder waits next to
+     * the stacks has a second turn instead, and gets the builder back.
      */
     public void nextTurn() {
+        if (players[activePlayerIndex].takeBuilderBack()) {
+            return;
+        }
         activePlayerIndex = ++activePlayerIndex % players.length;
         for (int i = 0; i < players.length; i++) {
             if (handBackAtNextTurn[i]) {

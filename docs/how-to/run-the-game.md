@@ -1,9 +1,9 @@
 # Run the game
 
-For someone who has never used Java. There are two ways: the **portable Windows folder** (and the official release) for players, and the **jar started with `java`** for development, tests and benchmarks.
+For someone who has never used Java. There are three ways: the **portable Windows folder** and a **release** from GitHub for players, and the **jar started with `java`** for development, tests and benchmarks.
 
 - [Option 1: the portable Windows folder](#option-1-the-portable-windows-folder)
-- [Option 2: the official release on GitHub](#option-2-the-official-release-on-github)
+- [Option 2: a release from GitHub](#option-2-a-release-from-github)
 - [Option 3: from the source code with the jar](#option-3-from-the-source-code-with-the-jar)
 - [Playing](#playing)
 
@@ -23,9 +23,11 @@ To check that the zip was not damaged, compare its checksum with the `.sha256` f
 Get-FileHash .\Carcassonne-v1.9.0-windows-x64-portable.zip -Algorithm SHA256
 ```
 
-## Option 2: the official release on GitHub
+## Option 2: a release from GitHub
 
-The project publishes releases at <https://github.com/tsaglam/Carcassonne/releases>. On 2026-12-23 the latest published release was **1.8.1** (February 2024). It needs Java 17 or newer to be installed, and is run with `java -jar <file>.jar`. The installers (`.msi` for Windows, `.dmg` for macOS, `.deb` for Linux) that the project README describes are built by the repository's release workflow when a new release is published; they were not part of release 1.8.1.
+The releases of this repository are at <https://github.com/nclv/Carcassonne/releases>. The release workflow attaches the files to each release ([Make a release](make-a-release.md)): the installers `.msi` (Windows), `.dmg` (macOS, Apple Silicon) and `.deb` (Linux) bring their own Java runtime, and the `.jar` needs Java 25 or newer and is run with `java -jar <file>.jar`.
+
+The releases of the upstream project (<https://github.com/tsaglam/Carcassonne/releases>) do not contain the features of this fork, such as online play, the game records and the expansions.
 
 ## Option 3: from the source code with the jar
 
@@ -35,20 +37,20 @@ For development, tests and benchmarks. Needs JDK 25 (`JAVA_HOME` or `CARCASSONNE
 tools\run-jar.cmd
 ```
 
-This builds `target\carcassonne-1.9.0.jar` with `tools\mvnh.cmd -DskipTests package` every time, so the jar has the current source (Maven only rebuilds what changed), and starts it with `java -jar` ([scripts reference](../reference/scripts.md#run-jarcmd)). The same by hand:
+This builds `target\carcassonne-1.9.0.jar` with `tools\mvnh.cmd -q -DskipTests package` every time, so the jar has the current source (Maven only rebuilds what changed), and starts it with `java -jar` ([scripts reference](../reference/scripts.md#run-jarcmd)). The same by hand:
 
 ```powershell
 tools\mvnh.cmd -DskipTests package
 & "<path to JDK 25>\bin\java.exe" -jar target\carcassonne-1.9.0.jar
 ```
 
-The jar is about 76 MB because it contains the tile and meeple images.
+The jar is large because it contains the tile and meeple images.
 
 Development and test runs always use the jar, never the packaged `Carcassonne.exe`: an unknown executable can trigger endpoint detection software, and the jar is the same code. The packaged folder is for players and releases.
 
 ## Playing
 
-- The **Game** menu starts and aborts a round, **Options** has the players (name, colour, human or computer, difficulty), grid size, hand of tiles and rule options, **View** has zoom, the text size and the language.
+- The **Game** menu starts and aborts a round and saves and replays game records ([Game replay](../reference/game-replay.md)). **Options** has Player Settings (human or computer, difficulty, hand of tiles and rule options), Change Grid Size and Change Tile Distribution. **Multiplayer** hosts or joins a game over the internet ([Play with friends over the internet](play-online.md)). **View** has zoom, the text size and the language.
 - **View > Text Size** offers Normal (100%), Large (125%), Larger (150%) and Largest (200%) for menus, dialogs and the scoreboard. The choice applies the next time the game starts. The tiles and meeples keep their size, use the zoom slider for those.
 - **View > Language** offers the system language, English and French. It applies, like the text size, the next time the game starts. Without a choice, the game uses French if the system language is French and English otherwise. Both settings are stored in the user preferences of the Java runtime, not in a file of the game.
 - Click a free spot next to a tile to place the tile you drew. The arrow keys rotate it. After placing it you may click a meeple spot on it, or press **Esc** to skip.

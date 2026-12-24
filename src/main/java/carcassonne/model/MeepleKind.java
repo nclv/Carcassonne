@@ -20,7 +20,25 @@ public enum MeepleKind {
      * The barn of Abbey and Mayor, which stands on a corner where four tiles meet in a field. It scores the field when it
      * is placed and when the field joins another one, and at the end of the game, and stays until then.
      */
-    BARN;
+    BARN,
+    /**
+     * The builder of Traders and Builders. It stands next to a knight or traveler on a castle or road and grants a second
+     * turn when a later tile continues that feature. It has no strength and never stands alone.
+     */
+    BUILDER,
+    /**
+     * The pig of Traders and Builders. It stands next to a farmer and scores 3 points per completed castle that touches the
+     * field when a castle with an emblem is completed. It has no strength and never stands alone.
+     */
+    PIG;
+
+    /**
+     * Checks whether this is a kind that is placed next to a meeple instead of on a feature of its own.
+     * @return true for the builder and the pig.
+     */
+    public boolean isCompanion() {
+        return this == BUILDER || this == PIG;
+    }
 
     /**
      * Checks whether this is a kind that each player has once.

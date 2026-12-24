@@ -1,10 +1,13 @@
 package carcassonne.view.main;
 
+import java.awt.Graphics2D;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
@@ -19,6 +22,7 @@ import carcassonne.util.Messages;
 import carcassonne.view.PaintShop;
 import carcassonne.view.image.PieceIcons;
 import carcassonne.view.secondary.PlacementButtonMouseAdapter;
+import carcassonne.view.util.PieceChoice;
 import carcassonne.view.util.SwingColors;
 
 /**
@@ -29,12 +33,14 @@ public class MeepleDepiction {
     private static final int MEEPLE_SCALING_THRESHOLD = 100;
     private static final int INITIAL_MEEPLE_SIZE = 25;
     private static final int LARGE_FACTOR_PERCENT = 150;
+    private static final int COMPANION_PERCENT = 65;
     private static final String LARGE_HINT = Messages.get("meeple.largeHint");
     private static final String MAYOR_HINT = Messages.get("meeple.mayorHint");
     private static final String BARN_HINT = Messages.get("meeple.barnHint");
     private static final String WAGON_HINT = Messages.get("meeple.wagonHint");
     private final GridDirection direction;
     private MeepleKind kind = MeepleKind.STANDARD;
+    private MeepleKind companion;
     private Player player;
     private final MouseAdapter mouseAdapter;
     private TerrainType terrain;
@@ -58,7 +64,8 @@ public class MeepleDepiction {
             @Override
             public void mouseClicked(MouseEvent event) {
                 if (SwingUtilities.isLeftMouseButton(event)) {
-                    controller.requestMeeplePlacement(direction, PlacementButtonMouseAdapter.kindOf(event));
+                    MeepleKind clicked = PlacementButtonMouseAdapter.kindOf(event);
+                    controller.requestMeeplePlacement(direction, clicked, PieceChoice.companionFor(terrain, player, clicked));
                 }
             }
 
@@ -100,9 +107,21 @@ public class MeepleDepiction {
      * of their own.
      */
     public void setIcon(TerrainType terrain, Player player, MeepleKind kind) {
+        setIcon(terrain, player, kind, null);
+    }
+
+    /**
+     * Sets the icon of the meeple label according to the {@link Player} and terrain type, with a builder or pig next to it.
+     * @param terrain is the terrain type and affects the meeple type.
+     * @param player is the {@link Player}, which affects the color.
+     * @param kind is the kind of the meeple.
+     * @param companion is the builder or pig drawn next to the meeple, or null for none.
+     */
+    public void setIcon(TerrainType terrain, Player player, MeepleKind kind, MeepleKind companion) {
         this.terrain = terrain;
         this.player = player;
         this.kind = kind;
+        this.companion = companion;
         preview = false;
         label.setToolTipText(null);
         refresh();
@@ -118,6 +137,7 @@ public class MeepleDepiction {
         this.terrain = terrain;
         this.player = player;
         kind = MeepleKind.STANDARD;
+        companion = null;
         preview = true;
         label.setToolTipText(hintFor(terrain, direction, player));
         label.addMouseListener(mouseAdapter);
@@ -153,11 +173,29 @@ public class MeepleDepiction {
     }
 
     private void setMeepleIcon() {
+        ImageIcon icon;
         if (PieceIcons.hasIcon(kind)) {
-            label.setIcon(PieceIcons.get(kind, SwingColors.of(player.getColor()), meepleSize * LARGE_FACTOR_PERCENT / 100));
-            return;
+            icon = PieceIcons.get(kind, SwingColors.of(player.getColor()), meepleSize * LARGE_FACTOR_PERCENT / 100);
+        } else {
+            icon = PaintShop.getColoredMeeple(terrain, player, meepleSize);
         }
-        label.setIcon(PaintShop.getColoredMeeple(terrain, player, meepleSize));
+        if (companion != null && PieceIcons.hasIcon(companion)) {
+            icon = withCompanion(icon,
+                    PieceIcons.get(companion, SwingColors.of(player.getColor()), Math.max(icon.getIconWidth() * COMPANION_PERCENT / 100, 1)));
+        }
+        label.setIcon(icon);
+    }
+
+    // draws the builder or pig into the lower right corner of the meeple icon
+    private static ImageIcon withCompanion(ImageIcon meeple, ImageIcon companion) {
+        int width = Math.max(meeple.getIconWidth(), 1);
+        int height = Math.max(meeple.getIconHeight(), 1);
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+        graphics.drawImage(meeple.getImage(), 0, 0, width, height, null);
+        graphics.drawImage(companion.getImage(), width - companion.getIconWidth(), height - companion.getIconHeight(), null);
+        graphics.dispose();
+        return new ImageIcon(image);
     }
 
     private void setPreviewIcon() { // empty icon TileTerrain.OTHER

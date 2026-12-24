@@ -10,6 +10,7 @@ import java.util.Map;
 
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
+import carcassonne.model.ai.PatternPotential;
 import carcassonne.model.ai.TemporaryTile;
 import carcassonne.model.ai.ZeroSumMove;
 import carcassonne.model.terrain.TerrainType;
@@ -201,6 +202,19 @@ public class Grid {
      * @return the collection of all moves.
      */
     public Collection<ZeroSumMove> getPossibleMoves(Tile tile, Player player, GameSettings settings) {
+        return getPossibleMoves(tile, player, settings, PatternPotential.NONE);
+    }
+
+    /**
+     * Returns a collection all possible and legal moves, each with the change of the expected future points of the patterns
+     * it touches.
+     * @param tile is the tile that is placed during the move.
+     * @param player is the player that conducts the move.
+     * @param settings are the game settings.
+     * @param potential estimates the future points of patterns.
+     * @return the collection of all moves.
+     */
+    public Collection<ZeroSumMove> getPossibleMoves(Tile tile, Player player, GameSettings settings, PatternPotential potential) {
         checkParameters(tile);
         List<GridSpot> candidateSpots = new ArrayList<>(); // free spots next to a tile, found once for all rotations!
         for (int x = 0; x < width; x++) {
@@ -211,11 +225,12 @@ public class Grid {
             }
         }
         Map<GridSpot, Collection<GridPattern>> freeSpotPatternsBySpot = new HashMap<>(); // the same for every rotation and meeple!
+        Map<GridSpot, Double> potentialBySpot = new HashMap<>(); // so is the estimate for them
         List<ZeroSumMove> possibleMoves = new ArrayList<>();
         for (TileRotation rotation : tile.getPossibleRotations()) {
             tile.rotateTo(rotation);
             for (GridSpot spot : candidateSpots) {
-                possibleMoves.addAll(movesForGridSpot(player, spot, tile, settings, freeSpotPatternsBySpot));
+                possibleMoves.addAll(movesForGridSpot(player, spot, tile, settings, freeSpotPatternsBySpot, potential, potentialBySpot));
             }
         }
         possibleMoves.sort(Comparator.naturalOrder());
@@ -461,34 +476,37 @@ public class Grid {
     }
 
     private List<ZeroSumMove> movesForGridSpot(Player player, GridSpot spot, Tile originalTile, GameSettings settings,
-            Map<GridSpot, Collection<GridPattern>> freeSpotPatternsBySpot) {
+            Map<GridSpot, Collection<GridPattern>> freeSpotPatternsBySpot, PatternPotential potential, Map<GridSpot, Double> potentialBySpot) {
         if (!spot.isPlaceable(originalTile, allowEnclaves)) {
             return List.of();
         }
         List<ZeroSumMove> possibleMoves = new ArrayList<>();
         Collection<GridPattern> freeSpotPatterns = freeSpotPatternsBySpot.computeIfAbsent(spot, this::getLocalPatterns);
+        double before = potentialBySpot.computeIfAbsent(spot, _ -> potential.of(freeSpotPatterns, player)); // while the spot is free
         TemporaryTile tile = new TemporaryTile(originalTile, originalTile.getRotation());
         spot.place(tile, allowEnclaves);
         Collection<GridPattern> placedTilePatterns = getLocalPatterns(spot);
-        possibleMoves.add(new ZeroSumMove(tile, player, settings, freeSpotPatterns, placedTilePatterns));
+        possibleMoves.add(
+                new ZeroSumMove(tile, null, MeepleKind.STANDARD, null, player, settings, freeSpotPatterns, placedTilePatterns, potential, before));
         if (player.canPlaceMeeple()) {
             for (GridDirection position : GridDirection.values()) {
                 if (tile.hasMeepleSpot(position) && settings.getMeepleRule(tile.getTerrain(position))) {
                     GridPattern joinedPattern = spot.createPattern(position);
                     if (joinedPattern.allowsPlacingMeeple(player, settings)) {
-                        possibleMoves.add(new ZeroSumMove(tile, position, joinedPattern, player, settings, freeSpotPatterns, placedTilePatterns));
+                        possibleMoves.add(new ZeroSumMove(tile, position, MeepleKind.STANDARD, joinedPattern, player, settings, freeSpotPatterns,
+                                placedTilePatterns, potential, before));
                         if (player.hasSpecialMeeple(MeepleKind.MAYOR) && tile.getTerrain(position) == TerrainType.CASTLE) {
                             possibleMoves.add(new ZeroSumMove(tile, position, MeepleKind.MAYOR, joinedPattern, player, settings, freeSpotPatterns,
-                                    placedTilePatterns));
+                                    placedTilePatterns, potential, before));
                         }
                         if (player.hasSpecialMeeple(MeepleKind.WAGON) && tile.getTerrain(position) != TerrainType.FIELDS) {
                             possibleMoves.add(new ZeroSumMove(tile, position, MeepleKind.WAGON, joinedPattern, player, settings, freeSpotPatterns,
-                                    placedTilePatterns));
+                                    placedTilePatterns, potential, before));
                         }
                     }
                     if (player.hasSpecialMeeple(MeepleKind.BARN) && tile.allowsPlacingMeeple(position, player, MeepleKind.BARN, settings)) {
                         possibleMoves.add(new ZeroSumMove(tile, position, MeepleKind.BARN, joinedPattern, player, settings, freeSpotPatterns,
-                                placedTilePatterns));
+                                placedTilePatterns, potential, before));
                     }
                 }
             }

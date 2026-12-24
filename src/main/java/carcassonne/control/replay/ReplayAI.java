@@ -105,6 +105,7 @@ public class ReplayAI implements ArtificialIntelligence {
                 if (candidate.getX() == move.x() && candidate.getY() == move.y() && sameRotation(candidate, tile, move.rotation())
                         && Objects.equals(candidate.getMeeplePosition(), move.meeple())) {
                     candidate.setMeepleKind(move.kind());
+                    candidate.setCompanion(move.companion());
                     return candidate;
                 }
             }

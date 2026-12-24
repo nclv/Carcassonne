@@ -240,6 +240,14 @@ public class GameSettings {
     }
 
     /**
+     * Checks whether every player has the builder and the pig, which are part of the Traders and Builders expansion.
+     * @return true if the tile distribution contains the expansion.
+     */
+    public boolean isTradersAndBuildersEnabled() {
+        return Expansion.TRADERS_AND_BUILDERS.isIncludedIn(tileDistribution::getQuantity);
+    }
+
+    /**
      * Determines if the King and Robber tokens are in the game.
      * @return true if they are.
      */

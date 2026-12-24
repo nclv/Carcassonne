@@ -2,9 +2,11 @@ package carcassonne.model.tile;
 
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
@@ -79,6 +81,21 @@ public class TileStack {
      */
     public int getInitialSize() {
         return initialSize;
+    }
+
+    /**
+     * Counts the tiles that are left on the stack per tile type, without their order. Players can count the tiles, too.
+     * @return the number of remaining tiles for every type that is left.
+     */
+    public Map<TileType, Integer> getRemainingTypes() {
+        Map<TileType, Integer> counts = new EnumMap<>(TileType.class);
+        for (Tile tile : tiles) {
+            counts.merge(tile.getType(), 1, Integer::sum);
+        }
+        for (Tile tile : returnedTiles) {
+            counts.merge(tile.getType(), 1, Integer::sum);
+        }
+        return counts;
     }
 
     /**

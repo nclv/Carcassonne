@@ -4,7 +4,9 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 
+import carcassonne.model.Goods;
 import carcassonne.model.Meeple;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
@@ -71,6 +73,26 @@ public class Tile {
             return 0;
         }
         return type.hasMark(TileMark.DOUBLE_EMBLEM) ? 2 : 1;
+    }
+
+    /**
+     * Returns the goods that a city of this tile shows.
+     * @return the goods, or empty if the tile shows none.
+     */
+    public final Optional<Goods> getGoods() {
+        return type.getGoods();
+    }
+
+    /**
+     * Returns a side of the city with the goods, as the tile is rotated now.
+     * @return the side, or null if the tile shows no goods.
+     */
+    public final GridDirection getGoodsPosition() {
+        GridDirection position = type.getGoodsPosition();
+        for (int turn = 0; position != null && turn < rotation.ordinal(); turn++) {
+            position = position.nextDirectionTo(RotationDirection.RIGHT).nextDirectionTo(RotationDirection.RIGHT); // a quarter turn
+        }
+        return position;
     }
 
     /**
@@ -239,6 +261,9 @@ public class Tile {
      * @return true if a meeple can be placed.
      */
     public boolean allowsPlacingMeeple(GridDirection position, Player player, MeepleKind kind, GameSettings settings) {
+        if (kind.isCompanion()) {
+            return false; // the builder and the pig stand next to a meeple
+        }
         if (kind == MeepleKind.BARN) {
             return isPlaced() && gridSpot.getGrid().isFieldJunction(gridSpot, position) && !gridSpot.createPattern(position).hasBarn();
         }
@@ -280,6 +305,43 @@ public class Tile {
      */
     public void placeMeeple(Player player, GridDirection position, MeepleKind kind, GameSettings settings) {
         placeMeeple(player, position, player.getMeeple(kind), settings);
+    }
+
+    /**
+     * Checks whether a player can put the builder or the pig next to a meeple of a kind on a position of this tile. The
+     * builder goes with a standard or large meeple on a road or castle, the pig with one on a field.
+     * @param position is the position of the meeple.
+     * @param player is the player in question.
+     * @param kind is the kind of the meeple, which is the standard or the large meeple.
+     * @param companion is the builder or the pig.
+     * @return true if the player has the companion and it fits.
+     */
+    public boolean allowsCompanion(GridDirection position, Player player, MeepleKind kind, MeepleKind companion) {
+        TerrainType terrainType = getTerrain(position);
+        boolean fits = switch (companion) {
+            case BUILDER -> terrainType == TerrainType.ROAD || terrainType == TerrainType.CASTLE;
+            case PIG -> terrainType == TerrainType.FIELDS;
+            default -> false;
+        };
+        return fits && (kind == MeepleKind.STANDARD || kind == MeepleKind.LARGE) && player.hasMeeple(companion);
+    }
+
+    /**
+     * Places a meeple of a player on a position of this tile and puts a builder or pig next to it.
+     * @param player is the owner of the meeple.
+     * @param position is the position on the tile.
+     * @param kind is the kind of the meeple.
+     * @param companion is the builder or the pig, or null for none.
+     * @param settings are the game settings.
+     */
+    public void placeMeeple(Player player, GridDirection position, MeepleKind kind, MeepleKind companion, GameSettings settings) {
+        if (companion != null && !allowsCompanion(position, player, kind, companion)) {
+            throw new IllegalArgumentException("The " + companion + " does not fit next to a " + kind + " at " + position);
+        }
+        placeMeeple(player, position, kind, settings);
+        if (companion != null) {
+            meeple.setCompanion(player.getMeeple(companion));
+        }
     }
 
     /**

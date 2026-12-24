@@ -109,10 +109,11 @@ public class MeepleLayer extends JPanel {
      * @param position is the position where the meeple is placed on the panel.
      * @param owner is the player who owns the meeple.
      * @param kind is the kind of the meeple.
+     * @param companion is the builder or pig next to the meeple, or null.
      */
-    public void placeMeeple(int x, int y, TerrainType terrain, GridDirection position, Player owner, MeepleKind kind) {
+    public void placeMeeple(int x, int y, TerrainType terrain, GridDirection position, Player owner, MeepleKind kind, MeepleKind companion) {
         initializeLazily(x, y);
-        meeplePanelGrid[x][y].placeMeeple(terrain, position, owner, kind);
+        meeplePanelGrid[x][y].placeMeeple(terrain, position, owner, kind, companion);
     }
 
     /**

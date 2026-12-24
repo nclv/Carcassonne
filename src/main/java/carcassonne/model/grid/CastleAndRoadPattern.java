@@ -1,5 +1,10 @@
 package carcassonne.model.grid;
 
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+
+import carcassonne.model.Goods;
 import carcassonne.model.Meeple;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.TileMark;
@@ -13,6 +18,7 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
     private static final int CATHEDRAL_MULTIPLIER = 3;
     private boolean inn;
     private boolean cathedral;
+    private final Map<Goods, Integer> goods = new EnumMap<>(Goods.class);
     private final boolean legacyScoring;
 
     /**
@@ -32,6 +38,14 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
             int emblems = getEmblemCount();
             getMeepleList().stream().filter(Meeple::isMayor).forEach(it -> addStrength(it.getOwner(), emblems));
         }
+    }
+
+    /**
+     * Returns the goods that the tiles of this pattern show, which the player who completes a castle receives.
+     * @return the number of symbols per kind of goods, empty for roads.
+     */
+    public Map<Goods, Integer> getGoods() {
+        return Collections.unmodifiableMap(goods);
     }
 
     /**
@@ -67,9 +81,18 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
 
     @Override
     public int getPatternScore() {
+        return scoreWhen(complete);
+    }
+
+    @Override
+    public int getPatternScoreIfComplete() {
+        return scoreWhen(true);
+    }
+
+    private int scoreWhen(boolean finished) {
         int baseScore = super.getPatternScore();
         if (patternType == TerrainType.ROAD && inn) {
-            if (complete) {
+            if (finished) {
                 return baseScore * INN_MULTIPLIER;
             }
             return legacyScoring ? 0 : baseScore; // the third edition scores an unfinished road with an inn as usual
@@ -77,10 +100,10 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
         if (patternType == TerrainType.CASTLE) {
             int emblems = getEmblemCount();
             baseScore += emblems * scoreMultiplier;
-            if (cathedral && complete) {
+            if (cathedral && finished) {
                 return (getSize() + emblems) * CATHEDRAL_MULTIPLIER;
             }
-            if (!complete) {
+            if (!finished) {
                 baseScore /= UNFINISHED_CASTLE_DIVISOR;
                 return cathedral && legacyScoring ? 0 : baseScore;
             }
@@ -91,12 +114,17 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
     private boolean buildPattern(GridSpot spot, GridDirection startingPoint) {
         boolean isClosed = true;
         cathedral |= patternType == TerrainType.CASTLE && spot.getTile().getType().hasMark(TileMark.CATHEDRAL);
+        if (patternType == TerrainType.CASTLE && spot.getTile().getGoods().isPresent()
+                && spot.getTile().hasConnection(startingPoint, spot.getTile().getGoodsPosition())) {
+            goods.merge(spot.getTile().getGoods().get(), 1, Integer::sum); // the goods belong to the castle of the tile that shows them
+        }
         for (GridDirection direction : GridDirection.directNeighbors()) { // for every side
             if (spot.getTile().hasConnection(startingPoint, direction)) { // if is connected side
                 inn |= patternType == TerrainType.ROAD && spot.getTile().hasInnAt(direction);
                 GridSpot neighbor = spot.getGrid().getNeighbor(spot, direction); // get the neighbor
                 if (neighbor == null) { // if it has no neighbor
                     isClosed = false; // open side, can't be finished pattern.
+                    recordOpenSide(spot, direction);
                 } else { // continue on neighbors
                     isClosed &= checkNeighbor(spot, neighbor, direction);
                 }

@@ -12,7 +12,7 @@
 
 **Symptom.** `git status` lists over 100 files and `git diff --stat` shows the same number of insertions and deletions.
 
-**Cause.** The upstream files are stored with LF. On Windows without a `.gitattributes`, Spotless writes the platform line ending (CRLF).
+**Cause.** The files are stored with LF. On Windows without a `.gitattributes`, Spotless writes the platform line ending (CRLF).
 
 **Fix.**
 

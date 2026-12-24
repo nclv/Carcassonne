@@ -1,10 +1,13 @@
 package carcassonne.model.grid;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import carcassonne.model.Meeple;
 import carcassonne.model.MeepleKind;
@@ -27,6 +30,8 @@ public class GridPattern {
     protected final TerrainType patternType;
     protected final int scoreMultiplier;
     protected final List<GridSpot> containedSpots;
+    private final Set<GridSpot> openSpots;
+    private boolean blocked;
 
     /**
      * Basic constructor taking only a tile type.
@@ -37,6 +42,7 @@ public class GridPattern {
         this.patternType = patternType;
         this.scoreMultiplier = scoreMultiplier;
         containedSpots = new LinkedList<>();
+        openSpots = new LinkedHashSet<>();
         meepleList = new LinkedList<>();
         involvedPlayers = new HashMap<>();
     }
@@ -101,6 +107,31 @@ public class GridPattern {
      */
     public int getPatternScore() {
         return containedSpots.size() * scoreMultiplier;
+    }
+
+    /**
+     * Returns the score the pattern would have with its current tiles if it were complete.
+     * @return the full score of the complete pattern.
+     */
+    public int getPatternScoreIfComplete() {
+        return getPatternScore();
+    }
+
+    /**
+     * Returns the free spots of the grid that a tile has to fill to close the sides of the pattern that are open now. A
+     * pattern without open spots and without a blocked side is complete.
+     * @return the free spots next to the pattern.
+     */
+    public Collection<GridSpot> getOpenSpots() {
+        return Collections.unmodifiableSet(openSpots);
+    }
+
+    /**
+     * Checks whether a side of the pattern faces the border of the grid, which means no tile can ever close it.
+     * @return true if the pattern can never be complete.
+     */
+    public boolean isBlocked() {
+        return blocked;
     }
 
     /**
@@ -230,6 +261,22 @@ public class GridPattern {
         boolean onCorrectTerrain = spot.getTile().getTerrain(position) == patternType;
         boolean onPattern = spot.isIndirectlyTaggedBy(position, this) || patternType == TerrainType.MONASTERY;
         return onCorrectTerrain && onPattern;
+    }
+
+    /**
+     * Remembers that a side of the pattern is open, which is a free spot of the grid or the border of the grid.
+     * @param from is the spot of the pattern.
+     * @param direction is the direction of the side.
+     */
+    protected void recordOpenSide(GridSpot from, GridDirection direction) {
+        Grid grid = from.getGrid();
+        int x = from.getX() + direction.getX();
+        int y = from.getY() + direction.getY();
+        if (x < 0 || y < 0 || x >= grid.getWidth() || y >= grid.getHeight()) {
+            blocked = true;
+        } else if (grid.getSpot(x, y).isFree()) {
+            openSpots.add(grid.getSpot(x, y));
+        }
     }
 
     /**

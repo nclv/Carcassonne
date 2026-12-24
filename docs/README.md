@@ -1,6 +1,6 @@
 # Documentation map
 
-Notes for working on [tsaglam/Carcassonne](https://github.com/tsaglam/Carcassonne) (Java 25, Swing). Only things that exist and were checked are documented here. Facts about the game come from its source at upstream `main` (2026-12-19); the pages say when something was not re-read by hand.
+Notes for working on [nclv/Carcassonne](https://github.com/nclv/Carcassonne), a fork of [tsaglam/Carcassonne](https://github.com/tsaglam/Carcassonne) (Java 25, Swing).
 
 ## Tutorials
 

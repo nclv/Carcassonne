@@ -16,7 +16,7 @@ Optional<AbstractCarcassonneMove> getCurrentMove();
 Tile chooseTileToDrop(Collection<Tile> tiles);
 ```
 
-`grid.getPossibleMoves(tile, player, settings)` returns every legal move with its zero-sum value; `GreedyAI` and `RandomMoveAI` are the shortest examples (about 40 lines each). Return `Optional.empty()` when no move is possible: the state machine then skips the tile and calls `chooseTileToDrop`.
+`grid.getPossibleMoves(tile, player, settings)` returns every legal move with its zero-sum value; `GreedyAI` and `RandomMoveAI` are the shortest examples (about 40 lines each). Return `Optional.empty()` when no move is possible: the state machine then skips the tile and calls `chooseTileToDrop`. The interface also has `chooseWagonTarget(player, grid, targets)` with a default that moves a returned wagon to the target worth the most points; override it to choose differently.
 
 ## 2. Register it
 
@@ -30,7 +30,7 @@ The factory is called once per game and seat, so the instance may keep state. `r
 
 ## 3. Check it plays full games
 
-`AiBenchmarkSmokeTest` plays a game with every registered contestant on a 9 x 9 grid and fails if a game throws or no winner exists. Run it:
+`AiBenchmarkSmokeTest` plays games on a 9 x 9 grid with every registered contestant, five at a table, and fails if a game throws or no winner exists. Run it:
 
 ```powershell
 tools\mvnh.cmd test -Dtest=AiBenchmarkSmokeTest

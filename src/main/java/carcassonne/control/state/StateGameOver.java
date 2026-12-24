@@ -66,6 +66,7 @@ public class StateGameOver extends AbstractGameState {
         if (settings.isKingAndRobber()) {
             round.getKingAndRobber().scoreEnd(patterns);
         }
+        round.scoreGoods();
         updateScores();
         updateStackSize();
         getRecorder().finishRound(IntStream.range(0, round.getPlayerCount()).mapToObj(it -> round.getPlayer(it).getScore()).toList(),
