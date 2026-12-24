@@ -9,34 +9,6 @@ import carcassonne.util.Messages;
  */
 public enum TileDistributionPreset {
 
-    AUTHORS_CHOICE("preset.authorsChoice", it -> {
-        // No change required from the default
-    }),
-
-    ORIGINAL("preset.original", it -> {
-        // No homebrew/expansion tiles:
-        it.setQuantity(TileType.CastleMini, 0);
-        it.setQuantity(TileType.MonasteryRoad, 0);
-        it.setQuantity(TileType.RoadCrossSmall, 0);
-        it.setQuantity(TileType.RoadEnd, 0);
-        it.setQuantity(TileType.CastleSidesQuad, 0);
-        it.setQuantity(TileType.CastleWallEntry, 0);
-        it.setQuantity(TileType.CastleWallEntryLeft, 0);
-        it.setQuantity(TileType.CastleWallEntryRight, 0);
-        it.setQuantity(TileType.CastleCenterSides, 0);
-        it.setQuantity(TileType.CastleTubeEntries, 0);
-        it.setQuantity(TileType.CastleTubeEntry, 0);
-        it.setQuantity(TileType.CastleSidesEdgeRoad, 0);
-        it.setQuantity(TileType.CastleSidesRoad, 0);
-        it.setQuantity(TileType.MonasteryJunction, 0);
-
-        // Set normal amounts for original tiles:
-        it.setQuantity(TileType.CastleTube, 3);
-        it.setQuantity(TileType.Road, 8);
-        it.setQuantity(TileType.RoadCurve, 9);
-        it.setQuantity(TileType.RoadJunctionSmall, 4);
-    }),
-
     // The 72 tiles of the base game; the start tile of the grid is the fourth wall tile with a road, so the stack has 71.
     OFFICIAL("preset.official", it -> {
         for (TileType type : TileType.validTiles()) {
@@ -88,6 +60,34 @@ public enum TileDistributionPreset {
         for (Expansion expansion : Expansion.values()) {
             expansion.addTo(it);
         }
+    }),
+
+    AUTHORS_CHOICE("preset.authorsChoice", it -> {
+        // No change required from the default
+    }),
+
+    ORIGINAL("preset.original", it -> {
+        // No homebrew/expansion tiles:
+        it.setQuantity(TileType.CastleMini, 0);
+        it.setQuantity(TileType.MonasteryRoad, 0);
+        it.setQuantity(TileType.RoadCrossSmall, 0);
+        it.setQuantity(TileType.RoadEnd, 0);
+        it.setQuantity(TileType.CastleSidesQuad, 0);
+        it.setQuantity(TileType.CastleWallEntry, 0);
+        it.setQuantity(TileType.CastleWallEntryLeft, 0);
+        it.setQuantity(TileType.CastleWallEntryRight, 0);
+        it.setQuantity(TileType.CastleCenterSides, 0);
+        it.setQuantity(TileType.CastleTubeEntries, 0);
+        it.setQuantity(TileType.CastleTubeEntry, 0);
+        it.setQuantity(TileType.CastleSidesEdgeRoad, 0);
+        it.setQuantity(TileType.CastleSidesRoad, 0);
+        it.setQuantity(TileType.MonasteryJunction, 0);
+
+        // Set normal amounts for original tiles:
+        it.setQuantity(TileType.CastleTube, 3);
+        it.setQuantity(TileType.Road, 8);
+        it.setQuantity(TileType.RoadCurve, 9);
+        it.setQuantity(TileType.RoadJunctionSmall, 4);
     }),
 
     CASTLE_HEAVY("preset.castleHeavy", it -> {

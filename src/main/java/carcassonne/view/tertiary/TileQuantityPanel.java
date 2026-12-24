@@ -12,6 +12,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.Timer;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.text.NumberFormatter;
 
 import carcassonne.model.tile.Tile;
@@ -37,6 +39,7 @@ public class TileQuantityPanel extends JPanel {
     private static final int FADE_STEPS = HIGHLIGHT_DURATION_MS / FADE_INTERVAL_MS; // Should be 30 steps
 
     private final TileType type;
+    private JLabel tileLabel;
     private JTextField textField;
     private Timer highlightTimer;
     private int originalQuantity = -1;
@@ -141,6 +144,7 @@ public class TileQuantityPanel extends JPanel {
     private void createTileLabel(TileType type) {
         Tile tile = new Tile(type);
         JLabel label = new JLabel(PaintShop.getTileIcon(tile, TILE_SIZE));
+        tileLabel = label;
         label.setToolTipText(Messages.format(CLICK_TO_ROTATE_KEY, type.readableRepresentation()));
         Font font = label.getFont();
         label.setFont(font.deriveFont(font.getStyle() | Font.BOLD));
@@ -159,6 +163,22 @@ public class TileQuantityPanel extends JPanel {
         formatter.setCommitsOnValidEdit(true);
         textField = new JFormattedTextField(formatter);
         textField.addPropertyChangeListener(_ -> ui.updateStackSizePreview());
+        textField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent event) {
+                tileLabel.setEnabled(getQuantity() != 0); // unused tiles look greyed out
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent event) {
+                tileLabel.setEnabled(getQuantity() != 0);
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent event) {
+                tileLabel.setEnabled(getQuantity() != 0);
+            }
+        });
         setQuantity(initialQuantity);
         add(textField, BorderLayout.SOUTH);
     }

@@ -29,8 +29,7 @@ public enum Expansion {
                     Map.entry(TileType.RiverCastleRoad, 1), Map.entry(TileType.RiverMonasteryRoad, 1), Map.entry(TileType.RiverRoadCross, 1),
                     Map.entry(TileType.RiverStraight, 2), Map.entry(TileType.RiverCastleCurve, 1), Map.entry(TileType.RiverRoadCurve, 1),
                     Map.entry(TileType.RiverCurve, 2), Map.entry(TileType.CastleWallRoad, 1))),
-    // The abbey is not a stack tile: its quantity switches on the abbey, the mayor and the wagon of every player. The
-    // barn is not part of the game yet.
+    // The abbey is not a stack tile: its quantity switches on the abbey, the mayor, the barn and the wagon of every player.
     ABBEY_AND_MAYOR(
             "expansion.abbeyAndMayor",
             Map.ofEntries(Map.entry(TileType.Abbey, 1), Map.entry(TileType.MonasteryCrossroads, 1), Map.entry(TileType.RoadFarmhouse, 1),

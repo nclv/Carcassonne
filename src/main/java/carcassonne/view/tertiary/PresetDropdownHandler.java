@@ -21,6 +21,7 @@ public class PresetDropdownHandler {
     private final JComboBox<TileDistributionPreset> comboBox;
     private final TileDistribution distribution;
     private final List<TileQuantityPanel> quantityPanels;
+    private final Runnable afterApplication;
     private Map<TileType, Integer> originalQuantitiesBeforePreview;
     private boolean isSelectingPreset = false;
 
@@ -29,11 +30,14 @@ public class PresetDropdownHandler {
      * @param comboBox the combo box to handle.
      * @param distribution the tile distribution to modify.
      * @param quantityPanels the panels displaying tile quantities.
+     * @param afterApplication runs after a preset was applied and the panels show its quantities.
      */
-    public PresetDropdownHandler(JComboBox<TileDistributionPreset> comboBox, TileDistribution distribution, List<TileQuantityPanel> quantityPanels) {
+    public PresetDropdownHandler(JComboBox<TileDistributionPreset> comboBox, TileDistribution distribution, List<TileQuantityPanel> quantityPanels,
+            Runnable afterApplication) {
         this.comboBox = comboBox;
         this.distribution = distribution;
         this.quantityPanels = quantityPanels;
+        this.afterApplication = afterApplication;
         setupListeners();
     }
 
@@ -112,6 +116,7 @@ public class PresetDropdownHandler {
                 for (TileQuantityPanel panel : quantityPanels) {
                     panel.setQuantity(distribution.getQuantity(panel.getTileType()));
                 }
+                afterApplication.run();
                 highlightChangedTiles(quantitiesBeforeApplication);
             });
         }
