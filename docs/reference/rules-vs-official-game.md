@@ -88,10 +88,34 @@ A round is over when the grid is full, or when the stack is empty **and** all ha
 | Allow fortifying | off | `GameSettings` |
 | Allow enclaves | on | `GameSettings` |
 | Meeple type rules | all on | `GameSettings` |
+| King and Robber | off | `GameSettings`, checkbox in the player settings |
+| Expansions | none | checkboxes and presets in the tile distribution dialog |
 
 ## Expansion content
 
-The game has extra tile types of its own (for example `CastleMini`, `CastleSidesQuad`, the `CastleWallEntry` family) and `MonasteryCastle`, a monastery inside a castle. The wiki says that tile is **not** the Inns and Cathedrals cathedral. The model has no inns, cathedrals, traders, builders, pigs, abbey, mayor or other special meeples (reported). Adding any of them needs new scoring rules and new meeple types, not just tiles.
+The game has extra tile types of its own (for example `CastleMini`, `CastleSidesQuad`, the `CastleWallEntry` family) and `MonasteryCastle`, a monastery inside a castle. The wiki says that tile is **not** the Inns and Cathedrals cathedral.
+
+The tile distribution dialog has a checkbox for each expansion that adds or removes its tiles, and the presets "Official Base Game with Inns & Cathedrals", "... with The River" and "... with all expansions". The art of the expansion tiles comes from the jcz classic tile set and is converted with `tools/TileImport.java`, see [scripts](scripts.md#tileimportjava).
+
+### Inns and Cathedrals
+
+- Tiles: 16 of the 18 printed tiles. `CRCR` (two castles with a road between them) and `RrRr` (two separate road curves) cannot be described with the nine terrain positions of a tile and are missing. Three of the types are base types that the expansion shares: `CastleSidesQuad`, `CastleWallEntry` and, through the dialog, their default counts.
+- Inn: a completed road with an inn scores 2 points per tile, an unfinished one scores nothing at the end of the game.
+- Cathedral: a completed castle with a cathedral scores 3 points per tile and per emblem, an unfinished one scores nothing.
+- The large meeple and the gardens are not implemented.
+
+### King and Robber
+
+Option in the player settings. The player who completes a castle bigger than every castle completed before takes the king, the same for roads and the robber. At the end of the game the king scores 1 point per completed castle and the robber 1 point per completed road. The tokens are not shown in the window yet.
+
+### The River
+
+- Ten tile types of the first River. The spring is the first tile of the grid and the wall tile that normally starts the game goes onto the stack. The river tiles are drawn first in random order and the lake is the last of them.
+- A river tile must meet the river end, and the river must not turn back against the direction it started in (no U-turn).
+- Nothing can be placed on a river. The road curve with a river curve has one field more than the printed tile because both share the middle of the tile.
+- The second River (fork, volcano, more tiles) is not implemented.
+
+The model has no traders, builders, pigs, abbey, mayor or other special meeples (reported). Adding them needs new scoring rules and new meeple types, not just tiles.
 
 ## Deviations ranked
 

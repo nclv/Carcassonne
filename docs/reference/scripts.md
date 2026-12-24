@@ -14,6 +14,7 @@ Local data the scripts create is ignored by Git: `tools/apache-maven-*`, `tools/
 | [`audit-dependencies.ps1`](#audit-dependenciesps1) | Audit dependencies, plugins and their signatures |
 | [`package-windows.ps1`](#package-windowsps1) | Build the portable Windows zip |
 | [`check-docs.ps1`](#check-docsps1) | Check the links in `docs` |
+| [`TileImport.java`](#tileimportjava) | Convert tile images of the jcz classic set into game tiles |
 
 Both ways to run the game are described in [Run the game](../how-to/run-the-game.md); releases in [Make a release](../how-to/make-a-release.md).
 
@@ -91,3 +92,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-docs.ps1
 ```
 
 Checks that every relative link in `docs\**\*.md` points to an existing file and, if it has a `#anchor`, to an existing heading. Prints each problem and `problems: <n>`; exits with 1 if there is any. Run it after editing the docs.
+
+## TileImport.java
+
+```powershell
+java tools\TileImport.java sheet <expansion folder> <sheet.png>
+java tools\TileImport.java import <expansion folder> src\main\resources\tiles RoadInn=...
+```
+
+A single-file Java program without dependencies, for developers who add tiles. The input is the tile folder of one expansion in the jcz classic set (300 px JPEG files named by the tile id, for example `IC\RFr.i.jpg`).
+
+- `sheet` writes a contact sheet with the id under every picture.
+- `import` takes entries of the form `<jcz id>=<TileType name>:<number of images>`. It scales each picture to 500 px, paints out the green meeple icon some pictures contain (found by its olive fill and light outline, covered with a grass patch of the same picture), changes the colours towards those of the existing tiles and writes `<TileType name><rotation>.png` for the quarter turns 0 to the given number minus one.
+- `fit` compares the plain base tiles of the jcz set with the tiles of the game and writes the best rotation of each picture and the colour gain and offset per channel that `import` uses.
+
+The tile types, their terrain and the art of the base set are not changed by the program.
