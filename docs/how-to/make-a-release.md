@@ -14,8 +14,8 @@ Two things are called a release here: the **GitHub release** of this repository 
 2. Check locally: `tools\mvnh.cmd spotless:check test` (see [Scripts](../reference/scripts.md)).
 3. Create the tag `v<version>` on that branch and publish a GitHub release for it.
 4. The `jar` job builds the jar with `mvn -B clean package` (this runs the tests) on JDK 25 and **fails if the release tag is not `v<pom version>`**.
-5. Four `installers` jobs build `.msi` (Windows), `.dmg` (macOS), and `.deb` for amd64 and arm64 (Linux) from that jar with `jdeps`, `jlink` and `jpackage`.
-6. The `publish` job downloads the jar and the installers, attests their build provenance and attaches them to the release.
+5. Four `installers` jobs build `.msi` and the portable `-windows-x64-portable.zip` (Windows), and `.deb` for amd64 and arm64 (Linux) from that jar with `jdeps`, `jlink` and `jpackage`. There is no macOS build.
+6. The `publish` job downloads the jar and the installers, writes the SHA-256 file of the zip, attests the build provenance of every file and attaches them to the release.
 
 A manual start builds the files and uploads them as workflow artifacts only; `publish` does not run.
 
@@ -59,8 +59,7 @@ The packaged executable is not started while preparing a release. Check the code
 
 | File | Signature |
 |---|---|
-| `Carcassonne-v<version>.jar`, `.msi`, `.deb` of the release workflow | no certificate signature; the `publish` job adds a build provenance attestation |
-| `.dmg` of the release workflow | ad-hoc code signature of the app (needed so that Apple Silicon starts it), no developer certificate, not notarized |
+| `Carcassonne-v<version>.jar`, `.msi`, `.deb`, the portable `.zip` and its `.sha256` of the release workflow | no certificate signature; the `publish` job adds a build provenance attestation |
 | Local portable zip | none; only the SHA-256 checksum |
 
 A checksum detects a damaged download. It does not prove who made the file unless the checksum itself comes from a trusted place other than the download. Because there is no Authenticode signature, Windows SmartScreen warns on the first start ([Run the game](run-the-game.md#option-1-the-portable-windows-folder)).

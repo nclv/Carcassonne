@@ -35,11 +35,11 @@ For more information about the board game, this computer game implementation, or
 The latest release can be found [here](https://github.com/nclv/Carcassonne/releases/latest), and all releases can be found [here](https://github.com/nclv/Carcassonne/releases).
 
 ### Download & Run
-Download the file for your system from the [latest release](https://github.com/nclv/Carcassonne/releases/latest). The installers bring their own Java runtime:
- - **macOS** (Apple Silicon): open the `.dmg` and drag Carcassonne onto Applications.[^macos]
- - **Windows**: run the `.msi`.[^windows]
+Download the file for your system from the [latest release](https://github.com/nclv/Carcassonne/releases/latest). The portable zip and the installers bring their own Java runtime:
+ - **Windows**, portable: unzip `Carcassonne-v<version>-windows-x64-portable.zip` and start `Carcassonne.exe`. Nothing is installed.[^windows]
+ - **Windows**, installer: run the `.msi`.[^msi]
  - **Linux** (Debian, Ubuntu): install the `.deb` for your processor.
- - **Any system** with [Java 25](https://www.oracle.com/de/java/technologies/javase-downloads.html) or newer: run the `.jar`.
+ - **Any system** with [Java 25](https://www.oracle.com/de/java/technologies/javase-downloads.html) or newer: run the `.jar`. This is the way to play on macOS.
 
-[^macos]: The app is not signed, so macOS blocks the first launch. Allow it under *System Settings → Privacy & Security → Open Anyway*.
-[^windows]: It installs Carcassonne for your user only, with a Start menu entry and a desktop shortcut. The installer is not signed, so if SmartScreen warns, choose *More info → Run anyway*.
+[^windows]: The zip is not signed, so if SmartScreen warns, choose *More info → Run anyway*. The `.sha256` file next to it has the checksum.
+[^msi]: It installs Carcassonne for your user only, with a Start menu entry and a desktop shortcut. The installer is not signed, so if SmartScreen warns, choose *More info → Run anyway*.

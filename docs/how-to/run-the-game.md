@@ -11,7 +11,7 @@ For someone who has never used Java. There are three ways: the **portable Window
 
 Needs 64-bit Windows. Nothing to install, Java is included.
 
-1. Get `Carcassonne-v1.9.0-windows-x64-portable.zip` from whoever built it ([Package the game](package-the-game.md)).
+1. Get `Carcassonne-v<version>-windows-x64-portable.zip` from the [releases](https://github.com/nclv/Carcassonne/releases) or from whoever built it ([Package the game](package-the-game.md)).
 2. Right-click the zip, choose **Extract All** and pick a folder such as the Desktop.
 3. Open the new `Carcassonne` folder and double-click **`Carcassonne.exe`**.
 
@@ -25,7 +25,7 @@ Get-FileHash .\Carcassonne-v1.9.0-windows-x64-portable.zip -Algorithm SHA256
 
 ## Option 2: a release from GitHub
 
-The releases of this repository are at <https://github.com/nclv/Carcassonne/releases>. The release workflow attaches the files to each release ([Make a release](make-a-release.md)): the installers `.msi` (Windows), `.dmg` (macOS, Apple Silicon) and `.deb` (Linux) bring their own Java runtime, and the `.jar` needs Java 25 or newer and is run with `java -jar <file>.jar`.
+The releases of this repository are at <https://github.com/nclv/Carcassonne/releases>. The release workflow attaches the files to each release ([Make a release](make-a-release.md)): the installers `.msi` (Windows) and `.deb` (Linux) bring their own Java runtime, like the portable Windows zip of option 1, and the `.jar` needs Java 25 or newer and is run with `java -jar <file>.jar`, which is also the way to play on macOS.
 
 The releases of the upstream project (<https://github.com/tsaglam/Carcassonne/releases>) do not contain the features of this fork, such as online play, the game records and the expansions.
 

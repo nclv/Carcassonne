@@ -72,14 +72,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        # dmg built by hdiutil for the Applications link, OpenGL because the app's stall check misses Temurin
-        - os: macos-latest
-          type: app-image
-          extension: dmg
-          icon: Carcassonne.icns
-          options: >-
-            --java-options -Dsun.java2d.metal=false
-            --mac-package-identifier io.github.tsaglam.carcassonne --mac-app-category board-games
         # the upgrade ID must never change, Windows replaces an installed version only when it matches
         - os: windows-latest
           type: msi
@@ -88,6 +80,13 @@ jobs:
           options: >-
             --win-menu --win-menu-group Carcassonne --win-shortcut --win-per-user-install
             --win-upgrade-uuid B0578A3D-6CCE-48AE-89EC-B0C538ED02E8 --about-url https://github.com/tsaglam/Carcassonne
+        # the portable copy: the app image with its own Java runtime, zipped, needs no installation
+        - os: windows-latest
+          type: app-image
+          extension: zip
+          suffix: -windows-x64-portable
+          icon: Carcassonne.ico
+          options: ''
         - os: ubuntu-latest
           type: deb
           extension: deb
@@ -153,17 +152,6 @@ jobs:
           --vendor tsaglam --copyright 'Licensed under the Eclipse Public License 2.0.' \
           --description 'A digital version of the board game Carcassonne.' \
           ${{ matrix.options }} --dest out
-    - name: Package the app with an Applications link
-      if: matrix.extension == 'dmg'
-      run: |
-        # jpackage declares microphone access the game never uses
-        plutil -remove NSMicrophoneUsageDescription out/Carcassonne.app/Contents/Info.plist
-        # the edit breaks the signature, and Apple Silicon starts no unsigned app
-        codesign --force --deep --sign - out/Carcassonne.app
-        mkdir volume
-        mv out/Carcassonne.app volume/
-        ln -s /Applications volume/Applications
-        hdiutil create -volname Carcassonne -srcfolder volume -fs HFS+ -format UDZO out/Carcassonne.dmg
     - name: Accept the pre-2024 library names in the deb dependencies
       if: matrix.extension == 'deb'
       run: |
@@ -172,7 +160,12 @@ jobs:
         sed -i -E 's/([a-z0-9.+-]+)t64(,|$)/\1t64 | \1\2/g' package/DEBIAN/control
         grep '^Depends:' package/DEBIAN/control
         dpkg-deb -b --root-owner-group package out/package.deb
+    - name: Zip the portable app
+      if: matrix.extension == 'zip'
+      shell: pwsh
+      run: Compress-Archive -Path out/Carcassonne -DestinationPath $env:INSTALLER
     - name: Name the installer after the version
+      if: matrix.extension != 'zip'
       run: mv out/*.${{ matrix.extension }} "$INSTALLER"
     - name: Upload the installer as workflow artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -202,6 +195,10 @@ jobs:
         pattern: Carcassonne-v*
         merge-multiple: true
         path: release-files
+    - name: Write the checksum of the portable zip
+      run: |
+        cd release-files
+        for zip in Carcassonne-v*-windows-x64-portable.zip; do sha256sum "$zip" > "$zip.sha256"; done
     - name: Attest the build provenance
       uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
       with:
