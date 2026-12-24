@@ -1,5 +1,6 @@
 package carcassonne.view.menubar;
 
+import java.awt.event.KeyEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
@@ -14,6 +15,8 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JRadioButtonMenuItem;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import carcassonne.control.ControllerFacade;
@@ -23,6 +26,7 @@ import carcassonne.util.Messages;
 import carcassonne.view.main.MainView;
 import carcassonne.view.tertiary.GridSizeDialog;
 import carcassonne.view.tertiary.PlayerSettingsView;
+import carcassonne.view.tertiary.RulesDialog;
 import carcassonne.view.tertiary.TileDistributionView;
 import carcassonne.view.util.GameMessage;
 import carcassonne.view.util.TextScale;
@@ -56,6 +60,8 @@ public class MainMenuBar extends JMenuBar {
     private static final String LANGUAGE_RESTART = Messages.get("menu.language.restart");
     private static final String LANGUAGE_SYSTEM = Messages.get("menu.language.system");
     private static final String ABOUT = Messages.get("menu.about");
+    private static final String HELP = Messages.get("menu.help");
+    private static final String RULES = Messages.get("menu.rules");
     private static final String MULTIPLAYER = Messages.get("menu.multiplayer");
     private static final String HOST = Messages.get("menu.host");
     private static final String JOIN = Messages.get("menu.join");
@@ -72,6 +78,7 @@ public class MainMenuBar extends JMenuBar {
     private ZoomSlider slider;
     private final TileDistributionView tileDistributionUI;
     private final PlayerSettingsView playerView;
+    private RulesDialog rulesDialog;
 
     /**
      * Simple constructor creating the menu bar.
@@ -92,6 +99,7 @@ public class MainMenuBar extends JMenuBar {
         buildOptionsMenu();
         buildMultiplayerMenu();
         buildViewMenu();
+        buildHelpMenu();
         add(new JLabel(LARGE_SPACE));
         add(scoreboard);
     }
@@ -149,9 +157,7 @@ public class MainMenuBar extends JMenuBar {
     private void buildGameMenu() {
         itemNewRound = new JMenuItem(NEW_ROUND);
         itemAbortRound = new JMenuItem(ABORT);
-        JMenuItem itemAbout = new JMenuItem(ABOUT);
         itemAbortRound.setEnabled(false);
-        itemAbout.addActionListener(_ -> GameMessage.showGameInfo());
         itemNewRound.addActionListener(new NewRoundListener(controller, itemNewRound, itemAbortRound));
         itemAbortRound.addActionListener(new AbortRoundListener(controller, itemNewRound, itemAbortRound));
         itemAbortRound.addActionListener(_ -> multiplayer.roundEnded());
@@ -169,14 +175,31 @@ public class MainMenuBar extends JMenuBar {
         itemAutoSave.setToolTipText(Messages.format("menu.autoSaveTip", GameAutoSave.defaultDirectory(), GameAutoSave.KEEP));
         itemAutoSave.addActionListener(_ -> GameAutoSave.setEnabled(itemAutoSave.isSelected()));
         menuGame.add(itemAutoSave);
-        menuGame.addSeparator();
-        menuGame.add(itemAbout);
         if (multiplayer.isRemotePlayer()) { // the host manages the game
             itemNewRound.setEnabled(false);
             itemSaveRecord.setEnabled(false);
             itemReplayRecord.setEnabled(false);
         }
         add(menuGame);
+    }
+
+    private void buildHelpMenu() {
+        JMenuItem itemRules = new JMenuItem(RULES);
+        itemRules.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0));
+        itemRules.addActionListener(_ -> showRules());
+        JMenuItem itemAbout = new JMenuItem(ABOUT);
+        itemAbout.addActionListener(_ -> GameMessage.showGameInfo());
+        JMenu menuHelp = new JMenu(HELP);
+        menuHelp.add(itemRules);
+        menuHelp.add(itemAbout);
+        add(menuHelp);
+    }
+
+    private void showRules() {
+        if (rulesDialog == null) {
+            rulesDialog = new RulesDialog(SwingUtilities.getWindowAncestor(this), settings);
+        }
+        rulesDialog.open(this);
     }
 
     private void saveRecord() {
