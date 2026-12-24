@@ -1,8 +1,10 @@
 package carcassonne.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +18,7 @@ import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileRotation;
 import carcassonne.model.tile.TileType;
+import carcassonne.multiplayer.EventEncoder;
 import carcassonne.settings.GameSettings;
 
 /**
@@ -54,6 +57,27 @@ class KingAndRobberTest {
         assertEquals(2, pair.getSize());
         tokens.patternsCompleted(List.of(pair), second);
         assertEquals(first, tokens.getKing().orElseThrow(), "A smaller castle must not take the king.");
+    }
+
+    @Test
+    @DisplayName("The tokens show on their holders and reach the other side in the score line.")
+    void flagTest() {
+        Grid grid = new Grid(5, 3, true);
+        place(grid, TileType.Road, TileRotation.TILTED_LEFT, 1, 1);
+        place(grid, TileType.MonasteryRoad, TileRotation.TILTED_LEFT, 0, 1);
+        place(grid, TileType.MonasteryRoad, TileRotation.TILTED_RIGHT, 3, 1);
+        CastleAndRoadPattern road = new CastleAndRoadPattern(grid.getFoundation(), GridDirection.WEST, TerrainType.ROAD);
+        tokens.patternsCompleted(List.of(road), second);
+        assertTrue(second.hasRobber());
+        assertFalse(second.hasKing());
+        assertFalse(first.hasRobber());
+
+        List<String> lines = new ArrayList<>();
+        GameSettings settings = new GameSettings();
+        new EventEncoder(lines::add, settings).updateScore(second);
+        new EventEncoder(lines::add, settings).updateScore(first);
+        assertTrue(lines.get(0).endsWith(" 0 0 0 false true"), lines.get(0));
+        assertFalse(lines.get(1).contains("true") || lines.get(1).contains("false"), lines.get(1));
     }
 
     @Test

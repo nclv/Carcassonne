@@ -29,14 +29,30 @@ public class KingAndRobber {
         for (GridPattern pattern : completed) {
             if (pattern.getType() == TerrainType.CASTLE && pattern.getSize() > biggestCastle) {
                 biggestCastle = pattern.getSize();
-                king = completer;
+                passKing(completer);
             } else if (pattern.getType() == TerrainType.ROAD && pattern.getSize() > biggestRoad) {
                 biggestRoad = pattern.getSize();
-                robber = completer;
+                passRobber(completer);
             }
         }
         kingSize = biggestCastle;
         robberSize = biggestRoad;
+    }
+
+    private void passKing(Player holder) {
+        if (king != null) {
+            king.setKing(false);
+        }
+        king = holder;
+        holder.setKing(true);
+    }
+
+    private void passRobber(Player holder) {
+        if (robber != null) {
+            robber.setRobber(false);
+        }
+        robber = holder;
+        holder.setRobber(true);
     }
 
     /**

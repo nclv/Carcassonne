@@ -172,6 +172,7 @@ public class StateManning extends AbstractGameState {
         }
         if (settings.isKingAndRobber()) {
             round.getKingAndRobber().patternsCompleted(completed, round.getActivePlayer());
+            updateScores(); // the tokens may have moved
         }
     }
 

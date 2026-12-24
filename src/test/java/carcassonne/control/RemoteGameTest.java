@@ -50,6 +50,7 @@ class RemoteGameTest {
         hostSettings.setNumberOfPlayers(2);
         hostSettings.setTileStackSeed(5L);
         Expansion.TRADERS_AND_BUILDERS.addTo(hostSettings.getTileDistribution()); // the client learns about builders, pigs and goods
+        hostSettings.setKingAndRobber(true);
         hostSettings.setPlayerComputerControlled(false, 0);
         hostSettings.setPlayerComputerControlled(false, 1);
         hostSettings.setPlayerName("Zo\u00eb Host", 0);

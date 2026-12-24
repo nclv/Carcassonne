@@ -36,6 +36,8 @@ public class Scoreboard implements NotifiableView {
     private static final String BUILDER_LETTER = Messages.get("meeple.builderLetter");
     private static final String PIG_LETTER = Messages.get("meeple.pigLetter");
     private static final String ABBEY_LETTER = Messages.get("scoreboard.abbeyLetter");
+    private static final String KING_LETTER = Messages.get("scoreboard.kingLetter");
+    private static final String ROBBER_LETTER = Messages.get("scoreboard.robberLetter");
     private static final String STACK_SPACE = "   ";
     private final JLabel[] scoreLabels;
     private final int[] scores;
@@ -151,6 +153,8 @@ public class Scoreboard implements NotifiableView {
         append(text, player.hasSpecialMeeple(MeepleKind.BUILDER), BUILDER_LETTER);
         append(text, player.hasSpecialMeeple(MeepleKind.PIG), PIG_LETTER);
         append(text, player.hasAbbey(), ABBEY_LETTER);
+        append(text, player.hasKing(), KING_LETTER);
+        append(text, player.hasRobber(), ROBBER_LETTER);
         StringJoiner goods = new StringJoiner(", ", " (", ")");
         goods.setEmptyValue("");
         for (Goods kind : Goods.values()) {

@@ -134,6 +134,38 @@ class TradersTest {
     }
 
     @Test
+    @DisplayName("A tile that continues the builder's city and completes it still gives the second turn")
+    void builderCompletionTest() {
+        TestGame game = newGame();
+        Player first = game.getRound().getPlayer(0);
+        game.placeTile(TileType.CastleEdgeWine, TileRotation.TILTED_LEFT, 3, 2);
+        game.state().placeMeeple(GridDirection.SOUTH, MeepleKind.STANDARD, MeepleKind.BUILDER);
+        game.placeTileWithoutMeeple(TileType.Road, TileRotation.TILTED_RIGHT, 4, 3); // the second player
+
+        game.placeTileWithoutMeeple(TileType.CastleWall, TileRotation.TILTED_RIGHT, 2, 2); // closes the city of the builder
+
+        assertEquals(6, first.getScore(), "The city of three tiles scores as usual");
+        assertEquals(1, first.getGoodsCount(Goods.WINE), "The player who completes the city gets its goods");
+        assertTrue(first.getPlacedMeeples().isEmpty(), "The knight returned");
+        assertEquals(first, game.getRound().getActivePlayer(), "The builder was set aside before the scoring, so the player has a second turn");
+        assertTrue(first.hasSpecialMeeple(MeepleKind.BUILDER), "The builder is back in the supply");
+    }
+
+    @Test
+    @DisplayName("A completed city without an emblem does not score the pigs")
+    void pigWithoutEmblemTest() {
+        TestGame game = newGame();
+        Player first = game.getRound().getPlayer(0);
+        game.placeTile(TileType.Road, TileRotation.TILTED_RIGHT, 4, 3);
+        game.state().placeMeeple(GridDirection.NORTH, MeepleKind.STANDARD, MeepleKind.PIG);
+        game.placeTileWithoutMeeple(TileType.CastleEdge, TileRotation.UPSIDE_DOWN, 3, 2);
+        game.placeTileWithoutMeeple(TileType.CastleWall, TileRotation.TILTED_RIGHT, 2, 2); // completes the city, which shows no emblem
+
+        assertEquals(0, first.getScore(), "Nobody lives in the city and the pigs do not score");
+        assertFalse(first.hasSpecialMeeple(MeepleKind.PIG), "The pig stays next to its farmer");
+    }
+
+    @Test
     @DisplayName("A builder and a pig only fit next to a meeple on a matching feature")
     void companionFitTest() {
         TestGame game = newGame();

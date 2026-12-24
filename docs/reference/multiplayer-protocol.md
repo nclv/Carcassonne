@@ -49,7 +49,9 @@ Every decoder checks the length, the token count, the token length and the argum
 
 Events about the shared board go to every seat. The tile selection (the hand), the meeple selection and the meeple preview go only to the seat they belong to. A message goes to the seat whose turn it is. The events carry public data only (names, colours, scores, meeples), never the hands of other players.
 
-**Requests**, from a player to the host: `placeTile <x> <y>`, `selectTile <index>`, `rotateTile <direction>`, `placeMeeple <direction> <kind>`, `skip`. The host accepts a request only in the turn of the seat that sent it. Starting, aborting, saving and replaying are not requests: only the host does these.
+**Requests**, from a player to the host: `placeTile <x> <y>`, `selectTile <index>`, `rotateTile <direction>`, `placeMeeple <direction> <kind> [<builder or pig>]`, `skip`. The host accepts a request only in the turn of the seat that sent it. Starting, aborting, saving and replaying are not requests: only the host does these.
+
+Two events carry optional trailing tokens: `showMeeple` adds the builder or pig that stands next to the meeple, and `updateScore` adds the goods tokens of the player (wine, grain and cloth, when the player has any goods, the king or the robber) followed by two truth values for the king and the robber (when the player holds one of them).
 
 **Limits on the host, per connection** (`Limits.DEFAULT`): at most 8 connections waiting for the introduction at once, 10 seconds to introduce, a burst of 30 lines and then 10 lines per second.
 

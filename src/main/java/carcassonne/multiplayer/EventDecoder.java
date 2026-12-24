@@ -311,11 +311,18 @@ public final class EventDecoder {
                 goods[i] = fields.integer(0, MAX_SCORE);
             }
         }
+        boolean[] holds = {false, false};
+        if (fields.remaining() > 0) {
+            holds[0] = fields.bool();
+            holds[1] = fields.bool();
+        }
         fields.finish();
         if (player.getFreeMeeples() != freeMeeples) {
             throw new ProtocolException("The mirror has " + player.getFreeMeeples() + " free meeples for seat " + player.getNumber()
                     + " but the host has " + freeMeeples + ".");
         }
+        player.setKing(holds[0]);
+        player.setRobber(holds[1]);
         for (Goods kind : Goods.values()) {
             player.addGoods(kind, (goods == null ? 0 : goods[kind.ordinal()]) - player.getGoodsCount(kind));
         }

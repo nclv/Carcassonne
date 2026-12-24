@@ -33,6 +33,8 @@ public class Player {
     private volatile MeepleKind onlyKind;
     private final Map<Goods, Integer> goods = new EnumMap<>(Goods.class);
     private Meeple builderAside;
+    private volatile boolean king;
+    private volatile boolean robber;
 
     /**
      * Simple constructor.
@@ -144,6 +146,38 @@ public class Player {
      */
     public int getGoodsCount(Goods kind) {
         return goods.getOrDefault(kind, 0);
+    }
+
+    /**
+     * Checks whether the player holds the king token of King and Robber.
+     * @return true if the player has the king.
+     */
+    public boolean hasKing() {
+        return king;
+    }
+
+    /**
+     * Sets whether the player holds the king token.
+     * @param value is true if the player has the king.
+     */
+    public void setKing(boolean value) {
+        king = value;
+    }
+
+    /**
+     * Checks whether the player holds the robber token of King and Robber.
+     * @return true if the player has the robber.
+     */
+    public boolean hasRobber() {
+        return robber;
+    }
+
+    /**
+     * Sets whether the player holds the robber token.
+     * @param value is true if the player has the robber.
+     */
+    public void setRobber(boolean value) {
+        robber = value;
     }
 
     /**

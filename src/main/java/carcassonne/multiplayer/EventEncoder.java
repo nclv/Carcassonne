@@ -123,10 +123,14 @@ public final class EventEncoder implements GameUserInterface {
     public void updateScore(Player player) {
         List<Object> tokens = new ArrayList<>(List.of(Commands.UPDATE_SCORE, player.getNumber(), player.getScore(), player.getFreeMeeples()));
         addPlayerLook(tokens, player.getName(), player.getColor());
-        if (Arrays.stream(Goods.values()).anyMatch(it -> player.getGoodsCount(it) > 0)) {
+        if (player.hasKing() || player.hasRobber() || Arrays.stream(Goods.values()).anyMatch(it -> player.getGoodsCount(it) > 0)) {
             for (Goods kind : Goods.values()) {
                 tokens.add(player.getGoodsCount(kind));
             }
+        }
+        if (player.hasKing() || player.hasRobber()) {
+            tokens.add(player.hasKing());
+            tokens.add(player.hasRobber());
         }
         send(tokens);
     }
