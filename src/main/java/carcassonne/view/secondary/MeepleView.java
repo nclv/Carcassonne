@@ -150,7 +150,8 @@ public class MeepleView extends SecondaryView {
             boolean has = currentPlayer.hasMeeple(kind);
             pieceButtons.get(kind).setVisible(has);
             if (PieceIcons.hasIcon(kind)) {
-                pieceButtons.get(kind).setIcon(PieceIcons.get(kind, SwingColors.of(currentPlayer.getColor()), TextScale.scaled(PIECE_ICON_SIZE)));
+                pieceButtons.get(kind)
+                        .setIcon(PieceIcons.scalable(kind, SwingColors.of(currentPlayer.getColor()), TextScale.scaled(PIECE_ICON_SIZE)));
             }
             if (has) {
                 offered++;

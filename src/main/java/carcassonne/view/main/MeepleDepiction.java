@@ -1,15 +1,14 @@
 package carcassonne.view.main;
 
 import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
+import java.awt.Component;
+import java.awt.Graphics;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.swing.ImageIcon;
+import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
@@ -35,8 +34,9 @@ public class MeepleDepiction {
     private static final int MEEPLE_SCALING_THRESHOLD = 100;
     private static final int INITIAL_MEEPLE_SIZE = 25;
     private static final int LARGE_FACTOR_PERCENT = 150;
-    private static final int COMPANION_PERCENT = 80;
-    private static final Color HALO = new Color(255, 255, 255, 215);
+    private static final int COMPANION_PERCENT = 75;
+    private static final int PAIRED_PERCENT = 85;
+    private static final int GAP = 1;
     private static final String LARGE_HINT = Messages.get("meeple.largeHint");
     private static final String MAYOR_HINT = Messages.get("meeple.mayorHint");
     private static final String BARN_HINT = Messages.get("meeple.barnHint");
@@ -176,34 +176,38 @@ public class MeepleDepiction {
     }
 
     private void setMeepleIcon() {
-        ImageIcon icon;
+        Color color = SwingColors.of(player.getColor());
+        boolean paired = companion != null && PieceIcons.hasIcon(companion);
+        int size = paired ? meepleSize * PAIRED_PERCENT / 100 : meepleSize; // the pair must fit the cell of the tile
+        Icon icon;
         if (PieceIcons.hasIcon(kind)) {
-            icon = PieceIcons.get(kind, SwingColors.of(player.getColor()), meepleSize * LARGE_FACTOR_PERCENT / 100);
+            icon = PieceIcons.scalable(kind, color, size * LARGE_FACTOR_PERCENT / 100);
         } else {
-            icon = PaintShop.getColoredMeeple(terrain, player, meepleSize);
+            icon = PaintShop.getColoredMeeple(terrain, player, size);
         }
-        if (companion != null && PieceIcons.hasIcon(companion)) {
-            icon = withCompanion(icon,
-                    PieceIcons.get(companion, SwingColors.of(player.getColor()), Math.max(icon.getIconWidth() * COMPANION_PERCENT / 100, 1)));
+        if (paired) {
+            icon = new PairIcon(icon, PieceIcons.scalable(companion, color, Math.max(size * COMPANION_PERCENT / 100, 1)));
         }
         label.setIcon(icon);
     }
 
-    // draws the builder or pig into the lower right corner of the meeple icon
-    private static ImageIcon withCompanion(ImageIcon meeple, ImageIcon companion) {
-        int width = Math.max(meeple.getIconWidth(), 1);
-        int height = Math.max(meeple.getIconHeight(), 1);
-        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D graphics = image.createGraphics();
-        graphics.drawImage(meeple.getImage(), 0, 0, width, height, null);
-        int x = width - companion.getIconWidth();
-        int y = height - companion.getIconHeight();
-        graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        graphics.setColor(HALO);
-        graphics.fillOval(x - 1, y - 1, companion.getIconWidth() + 2, companion.getIconHeight() + 2);
-        graphics.drawImage(companion.getImage(), x, y, null);
-        graphics.dispose();
-        return new ImageIcon(image);
+    // the meeple and next to it the builder or pig, which never cover each other
+    private record PairIcon(Icon meeple, Icon companion) implements Icon {
+        @Override
+        public void paintIcon(Component component, Graphics graphics, int x, int y) {
+            meeple.paintIcon(component, graphics, x, y + (getIconHeight() - meeple.getIconHeight()) / 2);
+            companion.paintIcon(component, graphics, x + meeple.getIconWidth() + GAP, y + getIconHeight() - companion.getIconHeight());
+        }
+
+        @Override
+        public int getIconWidth() {
+            return meeple.getIconWidth() + GAP + companion.getIconWidth();
+        }
+
+        @Override
+        public int getIconHeight() {
+            return Math.max(meeple.getIconHeight(), companion.getIconHeight());
+        }
     }
 
     private void setPreviewIcon() { // empty icon TileTerrain.OTHER

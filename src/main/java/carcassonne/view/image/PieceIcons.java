@@ -2,7 +2,9 @@ package carcassonne.view.image;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Font;
+import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Path2D;
@@ -22,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.swing.Icon;
 import javax.swing.ImageIcon;
 
 import carcassonne.model.MeepleKind;
@@ -86,6 +89,48 @@ public final class PieceIcons {
     private static BufferedImage draw(String name, Piece piece, Color color, int size) {
         BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = image.createGraphics();
+        render(graphics, name, piece, color, size);
+        graphics.dispose();
+        return image;
+    }
+
+    /**
+     * Returns an icon that draws the piece when it is painted, so it stays sharp when the screen scales the window.
+     * @param kind is the kind of the piece, for which {@link #hasIcon(MeepleKind)} is true.
+     * @param color is the colour of the player.
+     * @param size is the edge length of the square icon in pixels.
+     * @return the icon.
+     */
+    public static Icon scalable(MeepleKind kind, Color color, int size) {
+        String name = NAMES.get(kind);
+        Piece piece = PIECES.get(name);
+        if (piece == null) {
+            throw new IllegalArgumentException("No icon for " + kind);
+        }
+        return new ScalableIcon(name, piece, color, Math.max(size, 1));
+    }
+
+    private record ScalableIcon(String name, Piece piece, Color color, int size) implements Icon {
+        @Override
+        public void paintIcon(Component component, Graphics graphics, int x, int y) {
+            Graphics2D copy = (Graphics2D) graphics.create();
+            copy.translate(x, y);
+            render(copy, name, piece, color, size);
+            copy.dispose();
+        }
+
+        @Override
+        public int getIconWidth() {
+            return size;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return size;
+        }
+    }
+
+    private static void render(Graphics2D graphics, String name, Piece piece, Color color, int size) {
         graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         graphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         Rectangle2D view = piece.view();
@@ -107,8 +152,6 @@ public final class PieceIcons {
             graphics.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
             graphics.drawString("2", 13, 22); // the large meeple counts as two
         }
-        graphics.dispose();
-        return image;
     }
 
     private static Map<String, Piece> load() {
