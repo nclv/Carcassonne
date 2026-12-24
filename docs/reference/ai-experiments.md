@@ -63,6 +63,19 @@ Against the other contestants the lower value is not better. Value 0 and `hard` 
 
 The lower value wins the games against the AI with value 6 but loses ground against `greedy` and does not gain against `moderate` or `easy`, so Hard keeps 6. A change that only beats its own predecessor can be tuned to that opponent: compare it against the whole panel ([About measuring AI strength](../explanation/measuring-ai-strength.md#pitfalls)).
 
+## Traders and Builders
+
+Two experiments with the preset `official_traders_builders` (100 games each, seed 1, two players). `hard` is the one in the game, which puts the builder and the pig next to every meeple where they fit and ignores the goods.
+
+| Challenger | Class | Idea | Win rate of `hard` |
+|---|---|---|---:|
+| `hard-companion-none` | `CompanionAI` | Never uses the builder or the pig | 75.0% [65.7, 82.5] |
+| `hard-companion-builder` | `CompanionAI` | Uses only the builder | 57.5% [47.7, 66.7] |
+| `hard-companion-pig` | `CompanionAI` | Uses only the pig | 65.0% [55.3, 73.6] |
+| `hard-goods-1`, `-2`, `-4` | `GoodsValueAI` | A move that completes a castle gains 1, 2 or 4 points per goods token (`GoodsPotential`) | 52.5%, 52.0%, 52.0%, no difference |
+
+Using both pieces is better than using one or none, so `hard` keeps using them. Valuing the goods does not change the result at any of the three values, so the game does not value them.
+
 ## Reproduce
 
 ```powershell

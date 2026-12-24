@@ -1,6 +1,8 @@
 package carcassonne.view.main;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
@@ -33,7 +35,8 @@ public class MeepleDepiction {
     private static final int MEEPLE_SCALING_THRESHOLD = 100;
     private static final int INITIAL_MEEPLE_SIZE = 25;
     private static final int LARGE_FACTOR_PERCENT = 150;
-    private static final int COMPANION_PERCENT = 65;
+    private static final int COMPANION_PERCENT = 80;
+    private static final Color HALO = new Color(255, 255, 255, 215);
     private static final String LARGE_HINT = Messages.get("meeple.largeHint");
     private static final String MAYOR_HINT = Messages.get("meeple.mayorHint");
     private static final String BARN_HINT = Messages.get("meeple.barnHint");
@@ -193,7 +196,12 @@ public class MeepleDepiction {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = image.createGraphics();
         graphics.drawImage(meeple.getImage(), 0, 0, width, height, null);
-        graphics.drawImage(companion.getImage(), width - companion.getIconWidth(), height - companion.getIconHeight(), null);
+        int x = width - companion.getIconWidth();
+        int y = height - companion.getIconHeight();
+        graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        graphics.setColor(HALO);
+        graphics.fillOval(x - 1, y - 1, companion.getIconWidth() + 2, companion.getIconHeight() + 2);
+        graphics.drawImage(companion.getImage(), x, y, null);
         graphics.dispose();
         return new ImageIcon(image);
     }
