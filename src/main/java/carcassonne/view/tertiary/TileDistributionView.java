@@ -7,17 +7,21 @@ import java.awt.GridBagLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 
+import carcassonne.model.tile.Expansion;
 import carcassonne.model.tile.TileDistribution;
 import carcassonne.model.tile.TileDistributionPreset;
 import carcassonne.model.tile.TileType;
@@ -37,6 +41,7 @@ public class TileDistributionView extends JDialog {
     private static final String STACK_SIZE_PREFIX = "\t ";
     private static final String STACK_SIZE_KEY = "distribution.stackSize";
     private static final String PRESETS_LABEL = Messages.get("distribution.presets");
+    private static final String EXPANSIONS_LABEL = Messages.get("distribution.expansions");
     private static final String SHUFFLE = Messages.get("distribution.shuffle");
     private static final String ACCEPT = Messages.get("distribution.accept");
     private static final String TITLE = Messages.get("distribution.title");
@@ -47,6 +52,7 @@ public class TileDistributionView extends JDialog {
 
     private final TileDistribution distribution;
     private final List<TileQuantityPanel> quantityPanels;
+    private final Map<Expansion, JCheckBox> expansionBoxes = new EnumMap<>(Expansion.class);
     private final GameSettings settings;
     private int stackSizeMultiplier;
     private JLabel stackSizeLabel;
@@ -72,8 +78,18 @@ public class TileDistributionView extends JDialog {
         if (stackSizeLabel != null) {
             int totalSize = calculateTotalStackSize(stackSizeMultiplier);
             stackSizeLabel.setText(STACK_SIZE_PREFIX + Messages.format(STACK_SIZE_KEY, totalSize));
+            expansionBoxes.forEach((expansion, box) -> box.setSelected(expansion.isIncludedIn(this::currentQuantity)));
             validate();
         }
+    }
+
+    private int currentQuantity(TileType type) {
+        for (TileQuantityPanel panel : quantityPanels) {
+            if (panel.getTileType() == type && panel.getQuantity() >= 0) {
+                return panel.getQuantity();
+            }
+        }
+        return distribution.getQuantity(type);
     }
 
     private void buildUI() {
@@ -81,6 +97,7 @@ public class TileDistributionView extends JDialog {
         GridBagConstraints constraints = createInitialConstraints();
 
         addTilePanels(mainPanel, constraints);
+        addExpansionPanel(mainPanel, constraints);
         addMultiplierPanel(mainPanel, constraints);
         addPresetControls(mainPanel, constraints);
         addActionButtons(mainPanel, constraints);
@@ -119,6 +136,36 @@ public class TileDistributionView extends JDialog {
                 constraints.gridy++;
             }
         }
+    }
+
+    private void addExpansionPanel(JPanel mainPanel, GridBagConstraints constraints) {
+        JPanel panel = new JPanel();
+        panel.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2));
+        panel.setBackground(Color.LIGHT_GRAY);
+        panel.add(new JLabel(EXPANSIONS_LABEL));
+        for (Expansion expansion : Expansion.values()) {
+            JCheckBox box = new JCheckBox(expansion.getName(), expansion.isIncludedIn(this::currentQuantity));
+            box.setOpaque(false);
+            box.addActionListener(_ -> toggleExpansion(expansion, box.isSelected()));
+            expansionBoxes.put(expansion, box);
+            panel.add(box);
+        }
+        constraints.gridx = 0;
+        constraints.gridy++;
+        constraints.gridwidth = GRID_WIDTH;
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        mainPanel.add(panel, constraints);
+        constraints.gridy++;
+    }
+
+    private void toggleExpansion(Expansion expansion, boolean selected) {
+        for (TileQuantityPanel panel : quantityPanels) {
+            Integer count = expansion.getTiles().get(panel.getTileType());
+            if (count != null && panel.getQuantity() >= 0) {
+                panel.setQuantity(Math.max(0, panel.getQuantity() + (selected ? count : -count)));
+            }
+        }
+        updateStackSizePreview();
     }
 
     private void addMultiplierPanel(JPanel mainPanel, GridBagConstraints constraints) {

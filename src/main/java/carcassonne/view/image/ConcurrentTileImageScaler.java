@@ -10,6 +10,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Semaphore;
 
 import carcassonne.model.tile.Tile;
+import carcassonne.model.tile.TileMark;
 import carcassonne.settings.GameSettings;
 import carcassonne.view.PaintShop;
 
@@ -104,7 +105,7 @@ public final class ConcurrentTileImageScaler {
             }
             String imagePath = GameSettings.TILE_FOLDER_PATH + tile.getType().getImageName() + tile.getImageIndex() + GameSettings.TILE_FILE_TYPE;
             Image image;
-            if (tile.hasEmblem()) {
+            if (tile.hasEmblem() && !tile.getType().hasMark(TileMark.PRINTED_EMBLEM)) {
                 BufferedImage loaded = ImageLoadingUtil.createBufferedImage(imagePath);
                 image = PaintShop.addEmblem(loaded);
             } else {

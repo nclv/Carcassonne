@@ -5,11 +5,15 @@ import static carcassonne.model.terrain.TerrainType.FIELDS;
 import static carcassonne.model.terrain.TerrainType.MONASTERY;
 import static carcassonne.model.terrain.TerrainType.OTHER;
 import static carcassonne.model.terrain.TerrainType.ROAD;
+import static carcassonne.model.tile.TileMark.CATHEDRAL;
+import static carcassonne.model.tile.TileMark.INN;
+import static carcassonne.model.tile.TileMark.PRINTED_EMBLEM;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.util.Messages;
@@ -63,12 +67,28 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     CastleCenterSidePlain(0, CastleCenterSide, false),
     CastleEdgePennant(0, CastleEdge, true),
     CastleEdgeRoadPennant(0, CastleEdgeRoad, true),
-    CastleTubePennant(0, CastleTube, true);
+    CastleTubePennant(0, CastleTube, true),
+
+    // Tiles of Inns and Cathedrals that the base tiles do not cover. Not in the default stack: the expansion adds them.
+    CathedralCenter(0, false, Set.of(CATHEDRAL), CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, CASTLE),
+    MonasteryRoadPair(0, false, Set.of(), FIELDS, ROAD, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, MONASTERY),
+    CastleTriple(0, false, Set.of(), CASTLE, CASTLE, FIELDS, CASTLE, OTHER, FIELDS, FIELDS, OTHER, FIELDS),
+    CastleEdgeAndSide(0, true, Set.of(PRINTED_EMBLEM), CASTLE, FIELDS, CASTLE, CASTLE, FIELDS, FIELDS, OTHER, CASTLE, FIELDS),
+    CastleWedge(0, false, Set.of(), CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, OTHER, FIELDS, FIELDS, CASTLE),
+    CastleEdgeEntry(0, false, Set.of(), CASTLE, ROAD, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
+    CastleTubeEntriesPennant(0, true, Set.of(PRINTED_EMBLEM), ROAD, CASTLE, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
+    CastleEdgeEntryInn(0, false, Set.of(INN), CASTLE, FIELDS, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
+    CastleWallCurveInn(0, false, Set.of(INN), CASTLE, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    CastleEdgeRoadInnPennant(0, true, Set.of(INN, PRINTED_EMBLEM), CASTLE, ROAD, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
+    RoadJunctionSmallInn(0, false, Set.of(INN), FIELDS, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
+    RoadInn(0, false, Set.of(INN), FIELDS, ROAD, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    RoadCurveInn(0, false, Set.of(INN), FIELDS, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD);
 
     private final TerrainType[] terrain;
     private final int amount;
     private final TileType look;
     private final Boolean emblem;
+    private final Set<TileMark> marks;
 
     /**
      * Basic constructor for the terrain type, sets the terrain and the amount.
@@ -80,6 +100,22 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
         this.terrain = terrain;
         look = this;
         emblem = null;
+        marks = Set.of();
+    }
+
+    /**
+     * Constructor for a tile type with a fixed emblem and marks.
+     * @param amount is the standard amount of tiles of this type in a stack.
+     * @param emblem determines whether the tiles have an emblem, regardless of their terrain.
+     * @param marks are the marks of the tiles, such as an inn.
+     * @param terrain are the terrain types on the tiles of this tile type
+     */
+    TileType(int amount, boolean emblem, Set<TileMark> marks, TerrainType... terrain) {
+        this.amount = amount;
+        this.terrain = terrain;
+        look = this;
+        this.emblem = emblem;
+        this.marks = marks;
     }
 
     /**
@@ -93,6 +129,7 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
         this.terrain = look.terrain;
         this.look = look;
         this.emblem = emblem;
+        this.marks = look.marks;
     }
 
     /**
@@ -125,6 +162,15 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
      */
     public Optional<Boolean> getFixedEmblem() {
         return Optional.ofNullable(emblem);
+    }
+
+    /**
+     * Checks if this tile type has a mark.
+     * @param mark is the mark in question.
+     * @return true if the tiles of this type carry the mark.
+     */
+    public boolean hasMark(TileMark mark) {
+        return marks.contains(mark);
     }
 
     /**
@@ -173,11 +219,13 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     }
 
     /**
-     * Returns the tile types a player can set a quantity for: the enabled tiles and the emblem variants.
+     * Returns the tile types a player can set a quantity for: the enabled tiles, the emblem variants and the tiles of
+     * expansions.
      * @return the list of selectable tiles.
      */
     public static List<TileType> selectableTiles() {
-        return Arrays.stream(values()).filter(it -> it != Null && (it.getAmount() > 0 || it.isVariant())).toList();
+        Set<TileType> expansionTiles = Expansion.allTiles();
+        return Arrays.stream(values()).filter(it -> it != Null && (it.getAmount() > 0 || it.isVariant() || expansionTiles.contains(it))).toList();
     }
 
 }

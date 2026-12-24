@@ -2,6 +2,7 @@ package carcassonne.model.tile;
 
 import java.util.Collection;
 import java.util.EnumSet;
+import java.util.List;
 
 import carcassonne.model.Meeple;
 import carcassonne.model.Player;
@@ -121,7 +122,29 @@ public class Tile {
     }
 
     /**
-     * Checks whether the tile has a meeple.
+     * Checks whether the inn of this tile is on the road that leaves the tile on a side. Tiles with one road have their inn
+     * on that road, the small road junction has it on the road clockwise after the field side.
+     * @param side is a side of the tile.
+     * @return true if the road on that side has the inn.
+     */
+    public boolean hasInnAt(GridDirection side) {
+        if (!type.hasMark(TileMark.INN) || terrain.at(side) != TerrainType.ROAD) {
+            return false;
+        }
+        if (type != TileType.RoadJunctionSmallInn) {
+            return true;
+        }
+        List<GridDirection> sides = GridDirection.directNeighbors();
+        for (int i = 0; i < sides.size(); i++) {
+            if (terrain.at(sides.get(i)) == TerrainType.FIELDS) {
+                return side == sides.get((i + 1) % sides.size());
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Checks whether this tile has a meeple.
      * @return true if it has a meeple
      */
     public boolean hasMeeple() {

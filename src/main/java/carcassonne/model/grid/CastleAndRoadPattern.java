@@ -1,12 +1,17 @@
 package carcassonne.model.grid;
 
 import carcassonne.model.terrain.TerrainType;
+import carcassonne.model.tile.TileMark;
 
 /**
  * @author Timur Saglam
  */
 public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE] use subclasses to make constructors generic (factory?)
     private static final int UNFINISHED_CASTLE_DIVISOR = 2;
+    private static final int INN_MULTIPLIER = 2;
+    private static final int CATHEDRAL_MULTIPLIER = 3;
+    private boolean inn;
+    private boolean cathedral;
 
     /**
      * Public constructor for creating road and monastery patterns.
@@ -48,9 +53,15 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
     @Override
     public int getPatternScore() {
         int baseScore = super.getPatternScore();
+        if (patternType == TerrainType.ROAD && inn) {
+            return complete ? baseScore * INN_MULTIPLIER : 0; // an inn doubles a finished road and voids an unfinished one
+        }
         if (patternType == TerrainType.CASTLE) {
             int emblems = (int) containedSpots.stream().filter(it -> it.getTile().hasEmblem()).count(); // count emblems
             baseScore += emblems * scoreMultiplier;
+            if (cathedral) {
+                return complete ? (getSize() + emblems) * CATHEDRAL_MULTIPLIER : 0;
+            }
             if (!complete) {
                 baseScore /= UNFINISHED_CASTLE_DIVISOR;
             }
@@ -60,8 +71,10 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
 
     private boolean buildPattern(GridSpot spot, GridDirection startingPoint) {
         boolean isClosed = true;
+        cathedral |= patternType == TerrainType.CASTLE && spot.getTile().getType().hasMark(TileMark.CATHEDRAL);
         for (GridDirection direction : GridDirection.directNeighbors()) { // for every side
             if (spot.getTile().hasConnection(startingPoint, direction)) { // if is connected side
+                inn |= patternType == TerrainType.ROAD && spot.getTile().hasInnAt(direction);
                 GridSpot neighbor = spot.getGrid().getNeighbor(spot, direction); // get the neighbor
                 if (neighbor == null) { // if it has no neighbor
                     isClosed = false; // open side, can't be finished pattern.

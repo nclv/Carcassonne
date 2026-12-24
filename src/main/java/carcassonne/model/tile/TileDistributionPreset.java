@@ -68,6 +68,11 @@ public enum TileDistributionPreset {
         it.setQuantity(TileType.RoadJunctionLarge, 1);
     }),
 
+    OFFICIAL_INNS_CATHEDRALS("preset.officialInnsCathedrals", it -> {
+        OFFICIAL.applyTo(it);
+        Expansion.INNS_AND_CATHEDRALS.addTo(it);
+    }),
+
     CASTLE_HEAVY("preset.castleHeavy", it -> {
         for (TileType type : TileType.enabledTiles()) {
             if (type.containsTerrain(TerrainType.CASTLE)) {
