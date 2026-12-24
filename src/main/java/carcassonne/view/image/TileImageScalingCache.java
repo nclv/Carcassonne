@@ -17,6 +17,8 @@ import carcassonne.util.LRUHashMap;
  */
 public final class TileImageScalingCache {
     private static final int MAXIMUM_SIZE = 8000; // smallest limit that keeps a full zoom slider drag cached!
+    private static final int SIZE_BITS = 9; // sizes up to 511 pixels
+    private static final int ORIENTATIONS = 4;
     private static final Map<Integer, CachedImage> scaledImages = Collections.synchronizedMap(new LRUHashMap<>(MAXIMUM_SIZE));
     private static final Map<Integer, CachedImage> originalImages = new ConcurrentHashMap<>();
 
@@ -72,9 +74,10 @@ public final class TileImageScalingCache {
     }
 
     /**
-     * Creates a primitive composite key for a tile type, a size, and an orientation using bit packing.
+     * Creates a primitive composite key for a tile type, a size, and an orientation. The size takes 9 bits and the tile
+     * type and orientation share the rest, so there is room for far more tile types than shifting by fixed bit fields.
      */
     static int createKey(Tile tile, int size) {
-        return size | (tile.getType().ordinal() << 9) | (tile.getImageIndex() << 15);
+        return (tile.getType().ordinal() * ORIENTATIONS + tile.getImageIndex()) << SIZE_BITS | size;
     }
 }

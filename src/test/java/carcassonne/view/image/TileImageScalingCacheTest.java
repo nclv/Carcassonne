@@ -59,6 +59,23 @@ class TileImageScalingCacheTest {
         }
     }
 
+    @Test
+    @DisplayName("Every tile type, orientation and size has its own key.")
+    void testKeysAreUnique() {
+        java.util.Set<Integer> keys = new java.util.HashSet<>();
+        int expected = 0;
+        for (Tile tile : tiles) {
+            for (int rotation = 0; rotation < tile.getPossibleRotations().size(); rotation++) {
+                tile.rotateTo(carcassonne.model.tile.TileRotation.values()[rotation]);
+                for (int size : new int[] {1, 100, TILE_RESOLUTION}) {
+                    keys.add(TileImageScalingCache.createKey(tile, size));
+                    expected++;
+                }
+            }
+        }
+        assertEquals(expected, keys.size());
+    }
+
     private void fillWithScaledImages() {
         for (int size = 1; size < TILE_RESOLUTION; size++) {
             for (Tile tile : tiles) {
