@@ -37,6 +37,37 @@ public enum TileDistributionPreset {
         it.setQuantity(TileType.RoadJunctionSmall, 4);
     }),
 
+    // The 72 tiles of the base game; the start tile of the grid is the fourth wall tile with a road, so the stack has 71.
+    OFFICIAL("preset.official", it -> {
+        for (TileType type : TileType.validTiles()) {
+            it.setQuantity(type, 0);
+        }
+        it.setQuantity(TileType.Monastery, 4);
+        it.setQuantity(TileType.MonasteryRoad, 2);
+        it.setQuantity(TileType.CastleCenter, 1);
+        it.setQuantity(TileType.CastleCenterEntry, 2); // with emblem
+        it.setQuantity(TileType.CastleCenterEntryPlain, 1);
+        it.setQuantity(TileType.CastleCenterSide, 1); // with emblem
+        it.setQuantity(TileType.CastleCenterSidePlain, 3);
+        it.setQuantity(TileType.CastleTube, 1);
+        it.setQuantity(TileType.CastleTubePennant, 2);
+        it.setQuantity(TileType.CastleEdge, 3);
+        it.setQuantity(TileType.CastleEdgePennant, 2);
+        it.setQuantity(TileType.CastleEdgeRoad, 3);
+        it.setQuantity(TileType.CastleEdgeRoadPennant, 2);
+        it.setQuantity(TileType.CastleSides, 3);
+        it.setQuantity(TileType.CastleSidesEdge, 2);
+        it.setQuantity(TileType.CastleWall, 5);
+        it.setQuantity(TileType.CastleWallRoad, 3);
+        it.setQuantity(TileType.CastleWallCurveLeft, 3);
+        it.setQuantity(TileType.CastleWallCurveRight, 3);
+        it.setQuantity(TileType.CastleWallJunction, 3);
+        it.setQuantity(TileType.Road, 8);
+        it.setQuantity(TileType.RoadCurve, 9);
+        it.setQuantity(TileType.RoadJunctionSmall, 4);
+        it.setQuantity(TileType.RoadJunctionLarge, 1);
+    }),
+
     CASTLE_HEAVY("preset.castleHeavy", it -> {
         for (TileType type : TileType.enabledTiles()) {
             if (type.containsTerrain(TerrainType.CASTLE)) {

@@ -102,7 +102,7 @@ public final class ConcurrentTileImageScaler {
             if (cached != null && !cached.isPreview()) {
                 return cached.image();
             }
-            String imagePath = GameSettings.TILE_FOLDER_PATH + tile.getType().name() + tile.getImageIndex() + GameSettings.TILE_FILE_TYPE;
+            String imagePath = GameSettings.TILE_FOLDER_PATH + tile.getType().getImageName() + tile.getImageIndex() + GameSettings.TILE_FILE_TYPE;
             Image image;
             if (tile.hasEmblem()) {
                 BufferedImage loaded = ImageLoadingUtil.createBufferedImage(imagePath);

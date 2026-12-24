@@ -108,7 +108,7 @@ public class TileDistributionView extends JDialog {
     }
 
     private void addTilePanels(JPanel mainPanel, GridBagConstraints constraints) {
-        for (TileType tileType : TileType.enabledTiles()) {
+        for (TileType tileType : TileType.selectableTiles()) {
             TileQuantityPanel panel = new TileQuantityPanel(tileType, distribution.getQuantity(tileType), this);
             quantityPanels.add(panel);
             mainPanel.add(panel, constraints);

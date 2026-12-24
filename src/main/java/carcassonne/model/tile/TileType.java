@@ -9,6 +9,7 @@ import static carcassonne.model.terrain.TerrainType.ROAD;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.util.Messages;
@@ -54,10 +55,20 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     CastleMini(1, FIELDS, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
     CastleWallEntryLeft(1, CASTLE, FIELDS, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
     CastleWallEntryRight(1, CASTLE, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
-    CastleWallEntry(2, CASTLE, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, ROAD);
+    CastleWallEntry(2, CASTLE, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+
+    // Variants that differ from another type only by the emblem. They are not in the default stack, the official preset
+    // uses them.
+    CastleCenterEntryPlain(0, CastleCenterEntry, false),
+    CastleCenterSidePlain(0, CastleCenterSide, false),
+    CastleEdgePennant(0, CastleEdge, true),
+    CastleEdgeRoadPennant(0, CastleEdgeRoad, true),
+    CastleTubePennant(0, CastleTube, true);
 
     private final TerrainType[] terrain;
     private final int amount;
+    private final TileType look;
+    private final Boolean emblem;
 
     /**
      * Basic constructor for the terrain type, sets the terrain and the amount.
@@ -67,6 +78,21 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     TileType(int amount, TerrainType... terrain) {
         this.amount = amount;
         this.terrain = terrain;
+        look = this;
+        emblem = null;
+    }
+
+    /**
+     * Constructor for a variant that has the terrain and the images of another type but an explicit emblem.
+     * @param amount is the standard amount of tiles of this type in a stack.
+     * @param look is the tile type to copy terrain and images from.
+     * @param emblem determines whether the tiles have an emblem, regardless of their terrain.
+     */
+    TileType(int amount, TileType look, boolean emblem) {
+        this.amount = amount;
+        this.terrain = look.terrain;
+        this.look = look;
+        this.emblem = emblem;
     }
 
     /**
@@ -83,6 +109,30 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
      */
     public TerrainType[] getTerrain() {
         return terrain;
+    }
+
+    /**
+     * Returns the name of the tile type whose image files show tiles of this type.
+     * @return the name, which is the name of this type unless it is a variant of another type.
+     */
+    public String getImageName() {
+        return look.name();
+    }
+
+    /**
+     * Returns the emblem that is fixed for this tile type.
+     * @return true or false if the type fixes the emblem, empty if the emblem is derived from the terrain.
+     */
+    public Optional<Boolean> getFixedEmblem() {
+        return Optional.ofNullable(emblem);
+    }
+
+    /**
+     * Checks if this tile type only differs from another type by its emblem.
+     * @return true if it is a variant.
+     */
+    public boolean isVariant() {
+        return look != this;
     }
 
     /**
@@ -120,6 +170,14 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
      */
     public static List<TileType> enabledTiles() {
         return Arrays.stream(values()).filter(it -> it != Null && it.getAmount() > 0).toList();
+    }
+
+    /**
+     * Returns the tile types a player can set a quantity for: the enabled tiles and the emblem variants.
+     * @return the list of selectable tiles.
+     */
+    public static List<TileType> selectableTiles() {
+        return Arrays.stream(values()).filter(it -> it != Null && (it.getAmount() > 0 || it.isVariant())).toList();
     }
 
 }

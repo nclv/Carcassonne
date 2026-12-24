@@ -138,10 +138,14 @@ public class Tile {
     }
 
     /**
-     * Determines whether this tile has an emblem. Only large castle tiles can have emblems.
+     * Determines whether this tile has an emblem. Tile types can fix the emblem, otherwise only large castle tiles have
+     * one.
      * @return true if it has an emblem, which doubles the points of this tile.
      */
     public final boolean hasEmblem() {
+        if (type.getFixedEmblem().isPresent()) {
+            return type.getFixedEmblem().get();
+        }
         int castleSize = 0;
         for (GridDirection direction : GridDirection.values()) {
             if (TerrainType.CASTLE.equals(terrain.at(direction))) {

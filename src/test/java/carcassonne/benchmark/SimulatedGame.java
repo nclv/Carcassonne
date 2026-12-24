@@ -2,6 +2,7 @@ package carcassonne.benchmark;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Random;
 
@@ -12,6 +13,7 @@ import carcassonne.model.Round;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.Grid;
 import carcassonne.model.terrain.TerrainType;
+import carcassonne.model.tile.TileDistributionPreset;
 import carcassonne.settings.GameSettings;
 import carcassonne.testutils.TestUserInterface;
 
@@ -30,8 +32,22 @@ final class SimulatedGame {
      * @return the result, which describes the failure if the game could not be finished.
      */
     static GameResult play(BenchmarkConfig config, int gameIndex) {
+        return play(config, gameIndex, System.getProperty("benchmark.preset"));
+    }
+
+    /**
+     * Plays one game of the benchmark with a tile distribution preset.
+     * @param config is the benchmark configuration.
+     * @param gameIndex is the index of the game, which determines the seating.
+     * @param preset is the name of a {@link TileDistributionPreset}, or null for the default distribution.
+     * @return the result, which describes the failure if the game could not be finished.
+     */
+    static GameResult play(BenchmarkConfig config, int gameIndex, String preset) {
         List<Contestant> seating = config.seating(gameIndex);
         GameSettings settings = new GameSettings();
+        if (preset != null) {
+            TileDistributionPreset.valueOf(preset.toUpperCase(Locale.ROOT)).applyTo(settings.getTileDistribution());
+        }
         settings.setAIMoveDelay(0);
         settings.setGridWidth(config.gridWidth());
         settings.setGridHeight(config.gridHeight());

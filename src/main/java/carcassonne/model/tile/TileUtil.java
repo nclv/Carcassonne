@@ -34,7 +34,7 @@ public final class TileUtil {
     private static int determineRotationLimit(TileType type) {
         int rotations = 0;
         for (int rotation = 0; rotation < TileRotation.values().length; rotation++) {
-            String path = GameSettings.TILE_FOLDER_PATH + type.name() + rotation + GameSettings.TILE_FILE_TYPE;
+            String path = GameSettings.TILE_FOLDER_PATH + type.getImageName() + rotation + GameSettings.TILE_FILE_TYPE;
             try (InputStream file = TileUtil.class.getClassLoader().getResourceAsStream(path)) {
                 if (file != null) {
                     rotations++;
