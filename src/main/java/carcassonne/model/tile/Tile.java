@@ -1,10 +1,12 @@
 package carcassonne.model.tile;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 
 import carcassonne.model.Meeple;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
@@ -49,7 +51,26 @@ public class Tile {
      * @return true if it has same terrain.
      */
     public boolean canConnectTo(GridDirection direction, Tile other) {
-        return getTerrain(direction) == other.getTerrain(direction.opposite());
+        return isAbbey() || other.isAbbey() || getTerrain(direction) == other.getTerrain(direction.opposite());
+    }
+
+    /**
+     * Checks whether this is the abbey, which fits into any hole of the grid and completes the features around it.
+     * @return true if it is.
+     */
+    public final boolean isAbbey() {
+        return type == TileType.Abbey;
+    }
+
+    /**
+     * Returns the number of emblems of this tile.
+     * @return 0 if the tile has no emblem, 2 for the tile with two, otherwise 1.
+     */
+    public final int getEmblems() {
+        if (!hasEmblem()) {
+            return 0;
+        }
+        return type.hasMark(TileMark.DOUBLE_EMBLEM) ? 2 : 1;
     }
 
     /**
@@ -208,12 +229,35 @@ public class Tile {
     }
 
     /**
+     * Checks whether a meeple of a kind of a specific player can be placed on a specific position on this tile. Besides the
+     * rules for every meeple, the mayor only stands in castles and the wagon not in fields. The barn stands on a corner
+     * where four tiles meet in a field, even if farmers are there, but not if there is a barn already.
+     * @param position is the specific position on the tile.
+     * @param player is the player in question.
+     * @param kind is the kind of the meeple.
+     * @param settings are the game settings to determine if fortifying is allowed.
+     * @return true if a meeple can be placed.
+     */
+    public boolean allowsPlacingMeeple(GridDirection position, Player player, MeepleKind kind, GameSettings settings) {
+        if (kind == MeepleKind.BARN) {
+            return isPlaced() && gridSpot.getGrid().isFieldJunction(gridSpot, position) && !gridSpot.createPattern(position).hasBarn();
+        }
+        TerrainType terrainType = getTerrain(position);
+        boolean allowedTerrain = switch (kind) {
+            case MAYOR -> terrainType == TerrainType.CASTLE;
+            case WAGON -> terrainType != TerrainType.FIELDS;
+            default -> true;
+        };
+        return allowedTerrain && allowsPlacingMeeple(position, player, settings);
+    }
+
+    /**
      * Places a meeple on the tile, if the tile has not already one placed.
      * @param player is the player whose meeple is going to be set.
      * @param position is the position of the meeple on the tile.
      */
     public void placeMeeple(Player player, GridDirection position, GameSettings settings) {
-        placeMeeple(player, position, false, settings);
+        placeMeeple(player, position, MeepleKind.STANDARD, settings);
     }
 
     /**
@@ -224,11 +268,33 @@ public class Tile {
      * @param settings are the game settings.
      */
     public void placeMeeple(Player player, GridDirection position, boolean large, GameSettings settings) {
-        placeMeeple(player, position, large ? player.getLargeMeeple() : player.getMeeple(), settings);
+        placeMeeple(player, position, large ? MeepleKind.LARGE : MeepleKind.STANDARD, settings);
+    }
+
+    /**
+     * Places a meeple of a player on a position of this tile.
+     * @param player is the owner of the meeple.
+     * @param position is the position on the tile.
+     * @param kind is the kind of the meeple.
+     * @param settings are the game settings.
+     */
+    public void placeMeeple(Player player, GridDirection position, MeepleKind kind, GameSettings settings) {
+        placeMeeple(player, position, player.getMeeple(kind), settings);
+    }
+
+    /**
+     * Checks whether any meeple of a player, which the player still has, can be placed on a position on this tile.
+     * @param position is the specific position on the tile.
+     * @param player is the player in question.
+     * @param settings are the game settings.
+     * @return true if at least one kind of meeple can be placed.
+     */
+    public boolean allowsPlacingAnyMeeple(GridDirection position, Player player, GameSettings settings) {
+        return Arrays.stream(MeepleKind.values()).anyMatch(it -> player.hasMeeple(it) && allowsPlacingMeeple(position, player, it, settings));
     }
 
     public void placeMeeple(Player player, GridDirection position, Meeple meeple, GameSettings settings) {
-        if (this.meeple != null || !allowsPlacingMeeple(position, player, settings)) {
+        if (this.meeple != null || !allowsPlacingMeeple(position, player, meeple.getKind(), settings)) {
             throw new IllegalArgumentException("Tile can not have already a meeple placed on it: " + this);
         }
         this.meeple = meeple;

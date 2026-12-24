@@ -78,6 +78,11 @@ public enum TileDistributionPreset {
         Expansion.RIVER.addTo(it);
     }),
 
+    OFFICIAL_ABBEY_MAYOR("preset.officialAbbeyMayor", it -> {
+        OFFICIAL.applyTo(it);
+        Expansion.ABBEY_AND_MAYOR.addTo(it);
+    }),
+
     OFFICIAL_ALL("preset.officialAll", it -> {
         OFFICIAL.applyTo(it);
         for (Expansion expansion : Expansion.values()) {

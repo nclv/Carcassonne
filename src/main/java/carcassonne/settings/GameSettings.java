@@ -17,6 +17,7 @@ import carcassonne.model.ai.Difficulty;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Expansion;
 import carcassonne.model.tile.TileDistribution;
+import carcassonne.model.tile.TileType;
 import carcassonne.util.Messages;
 import carcassonne.util.MinkowskiDistance;
 
@@ -227,6 +228,15 @@ public class GameSettings {
      */
     public boolean isLargeMeepleEnabled() {
         return Expansion.INNS_AND_CATHEDRALS.isIncludedIn(tileDistribution::getQuantity);
+    }
+
+    /**
+     * Checks whether every player has the abbey tile, the mayor and the wagon, which are part of the Abbey and Mayor
+     * expansion. The quantity of the abbey in the tile distribution switches them on.
+     * @return true if the tile distribution contains the abbey.
+     */
+    public boolean isAbbeyAndMayorEnabled() {
+        return tileDistribution.getQuantity(TileType.Abbey) > 0;
     }
 
     /**

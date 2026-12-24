@@ -5,6 +5,7 @@ import java.util.List;
 
 import carcassonne.control.GameUserInterface;
 import carcassonne.control.MessageType;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.Round;
 import carcassonne.model.grid.Grid;
@@ -219,12 +220,10 @@ public final class EventDecoder {
         Tile tile = placedTile(fields);
         GridDirection position = fields.enumeration(GridDirection.class);
         Player owner = player(fields);
-        boolean large = fields.bool();
+        MeepleKind kind = fields.enumeration(MeepleKind.class);
         fields.finish();
-        if (large) {
-            owner.grantLargeMeeple(); // the guest has not seen the tile distribution of the host
-        }
-        tile.placeMeeple(owner, position, large, settings);
+        owner.grantSpecialMeeple(kind); // the guest has not seen the tile distribution of the host
+        tile.placeMeeple(owner, position, kind, settings);
         target.showMeeple(tile, position, owner);
     }
 

@@ -13,6 +13,9 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 
+import carcassonne.model.Meeple;
+import carcassonne.model.MeepleKind;
+import carcassonne.model.Player;
 import carcassonne.model.tile.Tile;
 
 /**
@@ -21,6 +24,7 @@ import carcassonne.model.tile.Tile;
  */
 public class FieldsPattern extends GridPattern {
     private static final int POINTS_PER_CASTLE = 3;
+    private static final int POINTS_PER_CASTLE_WITH_BARN = 4;
     private final Set<CastleAndRoadPattern> adjacentCastles;
     private final Grid grid;
 
@@ -43,7 +47,43 @@ public class FieldsPattern extends GridPattern {
 
     @Override
     public int getPatternScore() {
-        return adjacentCastles.size() * scoreMultiplier;
+        return adjacentCastles.size() * (hasBarn() ? POINTS_PER_CASTLE_WITH_BARN : scoreMultiplier);
+    }
+
+    /**
+     * The players with a barn on the field score it at the end of the game, and the farmers do not, because farmers leave
+     * when a barn comes to the field.
+     */
+    @Override
+    public List<Player> getDominantPlayers() {
+        if (hasBarn()) {
+            return getMeepleList().stream().filter(it -> it.getKind() == MeepleKind.BARN).map(Meeple::getOwner).distinct().toList();
+        }
+        return super.getDominantPlayers();
+    }
+
+    /**
+     * Returns the number of completed castles next to the field.
+     * @return the number of castles.
+     */
+    public int getCastleCount() {
+        return adjacentCastles.size();
+    }
+
+    /**
+     * Returns the meeples of the farmers on the field, which are all meeples but the barns.
+     * @return the farmers.
+     */
+    public List<Meeple> getFarmers() {
+        return getMeepleList().stream().filter(it -> it.getKind() != MeepleKind.BARN).toList();
+    }
+
+    /**
+     * Returns the players with the most farmers on the field, which score it when a barn comes to it.
+     * @return the players with the majority, or nobody if there are no farmers.
+     */
+    public List<Player> getFarmerMajority() {
+        return super.getDominantPlayers();
     }
 
     // adds a grid direction to a list if it has no castle terrain at that direction on the tile.
@@ -66,7 +106,7 @@ public class FieldsPattern extends GridPattern {
         for (GridDirection connectionDirection : getFieldConnections(position, spot.getTile())) { // ∀ connection points
             GridSpot neighbor = grid.getNeighbor(spot, connectionDirection); // get the neighbor
             GridDirection oppositeDirection = getFieldOpposite(position, connectionDirection); // get the connecting position on neighbor
-            if (neighbor != null && neighbor.isUntagged(oppositeDirection)) { // if not visited
+            if (neighbor != null && !neighbor.getTile().isAbbey() && neighbor.isUntagged(oppositeDirection)) { // if not visited
                 neighbor.setTag(oppositeDirection, this); // mark as visited
                 add(neighbor); // add to pattern
                 buildPattern(neighbor, oppositeDirection); // continue building recursively

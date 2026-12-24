@@ -21,6 +21,12 @@ class ExpansionGameTest {
     }
 
     @Test
+    @DisplayName("Computer players finish games with Abbey and Mayor")
+    void testGamesWithAbbeyAndMayor() {
+        play("official_abbey_mayor");
+    }
+
+    @Test
     @DisplayName("Computer players finish games with all expansions")
     void testGamesWithAllExpansions() {
         play("official_all");

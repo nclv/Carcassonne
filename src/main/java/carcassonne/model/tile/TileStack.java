@@ -112,8 +112,8 @@ public class TileStack {
 
     private void fillStack(TileDistribution distribution) {
         for (TileType tileType : TileType.validTiles()) {
-            if (tileType == TileType.RiverSpring) {
-                continue; // the spring is the first tile of the grid
+            if (tileType == TileType.RiverSpring || tileType == TileType.Abbey) {
+                continue; // the spring is the first tile of the grid, every player has an abbey
             }
             int amount = distribution.getQuantity(tileType) * multiplier;
             for (int i = 0; i < amount; i++) {

@@ -170,6 +170,15 @@ public class GridSpot {
     }
 
     /**
+     * Checks whether the spot is a hole, which is a free spot with a tile on each of its four sides. Only the abbey is
+     * placed there.
+     * @return true if it is a hole.
+     */
+    public boolean isHole() {
+        return isFree() && GridDirection.directNeighbors().stream().allMatch(it -> grid.getNeighbor(this, it) != null);
+    }
+
+    /**
      * Checks whether the grid spot is occupied.
      * @return true if occupied
      */
@@ -187,6 +196,9 @@ public class GridSpot {
     public boolean isPlaceable(Tile tile, boolean allowEnclaves) {
         if (isOccupied()) {
             return false; // can't be placed if spot is occupied.
+        }
+        if (tile.isAbbey()) {
+            return isHole(); // the abbey fits into any hole, whatever the neighbors show
         }
         int neighborCount = 0;
         for (GridDirection direction : GridDirection.directNeighbors()) { // for every direction

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import carcassonne.control.ControllerFacade;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.RotationDirection;
 import carcassonne.settings.GameSettings;
@@ -44,8 +45,8 @@ public final class RequestEncoder implements ControllerFacade {
     }
 
     @Override
-    public void requestMeeplePlacement(GridDirection position, boolean large) {
-        send(Commands.PLACE_MEEPLE, position, large);
+    public void requestMeeplePlacement(GridDirection position, MeepleKind kind) {
+        send(Commands.PLACE_MEEPLE, position, kind);
     }
 
     @Override

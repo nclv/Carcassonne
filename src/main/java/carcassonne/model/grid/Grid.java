@@ -8,6 +8,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.ai.TemporaryTile;
 import carcassonne.model.ai.ZeroSumMove;
@@ -254,6 +255,48 @@ public class Grid {
     }
 
     /**
+     * Checks whether a corner of a placed tile is a junction of four tiles that all have fields in their corner there. The
+     * barn can only stand on such a corner.
+     * @param spot is the spot of the tile.
+     * @param corner is the corner of the tile.
+     * @return true if the four tiles are placed and show fields in the corner.
+     */
+    public boolean isFieldJunction(GridSpot spot, GridDirection corner) {
+        if (!GridDirection.indirectNeighbors().contains(corner) || spot.isFree() || spot.getTile().getTerrain(corner) != TerrainType.FIELDS) {
+            return false;
+        }
+        int[][] offsets = {{corner.getX(), 0}, {0, corner.getY()}, {corner.getX(), corner.getY()}};
+        for (int[] offset : offsets) {
+            int x = spot.getX() + offset[0];
+            int y = spot.getY() + offset[1];
+            if (!isOnGrid(x, y) || spots[x][y].isFree()) {
+                return false;
+            }
+            GridDirection neighborCorner = GridDirection.of(corner.getX() - 2 * offset[0], corner.getY() - 2 * offset[1]); // the same point
+            if (spots[x][y].getTile().getTerrain(neighborCorner) != TerrainType.FIELDS) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Checks whether there is a hole on the grid, which is a free spot with a tile on each of its sides. The abbey is
+     * placed in holes.
+     * @return true if there is a hole.
+     */
+    public boolean hasHole() {
+        for (int x = 1; x < width - 1; x++) {
+            for (int y = 1; y < height - 1; y++) {
+                if (spots[x][y].isHole()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * Checks whether the grid is full.
      * @return true if full.
      */
@@ -391,6 +434,14 @@ public class Grid {
                     GridPattern joinedPattern = spot.createPattern(position);
                     if (joinedPattern.allowsPlacingMeeple(player, settings)) {
                         possibleMoves.add(new ZeroSumMove(tile, position, joinedPattern, player, settings, freeSpotPatterns, placedTilePatterns));
+                        if (player.hasSpecialMeeple(MeepleKind.MAYOR) && tile.getTerrain(position) == TerrainType.CASTLE) {
+                            possibleMoves.add(new ZeroSumMove(tile, position, MeepleKind.MAYOR, joinedPattern, player, settings, freeSpotPatterns,
+                                    placedTilePatterns));
+                        }
+                    }
+                    if (player.hasSpecialMeeple(MeepleKind.BARN) && tile.allowsPlacingMeeple(position, player, MeepleKind.BARN, settings)) {
+                        possibleMoves.add(new ZeroSumMove(tile, position, MeepleKind.BARN, joinedPattern, player, settings, freeSpotPatterns,
+                                placedTilePatterns));
                     }
                 }
             }

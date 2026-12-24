@@ -102,11 +102,30 @@ public class Round {
 
     /**
      * Checks whether the game round is over. A game round is over if the grid is full or the stack of tiles is empty (no
-     * tiles left).
+     * tiles left) and no player can place an abbey tile in a hole anymore.
      * @return true if the game is over.
      */
     public boolean isOver() {
-        return grid.isFull() || tileStack.isEmpty() && Arrays.stream(players).allMatch(Player::hasEmptyHand);
+        return grid.isFull() || tileStack.isEmpty() && Arrays.stream(players).allMatch(Player::hasEmptyHand) && !isAbbeyPlaceable();
+    }
+
+    /**
+     * Checks whether a player cannot take a turn because the land tiles are gone and the player has no abbey to place. The
+     * game ends if this happens to the player whose turn it is while abbeys are left, even if other players still have
+     * theirs.
+     * @param player is the player in question.
+     * @return true if the tiles are gone and the player can place no abbey.
+     */
+    public boolean isOutOfTiles(Player player) {
+        return tileStack.isEmpty() && Arrays.stream(players).allMatch(Player::hasEmptyHand) && !(player.hasAbbey() && grid.hasHole());
+    }
+
+    /**
+     * Checks whether the abbey of a player can be placed, which needs a hole in the grid.
+     * @return true if a player has an abbey and there is a hole.
+     */
+    public boolean isAbbeyPlaceable() {
+        return Arrays.stream(players).anyMatch(Player::hasAbbey) && grid.hasHole();
     }
 
     /**

@@ -93,7 +93,7 @@ public class ReplayAI implements ArtificialIntelligence {
             for (AbstractCarcassonneMove candidate : grid.getPossibleMoves(tile, player, settings)) {
                 if (candidate.getX() == move.x() && candidate.getY() == move.y() && sameRotation(candidate, tile, move.rotation())
                         && Objects.equals(candidate.getMeeplePosition(), move.meeple())) {
-                    candidate.setLargeMeeple(move.large());
+                    candidate.setMeepleKind(move.kind());
                     return candidate;
                 }
             }

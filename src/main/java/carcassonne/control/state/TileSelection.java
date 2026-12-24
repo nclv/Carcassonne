@@ -61,8 +61,8 @@ public class TileSelection {
      * @return true if a tile was rotated, false if nothing is selected.
      */
     boolean rotate(RotationDirection direction) {
-        if (tiles.isEmpty()) {
-            return false;
+        if (tiles.isEmpty() || getSelected().isAbbey()) {
+            return false; // the abbey has no orientation
         }
         Tile tile = getSelected();
         if (direction == RotationDirection.LEFT) {

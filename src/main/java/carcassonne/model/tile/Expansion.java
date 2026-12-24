@@ -28,7 +28,17 @@ public enum Expansion {
             Map.ofEntries(Map.entry(TileType.RiverSpring, 1), Map.entry(TileType.RiverLake, 1), Map.entry(TileType.RiverCastles, 1),
                     Map.entry(TileType.RiverCastleRoad, 1), Map.entry(TileType.RiverMonasteryRoad, 1), Map.entry(TileType.RiverRoadCross, 1),
                     Map.entry(TileType.RiverStraight, 2), Map.entry(TileType.RiverCastleCurve, 1), Map.entry(TileType.RiverRoadCurve, 1),
-                    Map.entry(TileType.RiverCurve, 2), Map.entry(TileType.CastleWallRoad, 1)));
+                    Map.entry(TileType.RiverCurve, 2), Map.entry(TileType.CastleWallRoad, 1))),
+    // The abbey is not a stack tile: its quantity switches on the abbey, the mayor and the wagon of every player. The
+    // barn is not part of the game yet.
+    ABBEY_AND_MAYOR(
+            "expansion.abbeyAndMayor",
+            Map.ofEntries(Map.entry(TileType.Abbey, 1), Map.entry(TileType.MonasteryCrossroads, 1), Map.entry(TileType.RoadFarmhouse, 1),
+                    Map.entry(TileType.CastleGateRoadLeft, 1), Map.entry(TileType.CastleGateCurveLeft, 1),
+                    Map.entry(TileType.CastleGateCurveRight, 1), Map.entry(TileType.RoadRoundabout, 1), Map.entry(TileType.CastleCornerRoadEnds, 1),
+                    Map.entry(TileType.CastleTubeGatesPennant, 1), Map.entry(TileType.CastleArmsPennant, 1),
+                    Map.entry(TileType.CastleDoublePennant, 1), Map.entry(TileType.CastleBridgeSidePennant, 1),
+                    Map.entry(TileType.CastleBridgeQuadPennant, 1)));
 
     private final String nameKey;
     private final Map<TileType, Integer> tiles;

@@ -10,6 +10,10 @@ What the game does, compared with the official base game (2000 edition, 72 tiles
 - [End of game](#end-of-game)
 - [Options that change the rules](#options-that-change-the-rules)
 - [Expansion content](#expansion-content)
+  - [Inns and Cathedrals](#inns-and-cathedrals)
+  - [Abbey and Mayor](#abbey-and-mayor)
+  - [King and Robber](#king-and-robber)
+  - [The River](#the-river)
 - [Deviations ranked](#deviations-ranked)
 - [Test coverage of the rules](#test-coverage-of-the-rules)
 
@@ -51,7 +55,7 @@ The "Original" preset also removes `MonasteryRoad` (2 tiles by default). To the 
 | Occupied feature | A meeple cannot be placed on a feature that is already occupied, including after merging | reported |
 | Own feature | Option `allowFortifying` (default false) allows an extra meeple on a feature the player already occupies | read |
 | Disabling types | Meeples can be disabled per terrain (fields, roads, castles, monasteries) | read |
-| Types | One generic meeple, and the large meeple of Inns and Cathedrals, which counts as two; no abbot, builder, pig and so on | reported |
+| Types | One generic meeple, the large meeple of Inns and Cathedrals, which counts as two, and the mayor and the barn of Abbey and Mayor; no wagon, abbot, builder, pig and so on | reported |
 | Return | Meeples return when their feature is scored; field meeples stay until game end | reported |
 
 ## Scoring
@@ -96,7 +100,7 @@ A round is over when the grid is full, or when the stack is empty **and** all ha
 
 The game has extra tile types of its own (for example `CastleMini`, `CastleSidesQuad`, the `CastleWallEntry` family) and `MonasteryCastle`, a monastery inside a castle. The wiki says that tile is **not** the Inns and Cathedrals cathedral.
 
-The tile distribution dialog has a checkbox for each expansion that adds or removes its tiles, and the presets "Official Base Game with Inns & Cathedrals", "... with The River" and "... with all expansions". The art of the expansion tiles comes from the jcz classic tile set and is converted with `tools/TileImport.java`, see [scripts](scripts.md#tileimportjava).
+The tile distribution dialog has a checkbox for each expansion that adds or removes its tiles, and the presets "Official Base Game with Inns & Cathedrals", "... with The River", "... with Abbey & Mayor" and "... with all expansions". The art of the expansion tiles comes from the jcz classic tile set and is converted with `tools/TileImport.java`, see [scripts](scripts.md#tileimportjava).
 
 ### Inns and Cathedrals
 
@@ -106,8 +110,21 @@ The rules follow the third edition (WikiCarpedia page "Inns and Cathedrals (3rd 
 - Inn: a completed road with an inn scores 2 points per tile, even with several inns on it. At the small junction the inn counts for the two roads next to the field side, not for the road opposite of it.
 - Cathedral: a completed castle with a cathedral scores 3 points per tile and per emblem.
 - Unfinished at the end of the game: a road with an inn or a castle with a cathedral scores like any other unfinished road or castle. The option "Old Inns and Cathedrals Scoring" gives the rule of the first and second edition, where it scores nothing.
-- Large meeple: every player has one when the expansion tiles are in the game. It is placed instead of a standard meeple with Shift+click on a free feature, it counts as two meeples for the majority and returns when the feature is scored. The scoreboard shows only the standard meeples. The computer players use it only when they have no standard meeple left.
+- Large meeple: every player has one when the expansion tiles are in the game. It is placed instead of a standard meeple with Shift+click on a free feature, it counts as two meeples for the majority and returns when the feature is scored. The scoreboard shows only the standard meeples. The computer players use it on fields, where no scoring returns a meeple before the end and the double strength wins the majority (150 games against computer players that never use it: 66% wins).
 - The gardens, the 6th player and the score tiles are not implemented.
+
+### Abbey and Mayor
+
+The rules follow the second edition (WikiCarpedia page "Abbey and the Mayor"). The art is the first edition art of the jcz classic tile set, which has the same twelve tiles. The third edition replaced this expansion with Messengers and Mayors (town hall, messenger, scarecrow), which is not implemented.
+
+- Tiles: the twelve land tiles are added to the stack. Four of them have a city bridge or pockets of fields enclosed by a city. The enclosed fields are fields of their own, but the bridge is not: the city under and over the bridge is one city here.
+- Abbey: every player has one. A player places it instead of drawing a tile, but only into a hole, which is a free spot with a tile on each of its four sides. It always fits and completes the side of every tile around it without being part of the road or castle. It is a monastery: a monk can stand on it and it scores 1 point per tile around it, like a monastery. The tile selection shows it next to the hand when a hole exists and the player still has it. The skip button does not drop it.
+- The game ends when the stack is empty and the player whose turn it is can place neither a land tile nor their abbey, even if other players still have an abbey. The quantity of the abbey in the tile distribution only switches abbeys, mayors and barns on; every player gets one of each.
+- Mayor: Ctrl+click on a castle places it instead of a standard meeple. Its strength is the number of emblems in the castle (the tile with two printed emblems counts twice), standard meeples have 1 and the large meeple 2. The mayor can only stand in a castle that has no other meeple, and it returns when the castle is scored. A castle with only a mayor and no emblem is occupied but scores nothing. The mayor is shown as a large meeple with an M.
+- Computer players place the abbey when the move scores at least 5 points or when the stack is almost empty, and they consider the mayor as a meeple with the strength of the emblems.
+- Barn: Ctrl+Shift+click on a corner of the tile that was just placed. It needs a corner where four placed tiles meet and all four show fields there, and the field must not have a barn. Farmers can be on the field. The barn scores the field at once: the farmers with the majority get 3 points per completed castle next to the field, and all farmers leave. A field with a barn takes no farmers. When a tile joins a field with a barn to a field with farmers, the farmers score 1 point per completed castle and leave. At the end of the game every player with a barn on the field scores 4 points per completed castle, also if several barns stand on it. The barn stays until the end and the field scores nothing else. The barn takes the place of the meeple of the turn, because a tile holds one meeple.
+- Not implemented: the wagon. The computer players place a barn by its value as a move: the field scoring they would give and take away.
+- Holes only arise in games with enclaves allowed, which is the default.
 
 ### King and Robber
 
@@ -120,7 +137,7 @@ Option in the player settings. The player who completes a castle bigger than eve
 - Nothing can be placed on a river. The road curve with a river curve has one field more than the printed tile because both share the middle of the tile.
 - The second River (fork, volcano, more tiles) is not implemented.
 
-The model has no traders, builders, pigs, abbey, mayor or other special meeples (reported). Adding them needs new scoring rules and new meeple types, not just tiles.
+The model has no traders, builders, pigs, wagon, barn or other special meeples (reported). Adding them needs new scoring rules and new meeple types, not just tiles.
 
 ## Deviations ranked
 

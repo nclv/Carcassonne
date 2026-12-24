@@ -1,6 +1,7 @@
 package carcassonne.model.ai;
 
 import carcassonne.model.Meeple;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 
 /**
@@ -11,6 +12,10 @@ public class TemporaryMeeple extends Meeple {
 
     public TemporaryMeeple(Player owner) {
         super(owner);
+    }
+
+    public TemporaryMeeple(Player owner, MeepleKind kind) {
+        super(owner, kind);
     }
 
     @Override

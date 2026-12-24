@@ -1,6 +1,7 @@
 package carcassonne.multiplayer;
 
 import carcassonne.control.ControllerFacade;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.RotationDirection;
 import carcassonne.settings.GameSettings;
@@ -50,9 +51,9 @@ public final class RequestDecoder {
             }
             case Commands.PLACE_MEEPLE -> {
                 GridDirection position = fields.enumeration(GridDirection.class);
-                boolean large = fields.bool();
+                MeepleKind kind = fields.enumeration(MeepleKind.class);
                 fields.finish();
-                seat.requestMeeplePlacement(position, large);
+                seat.requestMeeplePlacement(position, kind);
             }
             case Commands.SKIP -> {
                 fields.finish();

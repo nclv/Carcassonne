@@ -10,6 +10,7 @@ import java.util.Set;
 
 import carcassonne.control.GameUserInterface;
 import carcassonne.control.replay.GameRecorder;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.Round;
 import carcassonne.model.ai.ArtificialIntelligence;
@@ -75,6 +76,15 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
      * @param large is true to place the large meeple.
      */
     public void placeMeeple(GridDirection position, boolean large) {
+        placeMeeple(position, large ? MeepleKind.LARGE : MeepleKind.STANDARD);
+    }
+
+    /**
+     * Places a meeple of the active player on the selected tile.
+     * @param position is the position on the tile.
+     * @param kind is the kind of the meeple.
+     */
+    public void placeMeeple(GridDirection position, MeepleKind kind) {
         placeMeeple(position);
     }
 

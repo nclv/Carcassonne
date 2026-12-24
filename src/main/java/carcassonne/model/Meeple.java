@@ -11,7 +11,7 @@ import carcassonne.model.terrain.TerrainType;
 public class Meeple {
     private GridSpot location;
     private final Player owner;
-    private final boolean large;
+    private final MeepleKind kind;
     private GridDirection position;
 
     /**
@@ -19,7 +19,7 @@ public class Meeple {
      * @param owner is the owner of the meeple.
      */
     public Meeple(Player owner) {
-        this(owner, false);
+        this(owner, MeepleKind.STANDARD);
     }
 
     /**
@@ -28,8 +28,25 @@ public class Meeple {
      * @param large is true for the large meeple, which counts as two standard meeples.
      */
     public Meeple(Player owner, boolean large) {
+        this(owner, large ? MeepleKind.LARGE : MeepleKind.STANDARD);
+    }
+
+    /**
+     * Constructor for a meeple of any kind.
+     * @param owner is the owner of the meeple.
+     * @param kind is the kind of the meeple.
+     */
+    public Meeple(Player owner, MeepleKind kind) {
         this.owner = owner;
-        this.large = large;
+        this.kind = kind;
+    }
+
+    /**
+     * Getter for the kind of the meeple.
+     * @return the kind.
+     */
+    public MeepleKind getKind() {
+        return kind;
     }
 
     /**
@@ -37,15 +54,28 @@ public class Meeple {
      * @return true if it is.
      */
     public boolean isLarge() {
-        return large;
+        return kind == MeepleKind.LARGE;
     }
 
     /**
-     * Returns the strength of the meeple when the majority of a feature is determined.
-     * @return 2 for the large meeple, otherwise 1.
+     * Checks whether this is the mayor.
+     * @return true if it is.
+     */
+    public boolean isMayor() {
+        return kind == MeepleKind.MAYOR;
+    }
+
+    /**
+     * Returns the strength of the meeple when the majority of a feature is determined. The strength of the mayor is the
+     * number of emblems of its castle, which only the castle knows, so this is the part that does not depend on it.
+     * @return 2 for the large meeple, 0 for the mayor and the barn, otherwise 1.
      */
     public int getStrength() {
-        return large ? 2 : 1;
+        return switch (kind) {
+            case LARGE -> 2;
+            case MAYOR, BARN -> 0;
+            default -> 1;
+        };
     }
 
     /**

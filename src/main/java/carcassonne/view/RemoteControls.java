@@ -3,6 +3,7 @@ package carcassonne.view;
 import java.nio.file.Path;
 
 import carcassonne.control.ControllerFacade;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.RotationDirection;
 import carcassonne.settings.GameSettings;
@@ -34,8 +35,8 @@ final class RemoteControls implements ControllerFacade {
     }
 
     @Override
-    public void requestMeeplePlacement(GridDirection position, boolean large) {
-        forward(it -> it.requestMeeplePlacement(position, large));
+    public void requestMeeplePlacement(GridDirection position, MeepleKind kind) {
+        forward(it -> it.requestMeeplePlacement(position, kind));
     }
 
     @Override

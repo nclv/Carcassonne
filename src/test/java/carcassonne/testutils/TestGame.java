@@ -2,6 +2,7 @@ package carcassonne.testutils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -99,6 +100,17 @@ public class TestGame {
 
     public void placeTile(TileType type, int x, int y) {
         placeTile(type, TileRotation.UP, x, y);
+    }
+
+    /**
+     * Places the abbey of the active player, circumventing the stack.
+     * @param x is the x coordinate.
+     * @param y is the y coordinate.
+     */
+    public void placeAbbey(int x, int y) {
+        Tile abbey = getRound().getActivePlayer().getAbbey();
+        assertNotNull(abbey, "The active player has no abbey.");
+        placeTile(abbey, x, y);
     }
 
     /**

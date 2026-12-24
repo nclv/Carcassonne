@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.stream.Stream;
 
 import carcassonne.model.Meeple;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridPattern;
@@ -28,7 +29,7 @@ public abstract class AbstractCarcassonneMove implements Comparable<AbstractCarc
     protected final TemporaryTile tile;
     private final double value;
     protected double fieldValue;
-    private boolean largeMeeple;
+    private MeepleKind meepleKind = MeepleKind.STANDARD;
 
     /**
      * Creates the move. Does not check if the move is legal.
@@ -164,7 +165,7 @@ public abstract class AbstractCarcassonneMove implements Comparable<AbstractCarc
      * @return true if the move places the large meeple.
      */
     public boolean isLargeMeeple() {
-        return largeMeeple;
+        return meepleKind == MeepleKind.LARGE;
     }
 
     /**
@@ -172,7 +173,23 @@ public abstract class AbstractCarcassonneMove implements Comparable<AbstractCarc
      * @param large is true for the large meeple.
      */
     public void setLargeMeeple(boolean large) {
-        largeMeeple = large;
+        meepleKind = large ? MeepleKind.LARGE : MeepleKind.STANDARD;
+    }
+
+    /**
+     * Getter for the kind of the meeple of this move.
+     * @return the kind, which is standard if the move places no meeple.
+     */
+    public MeepleKind getMeepleKind() {
+        return meepleKind;
+    }
+
+    /**
+     * Sets the kind of the meeple of this move.
+     * @param kind is the kind.
+     */
+    public void setMeepleKind(MeepleKind kind) {
+        meepleKind = kind;
     }
 
     /**

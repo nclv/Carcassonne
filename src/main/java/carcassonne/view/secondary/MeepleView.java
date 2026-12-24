@@ -102,7 +102,7 @@ public class MeepleView extends SecondaryView {
             } else {
                 button.setIcon(getMeepleIcon(TerrainType.OTHER));
             }
-            if (placeable && tile.allowsPlacingMeeple(direction, currentPlayer, controller.getSettings())) {
+            if (placeable && tile.allowsPlacingAnyMeeple(direction, currentPlayer, controller.getSettings())) {
                 button.setEnabled(true);
                 button.setBackground(defaultButtonColor);
             } else {

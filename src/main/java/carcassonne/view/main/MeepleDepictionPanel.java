@@ -10,6 +10,7 @@ import javax.swing.JPanel;
 
 import carcassonne.control.ControllerFacade;
 import carcassonne.control.MainController;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
@@ -56,10 +57,10 @@ public class MeepleDepictionPanel extends JPanel {
      * @param terrain specifies the meeple type.
      * @param position is the specific position where the meeple is placed, correlating to the position on the tile.
      * @param owner is the player that owns the meeple.
-     * @param large is true if the meeple is the large meeple.
+     * @param kind is the kind of the meeple.
      */
-    public void placeMeeple(TerrainType terrain, GridDirection position, Player owner, boolean large) {
-        labels.get(position).setIcon(terrain, owner, large);
+    public void placeMeeple(TerrainType terrain, GridDirection position, Player owner, MeepleKind kind) {
+        labels.get(position).setIcon(terrain, owner, kind);
     }
 
     /**
@@ -70,7 +71,7 @@ public class MeepleDepictionPanel extends JPanel {
     public void setMeeplePreview(Tile tile, Player currentPlayer) {
         for (GridDirection direction : GridDirection.values()) {
             TerrainType terrain = tile.getTerrain(direction);
-            if (tile.hasMeepleSpot(direction) && tile.allowsPlacingMeeple(direction, currentPlayer, controller.getSettings())
+            if (tile.hasMeepleSpot(direction) && tile.allowsPlacingAnyMeeple(direction, currentPlayer, controller.getSettings())
                     && controller.getSettings().getMeepleRule(terrain)) {
                 labels.get(direction).setPreview(tile.getTerrain(direction), currentPlayer);
             }

@@ -50,7 +50,7 @@ public class GameRuleChecker {
         Map<Player, Integer> placedMeeples = new HashMap<>();
         for (GridSpot spot : placedSpots(grid)) {
             Tile tile = spot.getTile();
-            if (tile.hasMeeple()) {
+            if (tile.hasMeeple() && !tile.getMeeple().getKind().isSpecial()) {
                 placedMeeples.merge(tile.getMeeple().getOwner(), 1, Integer::sum);
             }
         }

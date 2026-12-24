@@ -51,6 +51,21 @@ public enum GridDirection {
     }
 
     /**
+     * Returns the direction with specific coordinates.
+     * @param x is the X coordinate, either -1, 0, or 1.
+     * @param y is the Y coordinate, either -1, 0, or 1.
+     * @return the direction, which is {@link #CENTER} for the coordinates 0 and 0.
+     */
+    public static GridDirection of(int x, int y) {
+        for (GridDirection direction : values()) {
+            if (direction.getX() == x && direction.getY() == y) {
+                return direction;
+            }
+        }
+        throw new IllegalArgumentException("There is no direction with the coordinates " + x + " and " + y);
+    }
+
+    /**
      * Checks whether this grid direction is directly to the left of another grid direction.
      * @param other is the other grid direction.
      * @return true if it is.

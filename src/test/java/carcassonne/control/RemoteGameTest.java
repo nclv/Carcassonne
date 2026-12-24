@@ -116,8 +116,8 @@ class RemoteGameTest {
         playTurn(clientControl, client, 1);
         assertTrue(eventLines.stream().allMatch(it -> it.chars().allMatch(c -> c > ' ' && c < 127 || c == ' ')));
         assertTrue(
-                requestLines.stream().allMatch(
-                        it -> it.matches("(placeTile \\d+ \\d+|selectTile \\d|rotateTile (LEFT|RIGHT)|placeMeeple [A-Z_]+ (true|false)|skip)")),
+                requestLines.stream().allMatch(it -> it.matches(
+                        "(placeTile \\d+ \\d+|selectTile \\d|rotateTile (LEFT|RIGHT)|placeMeeple [A-Z_]+ (STANDARD|LARGE|MAYOR|WAGON)|skip)")),
                 requestLines.toString());
     }
 

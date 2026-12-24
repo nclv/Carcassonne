@@ -1,6 +1,8 @@
 package carcassonne.control.state;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
@@ -81,7 +83,7 @@ public class StatePlacing extends AbstractGameState {
 
     @Override
     public void skip() {
-        if (!round.getActivePlayer().isComputerControlled()) {
+        if (!round.getActivePlayer().isComputerControlled() && !getTileSelection().getSelected().isAbbey()) {
             skipPlacingTile();
         }
     }
@@ -115,7 +117,7 @@ public class StatePlacing extends AbstractGameState {
 
     private void placeTileWithAI(Player player) {
         long startTime = System.nanoTime();
-        Optional<AbstractCarcassonneMove> bestMove = playerAI.calculateBestMoveFor(player.getHandOfTiles(), player, grid, tileStack);
+        Optional<AbstractCarcassonneMove> bestMove = playerAI.calculateBestMoveFor(tilesToPlace(player), player, grid, tileStack);
         waitForUI();
         waitForRemainingMoveDelay(startTime);
         userInterface.resetPlacementHighlights(player);
@@ -124,6 +126,14 @@ public class StatePlacing extends AbstractGameState {
             tile.rotateTo(it.getRequiredTileRotation());
             placeTile(tile, it.getX(), it.getY(), round.hasHumanPlayers());
         }, this::skipPlacingTile);
+    }
+
+    private Collection<Tile> tilesToPlace(Player player) {
+        List<Tile> tiles = new ArrayList<>(player.getHandOfTiles());
+        if (player.hasAbbey() && grid.hasHole()) {
+            tiles.add(player.getAbbey()); // the player can place the abbey instead of a land tile
+        }
+        return tiles;
     }
 
     private void waitForRemainingMoveDelay(long startTime) {
@@ -165,16 +175,17 @@ public class StatePlacing extends AbstractGameState {
             player.addTile(tileStack.drawTile());
         }
         updateStackSize();
-        if (round.isOver()) {
+        List<Tile> tiles = new ArrayList<>(tilesToPlace(player));
+        if (round.isOver() || round.isOutOfTiles(player)) {
             changeState(StateGameOver.class);
-        } else if (player.hasEmptyHand()) {
+        } else if (tiles.isEmpty()) {
             round.nextTurn(); // players without tiles are skipped
             userInterface.setActivePlayer(round.getActivePlayer());
             changeState(StatePlacing.class);
         } else if (player.isComputerControlled()) {
             placeTileWithAI(player);
         } else {
-            getTileSelection().reset(player.getHandOfTiles());
+            getTileSelection().reset(tiles);
             userInterface.showTileSelection(player, getTileSelection().getTiles(), getTileSelection().getSelectedIndex());
         }
     }

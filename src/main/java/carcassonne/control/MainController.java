@@ -17,6 +17,7 @@ import carcassonne.control.state.StateGameOver;
 import carcassonne.control.state.StateMachine;
 import carcassonne.control.state.StateManning;
 import carcassonne.control.state.StatePlacing;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.ai.RuleBasedAI;
 import carcassonne.model.ai.SwitchingAI;
 import carcassonne.model.grid.GridDirection;
@@ -122,8 +123,8 @@ public class MainController implements ControllerFacade {
      * @param position is the position the user wants to place on.
      */
     @Override
-    public void requestMeeplePlacement(GridDirection position, boolean large) {
-        stateMachine().getCurrentState().placeMeeple(position, large);
+    public void requestMeeplePlacement(GridDirection position, MeepleKind kind) {
+        stateMachine().getCurrentState().placeMeeple(position, kind);
     }
 
     /**

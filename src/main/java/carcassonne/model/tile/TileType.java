@@ -8,6 +8,7 @@ import static carcassonne.model.terrain.TerrainType.RIVER;
 import static carcassonne.model.terrain.TerrainType.ROAD;
 import static carcassonne.model.tile.TileMark.CASTLE_ENTRIES;
 import static carcassonne.model.tile.TileMark.CATHEDRAL;
+import static carcassonne.model.tile.TileMark.DOUBLE_EMBLEM;
 import static carcassonne.model.tile.TileMark.INN;
 import static carcassonne.model.tile.TileMark.PRINTED_EMBLEM;
 
@@ -87,6 +88,22 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     RoadCurveInn(0, false, Set.of(INN), FIELDS, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
     CastleCrossing(0, false, Set.of(CASTLE_ENTRIES), CASTLE, ROAD, CASTLE, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
     RoadCurves(0, false, Set.of(), ROAD, ROAD, ROAD, ROAD, FIELDS, ROAD, FIELDS, ROAD, FIELDS),
+
+    // Tiles of Abbey and Mayor, with the art of the classic edition. The abbey is not part of the stack: every player has
+    // one, and its quantity only switches it on. The pockets of fields that the cities enclose are fields of their own.
+    Abbey(0, false, Set.of(), OTHER, OTHER, OTHER, OTHER, OTHER, OTHER, OTHER, OTHER, MONASTERY),
+    MonasteryCrossroads(0, false, Set.of(), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, MONASTERY),
+    RoadFarmhouse(0, false, Set.of(), FIELDS, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
+    CastleGateRoadLeft(0, false, Set.of(), CASTLE, FIELDS, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    CastleGateCurveLeft(0, false, Set.of(), CASTLE, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    CastleGateCurveRight(0, false, Set.of(), CASTLE, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    RoadRoundabout(0, false, Set.of(), ROAD, ROAD, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    CastleCornerRoadEnds(0, false, Set.of(), CASTLE, ROAD, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, OTHER),
+    CastleTubeGatesPennant(0, true, Set.of(PRINTED_EMBLEM), ROAD, CASTLE, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
+    CastleArmsPennant(0, true, Set.of(PRINTED_EMBLEM), FIELDS, FIELDS, FIELDS, CASTLE, CASTLE, CASTLE, CASTLE, FIELDS, CASTLE),
+    CastleDoublePennant(0, true, Set.of(PRINTED_EMBLEM, DOUBLE_EMBLEM), CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, CASTLE),
+    CastleBridgeSidePennant(0, true, Set.of(PRINTED_EMBLEM), CASTLE, CASTLE, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
+    CastleBridgeQuadPennant(0, true, Set.of(PRINTED_EMBLEM), CASTLE, CASTLE, CASTLE, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
 
     // River tiles. The spring is the first tile of the grid and not part of the stack, the lake ends the river.
     RiverSpring(0, false, Set.of(), FIELDS, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS),

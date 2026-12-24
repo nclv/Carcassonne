@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import carcassonne.model.Meeple;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.settings.GameSettings;
@@ -72,6 +73,9 @@ public class GridPattern {
             return Collections.emptyList();
         }
         int maximum = Collections.max(involvedPlayers.values()); // most meeples on pattern
+        if (maximum <= 0) {
+            return Collections.emptyList(); // only mayors without emblems: the pattern is occupied but nobody has the majority
+        }
         return involvedPlayers.keySet().stream().filter(player -> involvedPlayers.get(player) == maximum).toList();
     }
 
@@ -81,6 +85,14 @@ public class GridPattern {
      */
     public List<Meeple> getMeepleList() {
         return meepleList;
+    }
+
+    /**
+     * Checks whether a barn stands on the pattern.
+     * @return true if there is a barn.
+     */
+    public boolean hasBarn() {
+        return meepleList.stream().anyMatch(it -> it.getKind() == MeepleKind.BARN);
     }
 
     /**
@@ -218,6 +230,15 @@ public class GridPattern {
         boolean onCorrectTerrain = spot.getTile().getTerrain(position) == patternType;
         boolean onPattern = spot.isIndirectlyTaggedBy(position, this) || patternType == TerrainType.MONASTERY;
         return onCorrectTerrain && onPattern;
+    }
+
+    /**
+     * Adds strength for a player, for meeples whose strength depends on the finished pattern.
+     * @param player is the player.
+     * @param strength is the strength to add.
+     */
+    protected void addStrength(Player player, int strength) {
+        involvedPlayers.merge(player, strength, Integer::sum);
     }
 
     /**

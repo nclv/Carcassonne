@@ -8,6 +8,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntPredicate;
 
+import carcassonne.model.MeepleKind;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.RotationDirection;
 import carcassonne.settings.GameSettings;
@@ -74,8 +75,8 @@ public class ControllerAdapter implements ControllerFacade {
     }
 
     @Override
-    public void requestMeeplePlacement(GridDirection position, boolean large) {
-        runInBackground(() -> controller.requestMeeplePlacement(position, large));
+    public void requestMeeplePlacement(GridDirection position, MeepleKind kind) {
+        runInBackground(() -> controller.requestMeeplePlacement(position, kind));
 
     }
 
@@ -189,8 +190,8 @@ public class ControllerAdapter implements ControllerFacade {
         }
 
         @Override
-        public void requestMeeplePlacement(GridDirection position, boolean large) {
-            runForSeat(allowedSeat, management, () -> controller.requestMeeplePlacement(position, large));
+        public void requestMeeplePlacement(GridDirection position, MeepleKind kind) {
+            runForSeat(allowedSeat, management, () -> controller.requestMeeplePlacement(position, kind));
         }
 
         @Override

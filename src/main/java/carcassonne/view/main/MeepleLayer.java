@@ -10,6 +10,7 @@ import javax.swing.JComponent;
 import javax.swing.JPanel;
 
 import carcassonne.control.ControllerFacade;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
@@ -107,11 +108,11 @@ public class MeepleLayer extends JPanel {
      * @param terrain determines the meeple type.
      * @param position is the position where the meeple is placed on the panel.
      * @param owner is the player who owns the meeple.
-     * @param large is true if the meeple is the large meeple.
+     * @param kind is the kind of the meeple.
      */
-    public void placeMeeple(int x, int y, TerrainType terrain, GridDirection position, Player owner, boolean large) {
+    public void placeMeeple(int x, int y, TerrainType terrain, GridDirection position, Player owner, MeepleKind kind) {
         initializeLazily(x, y);
-        meeplePanelGrid[x][y].placeMeeple(terrain, position, owner, large);
+        meeplePanelGrid[x][y].placeMeeple(terrain, position, owner, kind);
     }
 
     /**

@@ -32,6 +32,18 @@ public final class Contestants {
             settings.setDifficulty(Difficulty.HARD, seat);
             return new TileDropAI(settings, random);
         }));
+        for (LargeMeepleAI.Policy policy : LargeMeepleAI.Policy.values()) {
+            register(new Contestant("hard-large-" + policy.name().toLowerCase(Locale.ROOT), (settings, seat, random) -> {
+                settings.setDifficulty(Difficulty.HARD, seat);
+                return new LargeMeepleAI(settings, random, policy);
+            }));
+        }
+        for (int threshold : new int[] {0, 3, 8, 12}) {
+            register(new Contestant("hard-abbey-" + threshold, (settings, seat, random) -> {
+                settings.setDifficulty(Difficulty.HARD, seat);
+                return new AbbeyThresholdAI(settings, random, threshold);
+            }));
+        }
     }
 
     private Contestants() {

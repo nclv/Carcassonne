@@ -11,6 +11,7 @@ Local data the scripts create is ignored by Git: `tools/apache-maven-*`, `tools/
 | [`run-mvn.ps1`](#run-mvnps1) | Run `mvnh.cmd` as a separate process with a log file |
 | [`run-jar.cmd`](#run-jarcmd) | Start the game from its jar with the JDK |
 | [`run-baseline.ps1`](#run-baselineps1) | Run the series of AI benchmarks |
+| [`run-benchmark.ps1`](#run-benchmarkps1) | Run AI benchmarks with a tile preset on a copy of the sources |
 | [`audit-dependencies.ps1`](#audit-dependenciesps1) | Audit dependencies, plugins and their signatures |
 | [`package-windows.ps1`](#package-windowsps1) | Build the portable Windows zip |
 | [`check-docs.ps1`](#check-docsps1) | Check the links in `docs` |
@@ -67,6 +68,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\run-baseline.ps1
 ```
 
 Runs the benchmark `AiBenchmark` for the tables in the `$runs` list at the top of the script (seven tables, 1350 games in total), one after the other, 4 games in parallel. Reports and CSV files go to `target\benchmark\baseline\<name>`; Maven logs to `tools\logs\baseline-<name>.out.txt`; `tools\logs\baseline.progress.txt` gets one line with the exit code per finished run and `tools\logs\baseline.done` appears at the end. Start it with `Start-Process ... -WindowStyle Hidden` to keep working meanwhile. See [Run an AI benchmark](../how-to/run-an-ai-benchmark.md).
+
+## run-benchmark.ps1
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\run-benchmark.ps1 -Preset official_abbey_mayor -Games 150 -Tables 'hard-abbey-0,hard;hard-abbey-8,hard'
+```
+
+Runs `AiBenchmark` for tables of contestants in a game with a tile distribution preset (`-Preset`, the name of a `TileDistributionPreset` such as `official_all`; default `official_all`), `-Games` games per table (default 100) and `-Threads` games in parallel (default 4). `-Tables` lists the tables separated by `;`, each table is a comma separated list of contestants from `Contestants.java`; the default is `hard,moderate;hard,greedy`. The script copies `src`, `pom.xml`, `formatter.xml` and `META-INF` to `tools\logs\benchmark-copy-<preset>` and runs Maven there, so the sources can be edited while it runs. Reports and CSV files are copied to `target\benchmark\<preset>\<table>`; Maven logs go to `tools\logs\benchmark-<preset>-<table>.out.txt`; `tools\logs\benchmark-<preset>.progress.txt` gets one line with the exit code per finished table and `tools\logs\benchmark-<preset>.done` appears at the end. Start it with `Start-Process ... -WindowStyle Hidden` to keep working meanwhile.
 
 ## audit-dependencies.ps1
 

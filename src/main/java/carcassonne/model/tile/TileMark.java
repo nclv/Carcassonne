@@ -14,5 +14,7 @@ public enum TileMark {
     /**
      * Every castle of the tile has a short road to the middle, so the fields next to it do not continue past the castle.
      */
-    CASTLE_ENTRIES
+    CASTLE_ENTRIES,
+    /** The tile has two emblems, so its castle is worth four points more instead of two. */
+    DOUBLE_EMBLEM
 }

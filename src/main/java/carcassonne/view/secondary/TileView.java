@@ -37,6 +37,7 @@ public class TileView extends SecondaryView {
     private static final double SELECTION_FACTOR = 0.9;
     private static final int SELECTION_BORDER_WIDTH = 3;
     private static final String TOOL_TIP_KEY = "tile.tip";
+    private static final int MAXIMAL_TILES = GameSettings.MAXIMAL_TILES_ON_HAND + 1; // the abbey is shown next to the hand
     private final int selectionSize;
     private final int defaultSize;
     private List<JLabel> tileLabels;
@@ -163,7 +164,7 @@ public class TileView extends SecondaryView {
         ImageIcon defaultImage = PaintShop.getTileIcon(new Tile(TileType.Null), 50);
         tileLabels = new ArrayList<>();
         tiles = new ArrayList<>();
-        for (int i = 0; i < GameSettings.MAXIMAL_TILES_ON_HAND; i++) {
+        for (int i = 0; i < MAXIMAL_TILES; i++) {
             JLabel label = new JLabel(defaultImage);
             tileLabels.add(label);
             constraints.gridy++;
@@ -187,7 +188,7 @@ public class TileView extends SecondaryView {
 
     // Adapts the tile labels to the given amount of tiles.
     private void updatePreviewLabels() {
-        for (int i = tiles.size(); i < GameSettings.MAXIMAL_TILES_ON_HAND; i++) {
+        for (int i = tiles.size(); i < MAXIMAL_TILES; i++) {
             tileLabels.get(i).setVisible(false);
         }
         for (int i = 0; i < tiles.size(); i++) {

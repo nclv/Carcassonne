@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 import carcassonne.control.GameUserInterface;
 import carcassonne.control.MessageType;
 import carcassonne.model.Meeple;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.Round;
 import carcassonne.model.grid.GridDirection;
@@ -75,7 +76,7 @@ public final class EventEncoder implements GameUserInterface {
     public void showMeeple(Tile tile, GridDirection position, Player owner) {
         Meeple meeple = tile.getMeeple();
         send(Commands.SHOW_MEEPLE, tile.getGridSpot().getX(), tile.getGridSpot().getY(), position, owner.getNumber(),
-                meeple != null && meeple.isLarge());
+                meeple != null ? meeple.getKind() : MeepleKind.STANDARD);
     }
 
     @Override

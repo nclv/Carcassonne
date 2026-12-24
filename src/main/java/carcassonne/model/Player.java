@@ -3,11 +3,14 @@ package carcassonne.model;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
+import carcassonne.model.tile.TileType;
 import carcassonne.settings.GameSettings;
 import carcassonne.settings.PlayerColor;
 
@@ -25,7 +28,8 @@ public class Player {
     private final List<Tile> handOfTiles;
     private volatile boolean computerControlled;
     private final List<Meeple> placedMeeples;
-    private boolean largeMeepleFree;
+    private final Set<MeepleKind> freeSpecialMeeples = EnumSet.noneOf(MeepleKind.class);
+    private Tile abbey;
 
     /**
      * Simple constructor.
@@ -39,7 +43,14 @@ public class Player {
         maximalTiles = settings.getTilesPerPlayer();
         handOfTiles = new ArrayList<>();
         placedMeeples = new ArrayList<>();
-        largeMeepleFree = settings.isLargeMeepleEnabled();
+        if (settings.isLargeMeepleEnabled()) {
+            freeSpecialMeeples.add(MeepleKind.LARGE);
+        }
+        if (settings.isAbbeyAndMayorEnabled()) {
+            freeSpecialMeeples.add(MeepleKind.MAYOR);
+            freeSpecialMeeples.add(MeepleKind.BARN);
+            abbey = new Tile(TileType.Abbey);
+        }
         computerControlled = settings.isPlayerComputerControlled(number);
         initializeScores();
     }
@@ -72,7 +83,27 @@ public class Player {
      * @return true if it was dropped, false if it is not in the hand of the player.
      */
     public boolean dropTile(Tile tile) {
+        if (tile == abbey && abbey != null) {
+            abbey = null;
+            return true;
+        }
         return handOfTiles.remove(tile);
+    }
+
+    /**
+     * Checks whether the player still has the abbey tile.
+     * @return true if the abbey is part of the game and not placed.
+     */
+    public boolean hasAbbey() {
+        return abbey != null;
+    }
+
+    /**
+     * Returns the abbey tile of the player.
+     * @return the abbey, or null if the player has none.
+     */
+    public Tile getAbbey() {
+        return abbey;
     }
 
     /**
@@ -116,7 +147,7 @@ public class Player {
             freeMeeples--;
             Meeple meeple = new Meeple(this);
             placedMeeples.add(meeple);
-            assert placedMeeples.size() <= GameSettings.MAXIMAL_MEEPLES + 1;
+            assert placedMeeples.size() <= GameSettings.MAXIMAL_MEEPLES + MeepleKind.values().length;
             return meeple;
         }
         throw new IllegalStateException("No unused meeples are left.");
@@ -127,22 +158,50 @@ public class Player {
      * @return true if the large meeple is part of the game and not placed.
      */
     public boolean hasLargeMeeple() {
-        return largeMeepleFree;
+        return hasSpecialMeeple(MeepleKind.LARGE);
+    }
+
+    /**
+     * Checks whether the player still has a meeple of a kind that each player has once.
+     * @param kind is the kind.
+     * @return true if the meeple is part of the game and not placed.
+     */
+    public boolean hasSpecialMeeple(MeepleKind kind) {
+        return freeSpecialMeeples.contains(kind);
+    }
+
+    /**
+     * Checks whether the player has a meeple of a kind to place.
+     * @param kind is the kind.
+     * @return true if a standard meeple or the special meeple of the kind is free.
+     */
+    public boolean hasMeeple(MeepleKind kind) {
+        return kind == MeepleKind.STANDARD ? hasFreeMeeples() : hasSpecialMeeple(kind);
     }
 
     /**
      * Checks whether the player has any meeple to place.
-     * @return true if a standard or the large meeple is free.
+     * @return true if a standard or a special meeple is free.
      */
     public boolean canPlaceMeeple() {
-        return hasFreeMeeples() || largeMeepleFree;
+        return hasFreeMeeples() || !freeSpecialMeeples.isEmpty();
     }
 
     /**
      * Gives the player the large meeple if it is not placed, for mirrors of a game that has it.
      */
     public void grantLargeMeeple() {
-        largeMeepleFree = placedMeeples.stream().noneMatch(Meeple::isLarge);
+        grantSpecialMeeple(MeepleKind.LARGE);
+    }
+
+    /**
+     * Gives the player a special meeple if it is not placed, for mirrors of a game that has it.
+     * @param kind is the kind of the meeple.
+     */
+    public void grantSpecialMeeple(MeepleKind kind) {
+        if (kind.isSpecial() && placedMeeples.stream().noneMatch(it -> it.getKind() == kind)) {
+            freeSpecialMeeples.add(kind);
+        }
     }
 
     /**
@@ -150,11 +209,22 @@ public class Player {
      * @return the large meeple.
      */
     public Meeple getLargeMeeple() {
-        if (!largeMeepleFree) {
-            throw new IllegalStateException("The large meeple is not available.");
+        return getMeeple(MeepleKind.LARGE);
+    }
+
+    /**
+     * Grants access to a meeple of any kind.
+     * @param kind is the kind of the meeple.
+     * @return the meeple.
+     */
+    public Meeple getMeeple(MeepleKind kind) {
+        if (kind == MeepleKind.STANDARD) {
+            return getMeeple();
         }
-        largeMeepleFree = false;
-        Meeple meeple = new Meeple(this, true);
+        if (!freeSpecialMeeples.remove(kind)) {
+            throw new IllegalStateException("The meeple of the kind " + kind + " is not available.");
+        }
+        Meeple meeple = new Meeple(this, kind);
         placedMeeples.add(meeple);
         return meeple;
     }
@@ -225,8 +295,8 @@ public class Player {
     public void returnMeeple(Meeple meeple) {
         boolean isRemoved = placedMeeples.remove(meeple);
         assert isRemoved;
-        if (meeple.isLarge()) {
-            largeMeepleFree = true;
+        if (meeple.getKind().isSpecial()) {
+            freeSpecialMeeples.add(meeple.getKind());
         } else {
             freeMeeples++;
         }

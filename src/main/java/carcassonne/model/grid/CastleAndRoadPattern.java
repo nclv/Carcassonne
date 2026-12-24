@@ -1,5 +1,6 @@
 package carcassonne.model.grid;
 
+import carcassonne.model.Meeple;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.TileMark;
 
@@ -27,6 +28,18 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
         startingSpot.setTag(startingDirection, this); // initial tag
         add(startingSpot); // initial tile
         complete = buildPattern(startingSpot, startingDirection); // recursive algorithm.
+        if (patternType == TerrainType.CASTLE) {
+            int emblems = getEmblemCount();
+            getMeepleList().stream().filter(Meeple::isMayor).forEach(it -> addStrength(it.getOwner(), emblems));
+        }
+    }
+
+    /**
+     * Returns the number of emblems of the tiles of this pattern, which is the strength of a mayor.
+     * @return the number of emblems.
+     */
+    public int getEmblemCount() {
+        return containedSpots.stream().mapToInt(it -> it.getTile().getEmblems()).sum();
     }
 
     /**
@@ -62,7 +75,7 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
             return legacyScoring ? 0 : baseScore; // the third edition scores an unfinished road with an inn as usual
         }
         if (patternType == TerrainType.CASTLE) {
-            int emblems = (int) containedSpots.stream().filter(it -> it.getTile().hasEmblem()).count(); // count emblems
+            int emblems = getEmblemCount();
             baseScore += emblems * scoreMultiplier;
             if (cathedral && complete) {
                 return (getSize() + emblems) * CATHEDRAL_MULTIPLIER;
@@ -100,6 +113,9 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
     }
 
     private boolean checkNeighbor(GridSpot startingTile, GridSpot neighbor, GridDirection direction) {
+        if (neighbor.getTile().isAbbey()) {
+            return true; // the abbey closes the side but is not part of the feature
+        }
         GridDirection oppositeDirection = direction.opposite();
         if (!neighbor.isIndirectlyTaggedBy(oppositeDirection, this)) { // if neighbor not visited yet
             startingTile.setTag(direction, this);

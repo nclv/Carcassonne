@@ -6,6 +6,7 @@ import java.awt.event.MouseEvent;
 import javax.swing.SwingUtilities;
 
 import carcassonne.control.ControllerFacade;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.grid.GridDirection;
 
 /**
@@ -39,8 +40,21 @@ public class PlacementButtonMouseAdapter extends MouseAdapter {
     @Override
     public void mouseClicked(MouseEvent event) {
         if (button.isHackyEnabled() && SwingUtilities.isLeftMouseButton(event)) {
-            controller.requestMeeplePlacement(direction, event.isShiftDown());
+            controller.requestMeeplePlacement(direction, kindOf(event));
         }
+    }
+
+    /**
+     * Determines which meeple a click places: the barn with control and shift, the mayor with control, the large meeple
+     * with shift, otherwise a standard meeple.
+     * @param event is the click.
+     * @return the kind of the meeple.
+     */
+    public static MeepleKind kindOf(MouseEvent event) {
+        if (event.isControlDown()) {
+            return event.isShiftDown() ? MeepleKind.BARN : MeepleKind.MAYOR;
+        }
+        return event.isShiftDown() ? MeepleKind.LARGE : MeepleKind.STANDARD;
     }
 
 }

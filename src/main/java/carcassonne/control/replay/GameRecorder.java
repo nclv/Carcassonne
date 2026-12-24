@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import carcassonne.control.replay.GameRecord.Drop;
 import carcassonne.control.replay.GameRecord.Move;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileRotation;
@@ -49,11 +50,11 @@ public class GameRecorder {
     /**
      * Reports the meeple that was placed on the tile of the current move.
      * @param position is the position of the meeple on the tile.
-     * @param large is true if it is the large meeple.
+     * @param kind is the kind of the meeple.
      */
-    public synchronized void meeplePlaced(GridDirection position, boolean large) {
+    public synchronized void meeplePlaced(GridDirection position, MeepleKind kind) {
         if (pendingMove != null) {
-            pendingMove = new Move(pendingMove.tile(), pendingMove.rotation(), pendingMove.x(), pendingMove.y(), position, large);
+            pendingMove = new Move(pendingMove.tile(), pendingMove.rotation(), pendingMove.x(), pendingMove.y(), position, kind);
         }
     }
 

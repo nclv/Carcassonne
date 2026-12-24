@@ -2,6 +2,7 @@ package carcassonne.control;
 
 import java.nio.file.Path;
 
+import carcassonne.model.MeepleKind;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.RotationDirection;
 import carcassonne.settings.GameSettings;
@@ -23,15 +24,24 @@ public interface ControllerFacade {
      * @param position is the position on the tile where the meeple is to be placed.
      */
     default void requestMeeplePlacement(GridDirection position) {
-        requestMeeplePlacement(position, false);
+        requestMeeplePlacement(position, MeepleKind.STANDARD);
+    }
+
+    /**
+     * Requests to place a standard or the large meeple on the current selected tile.
+     * @param position is the position on the tile where the meeple is to be placed.
+     * @param large is true to place the large meeple instead of a standard meeple.
+     */
+    default void requestMeeplePlacement(GridDirection position, boolean large) {
+        requestMeeplePlacement(position, large ? MeepleKind.LARGE : MeepleKind.STANDARD);
     }
 
     /**
      * Requests to place a meeple on the current selected tile.
      * @param position is the position on the tile where the meeple is to be placed.
-     * @param large is true to place the large meeple instead of a standard meeple.
+     * @param kind is the kind of the meeple.
      */
-    void requestMeeplePlacement(GridDirection position, boolean large);
+    void requestMeeplePlacement(GridDirection position, MeepleKind kind);
 
     /**
      * Requests to start a new round.
