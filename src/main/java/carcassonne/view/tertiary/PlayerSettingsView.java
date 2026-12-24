@@ -31,6 +31,7 @@ import carcassonne.view.NotifiableView;
 import carcassonne.view.menubar.Scoreboard;
 import carcassonne.view.util.FixedSizeLabel;
 import carcassonne.view.util.MouseClickListener;
+import carcassonne.view.util.RoundedPanel;
 import carcassonne.view.util.SwingColors;
 import carcassonne.view.util.TextScale;
 
@@ -45,7 +46,8 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final long serialVersionUID = -4633728570151183720L;
 
     // UI LAYOUT:
-    private static final int PADDING = 5;
+    private static final int PADDING = 8;
+    private static final int CARD_PADDING = 2;
     private static final int PLAYER_LABEL_WIDTH = 75;
     private static final int PLAYER_LABEL_POSITION = 1;
     private static final int BUTTON_HORIZONTAL_STRUT = 81; // leaves room for the difficulty dropdown and keeps the dialog width on macOS!
@@ -127,7 +129,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
 
     private void buildPanels() {
         JPanel mainPanel = new JPanel();
-        mainPanel.setBackground(Color.GRAY);
+        mainPanel.setBackground(Color.LIGHT_GRAY);
         mainPanel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         BoxLayout layout = new BoxLayout(mainPanel, BoxLayout.Y_AXIS);
         mainPanel.setLayout(layout);
@@ -193,10 +195,9 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     }
 
     private JPanel createBasicPanel() {
-        JPanel panel = new JPanel();
+        JPanel panel = new RoundedPanel();
         panel.setLayout(new FlowLayout(FlowLayout.LEFT));
-        panel.setBackground(Color.LIGHT_GRAY);
-        panel.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2));
+        panel.setBorder(BorderFactory.createEmptyBorder(CARD_PADDING, CARD_PADDING, CARD_PADDING, CARD_PADDING));
         return panel;
     }
 

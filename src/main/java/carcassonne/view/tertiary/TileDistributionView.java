@@ -4,9 +4,11 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GraphicsEnvironment;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -64,7 +66,8 @@ public class TileDistributionView extends JDialog {
     private static final int GRID_WIDTH = 11;
     private static final int SCROLL_STEP = 24;
     private static final int SCREEN_SHARE_PERCENT = 90;
-    private static final int PADDING = 5;
+    private static final int PADDING = 3;
+    private static final int ROW_GAP = 16;
     private static final int MAX_MULTIPLIER = 6;
 
     private final TileDistribution distribution;
@@ -137,8 +140,7 @@ public class TileDistributionView extends JDialog {
         GridBagConstraints constraints = createInitialConstraints();
         addExpansionPanel(controlPanel, constraints);
         addMultiplierPanel(controlPanel, constraints);
-        addPresetControls(controlPanel, constraints);
-        addActionButtons(controlPanel, constraints);
+        addPresetAndActionRow(controlPanel, constraints);
 
         getContentPane().add(scrollPane, BorderLayout.CENTER);
         getContentPane().add(controlPanel, BorderLayout.SOUTH);
@@ -147,9 +149,10 @@ public class TileDistributionView extends JDialog {
 
     private JPanel createMainPanel() {
         JPanel panel = new JPanel();
-        panel.setBackground(Color.GRAY);
+        panel.setBackground(Color.LIGHT_GRAY);
         panel.setLayout(new GridBagLayout());
-        setBackground(Color.GRAY);
+        panel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+        setBackground(Color.LIGHT_GRAY);
         return panel;
     }
 
@@ -160,6 +163,7 @@ public class TileDistributionView extends JDialog {
         constraints.gridy = 0;
         constraints.weightx = 1;
         constraints.weighty = 1;
+        constraints.insets = new Insets(PADDING, PADDING, PADDING, PADDING);
         return constraints;
     }
 
@@ -273,38 +277,30 @@ public class TileDistributionView extends JDialog {
     }
 
     private void addMultiplierPanel(JPanel mainPanel, GridBagConstraints constraints) {
-        constraints.gridwidth = 6;
+        constraints.gridx = 0;
+        constraints.gridwidth = GRID_WIDTH;
         constraints.fill = GridBagConstraints.HORIZONTAL;
         mainPanel.add(buildMultiplierPanel(), constraints);
+        constraints.gridy++;
     }
 
-    private void addPresetControls(JPanel mainPanel, GridBagConstraints constraints) {
-        constraints.gridwidth = 1;
-        constraints.gridx = 6;
-        constraints.fill = GridBagConstraints.NONE;
-        mainPanel.add(createPresetLabel(), constraints);
-
-        constraints.gridwidth = 2;
-        constraints.gridx = 7;
+    // a row of its own, so that the controls keep their size when the text is large or the language is long
+    private void addPresetAndActionRow(JPanel mainPanel, GridBagConstraints constraints) {
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER, TextScale.scaled(ROW_GAP), 0));
+        row.setOpaque(false);
+        row.add(createPresetLabel());
+        row.add(createPresetDropdown());
+        createActionButtons().forEach(row::add);
+        constraints.gridx = 0;
+        constraints.gridwidth = GRID_WIDTH;
         constraints.fill = GridBagConstraints.HORIZONTAL;
-        mainPanel.add(createPresetDropdown(), constraints);
-    }
-
-    private void addActionButtons(JPanel mainPanel, GridBagConstraints constraints) {
-        constraints.gridwidth = 1;
-        constraints.gridx = 9;
-        constraints.fill = GridBagConstraints.NONE;
-
-        for (JButton button : createActionButtons()) {
-            mainPanel.add(button, constraints);
-            constraints.gridx++;
-        }
+        mainPanel.add(row, constraints);
     }
 
     private JPanel buildMultiplierPanel() {
         JPanel panel = new JPanel();
-        panel.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2));
-        panel.setBackground(Color.LIGHT_GRAY);
+        panel.setOpaque(false);
+        panel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         panel.add(new JLabel(MULTIPLIER_LABEL));
 
         ButtonGroup buttonGroup = new ButtonGroup();
@@ -336,7 +332,6 @@ public class TileDistributionView extends JDialog {
 
     private JLabel createPresetLabel() {
         JLabel label = new JLabel(PRESETS_LABEL);
-        label.setForeground(Color.WHITE);
         label.setFont(label.getFont().deriveFont(java.awt.Font.BOLD));
         label.setVerticalAlignment(javax.swing.SwingConstants.CENTER);
         return label;

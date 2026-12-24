@@ -27,6 +27,7 @@ import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.TileDistributionPreset;
 import carcassonne.model.tile.TileType;
+import carcassonne.settings.PlayerColorPreset;
 
 /**
  * Tests that the English and French texts match and that every text the code asks for exists.
@@ -96,6 +97,9 @@ class MessagesTest {
         }
         for (TileDistributionPreset preset : TileDistributionPreset.values()) {
             assertTrue(!preset.getName().isBlank());
+        }
+        for (PlayerColorPreset preset : PlayerColorPreset.values()) {
+            assertTrue(Messages.has("color." + preset.name()), preset.name());
         }
     }
 
