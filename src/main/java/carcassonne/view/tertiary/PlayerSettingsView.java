@@ -71,6 +71,8 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final String ENCLAVE_TOOL_TIP = Messages.get("settings.enclave.tip");
     private static final String SCORE_SPLITTING = SPACE + Messages.get("settings.split");
     private static final String SCORE_SPLITTING_TOOL_TIP = Messages.get("settings.split.tip");
+    private static final String KING_AND_ROBBER = SPACE + Messages.get("settings.kingAndRobber");
+    private static final String KING_AND_ROBBER_TOOL_TIP = Messages.get("settings.kingAndRobber.tip");
     private static final String HAND_ONE_KEY = "settings.hand.one";
     private static final String HAND_MANY_KEY = "settings.hand.many";
     private static final String CUSTOMIZE = Messages.get("settings.customize");
@@ -133,6 +135,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         addWithBox(mainPanel, createAIMoveDelayPanel());
         addWithBox(mainPanel, createPlacementRulePanel());
         addWithBox(mainPanel, createScoreSplittingPanel());
+        addWithBox(mainPanel, createKingAndRobberPanel());
         addWithBox(mainPanel, createDualPanel());
         mainPanel.add(createCloseButton());
         getContentPane().add(mainPanel);
@@ -235,6 +238,16 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         JCheckBox checkBox = new JCheckBox();
         checkBox.setSelected(settings.isAllowingEnclaves());
         checkBox.addActionListener(_ -> settings.setAllowEnclaves(checkBox.isSelected()));
+        panel.add(checkBox);
+        return panel;
+    }
+
+    private JPanel createKingAndRobberPanel() {
+        JPanel panel = createBasicPanel(KING_AND_ROBBER);
+        panel.setToolTipText(KING_AND_ROBBER_TOOL_TIP);
+        JCheckBox checkBox = new JCheckBox();
+        checkBox.setSelected(settings.isKingAndRobber());
+        checkBox.addActionListener(_ -> settings.setKingAndRobber(checkBox.isSelected()));
         panel.add(checkBox);
         return panel;
     }

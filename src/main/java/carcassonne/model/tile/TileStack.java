@@ -1,12 +1,15 @@
 package carcassonne.model.tile;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
+
+import carcassonne.model.terrain.TerrainType;
 
 /**
  * The stack of tiles for a game.
@@ -45,6 +48,14 @@ public class TileStack {
         Random random = sortingSeed == null ? new Random() : new Random(sortingSeed);
         rotateRandomly(random);
         Collections.shuffle(tiles, random);
+        tiles.sort(Comparator.comparingInt(TileStack::phase)); // the river comes first and ends with its lake, stable after the shuffle
+    }
+
+    private static int phase(Tile tile) {
+        if (!tile.getType().containsTerrain(TerrainType.RIVER)) {
+            return 2;
+        }
+        return tile.getType() == TileType.RiverLake ? 1 : 0;
     }
 
     /**
@@ -101,6 +112,9 @@ public class TileStack {
 
     private void fillStack(TileDistribution distribution) {
         for (TileType tileType : TileType.validTiles()) {
+            if (tileType == TileType.RiverSpring) {
+                continue; // the spring is the first tile of the grid
+            }
             int amount = distribution.getQuantity(tileType) * multiplier;
             for (int i = 0; i < amount; i++) {
                 tiles.add(new Tile(tileType));

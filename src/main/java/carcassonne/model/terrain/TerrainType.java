@@ -14,6 +14,7 @@ public enum TerrainType {
     ROAD,
     MONASTERY,
     FIELDS,
+    RIVER,
     OTHER;
 
     /**

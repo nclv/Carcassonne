@@ -24,6 +24,7 @@ public class Round {
     private final int playerCount;
     private final TileStack tileStack;
     private final boolean[] handBackAtNextTurn = new boolean[GameSettings.MAXIMAL_PLAYERS];
+    private final KingAndRobber kingAndRobber = new KingAndRobber();
 
     /**
      * Simple constructor that creates the grid, the tile stack and the players.
@@ -37,6 +38,14 @@ public class Round {
         this.playerCount = playerCount;
         this.tileStack = tileStack;
         createPlayers(settings);
+    }
+
+    /**
+     * Getter for the King and Robber tokens of the round, which only matter if the settings include them.
+     * @return the tokens.
+     */
+    public KingAndRobber getKingAndRobber() {
+        return kingAndRobber;
     }
 
     /**

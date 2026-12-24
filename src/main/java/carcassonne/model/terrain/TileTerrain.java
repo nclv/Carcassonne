@@ -119,7 +119,7 @@ public class TileTerrain {
     private void createMeepleSpots() {
         meepleSpots = new HashSet<>();
         for (GridDirection position : GridDirection.values()) { // for every spot
-            if (terrain.get(position) != TerrainType.OTHER) { // if not checked
+            if (terrain.get(position) != TerrainType.OTHER && terrain.get(position) != TerrainType.RIVER) { // if not checked
                 createMeepleSpot(position);
             }
         }
@@ -241,7 +241,8 @@ public class TileTerrain {
      * terrain street and is connected to at least two other sides.
      */
     private boolean hasPassingStreet() {
-        return terrain.get(CENTER) == TerrainType.ROAD
+        TerrainType middle = terrain.get(CENTER);
+        return (middle == TerrainType.ROAD || middle == TerrainType.RIVER)
                 && GridDirection.tilePositions().stream().filter(it -> isDirectConnected(CENTER, it)).count() > 2;
     }
 

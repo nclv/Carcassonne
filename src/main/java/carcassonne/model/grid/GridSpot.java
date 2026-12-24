@@ -83,7 +83,7 @@ public class GridSpot {
             case MONASTERY -> new MonasteryPattern(this);
             case FIELDS -> new FieldsPattern(this, position);
             case CASTLE, ROAD -> new CastleAndRoadPattern(this, position, terrain);
-            case OTHER -> throw new IllegalArgumentException("No pattern on this position!");
+            case OTHER, RIVER -> throw new IllegalArgumentException("No pattern on this position!");
         };
         pattern.removeTileTags();
         return pattern;
@@ -202,7 +202,9 @@ public class GridSpot {
                 }
             }
         }
-        return neighborCount > 0; // can be placed beneath another tile.
+        return neighborCount > 0 && (!tile.getType().containsTerrain(TerrainType.RIVER) || grid.isRiverPlaceable(this, tile)); // can be placed
+                                                                                                                               // beneath another
+                                                                                                                               // tile.
     }
 
     /**

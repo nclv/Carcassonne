@@ -201,6 +201,9 @@ public final class EventDecoder {
         }
         Tile tile;
         if (spot == requireGrid().getFoundation()) {
+            if (spot.getTile().getType() != type) {
+                spot.forcePlacement(new Tile(type)); // the host started with another tile, such as the spring of the river
+            }
             tile = spot.getTile(); // the grid places the start tile itself
         } else {
             tile = new Tile(type);

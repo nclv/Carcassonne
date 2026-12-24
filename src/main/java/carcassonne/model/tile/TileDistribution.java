@@ -24,6 +24,15 @@ public class TileDistribution {
     }
 
     /**
+     * Returns the type of the first tile of the grid: the spring if the river is in the game, otherwise the wall tile with
+     * a road.
+     * @return the type of the first tile.
+     */
+    public TileType getFoundationType() {
+        return getQuantity(TileType.RiverSpring) > 0 ? TileType.RiverSpring : TileType.CastleWallRoad;
+    }
+
+    /**
      * Gives information about the quantity of a tile type in this distribution.
      * @param tileType is the specific tile type.
      * @return number of tiles for this type.

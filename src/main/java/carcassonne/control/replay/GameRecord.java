@@ -27,6 +27,7 @@ import carcassonne.settings.GameSettings;
  * @param allowEnclaves is the enclave rule.
  * @param allowFortifying is the fortifying rule.
  * @param splitPatternScore is the rule that splits the points of a pattern between its owners.
+ * @param kingAndRobber is true if the King and Robber tokens are in the game.
  * @param meepleRules tells for each basic terrain whether meeples can be placed on it.
  * @param tileQuantities are the tile amounts that differ from the default distribution.
  * @param decisions are the moves and the dropped tiles in the order they were made.
@@ -34,7 +35,7 @@ import carcassonne.settings.GameSettings;
  * @param aborted is true if the game was aborted instead of finished.
  */
 public record GameRecord(int playerCount, int gridWidth, int gridHeight, int tilesPerPlayer, int stackSizeMultiplier, long tileStackSeed,
-        boolean allowEnclaves, boolean allowFortifying, boolean splitPatternScore, Map<TerrainType, Boolean> meepleRules,
+        boolean allowEnclaves, boolean allowFortifying, boolean splitPatternScore, boolean kingAndRobber, Map<TerrainType, Boolean> meepleRules,
         Map<TileType, Integer> tileQuantities, List<Decision> decisions, List<Integer> scores, boolean aborted) {
 
     /**
@@ -112,7 +113,7 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
         }
         return new GameRecord(playerCount, settings.getGridWidth(), settings.getGridHeight(), settings.getTilesPerPlayer(),
                 settings.getStackSizeMultiplier(), seed, settings.isAllowingEnclaves(), settings.isAllowingFortifying(),
-                settings.getSplitPatternScore(), meepleRules, tileQuantities, List.of(), List.of(), false);
+                settings.getSplitPatternScore(), settings.isKingAndRobber(), meepleRules, tileQuantities, List.of(), List.of(), false);
     }
 
     /**
@@ -122,7 +123,7 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
      */
     public GameRecord withDecisions(List<Decision> newDecisions) {
         return new GameRecord(playerCount, gridWidth, gridHeight, tilesPerPlayer, stackSizeMultiplier, tileStackSeed, allowEnclaves, allowFortifying,
-                splitPatternScore, meepleRules, tileQuantities, newDecisions, scores, aborted);
+                splitPatternScore, kingAndRobber, meepleRules, tileQuantities, newDecisions, scores, aborted);
     }
 
     /**
@@ -133,7 +134,7 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
      */
     public GameRecord withResult(List<Integer> newScores, boolean wasAborted) {
         return new GameRecord(playerCount, gridWidth, gridHeight, tilesPerPlayer, stackSizeMultiplier, tileStackSeed, allowEnclaves, allowFortifying,
-                splitPatternScore, meepleRules, tileQuantities, decisions, newScores, wasAborted);
+                splitPatternScore, kingAndRobber, meepleRules, tileQuantities, decisions, newScores, wasAborted);
     }
 
     /**
@@ -148,7 +149,11 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
         text.append("hand ").append(tilesPerPlayer).append('\n');
         text.append("stack ").append(stackSizeMultiplier).append(' ').append(tileStackSeed).append('\n');
         text.append("rules enclaves=").append(allowEnclaves).append(" fortifying=").append(allowFortifying).append(" split=")
-                .append(splitPatternScore).append('\n');
+                .append(splitPatternScore);
+        if (kingAndRobber) {
+            text.append(" kingrobber=true");
+        }
+        text.append('\n');
         text.append("meeples");
         for (TerrainType type : TerrainType.basicTerrain()) {
             text.append(' ').append(type).append('=').append(meepleRules.get(type));
@@ -217,7 +222,8 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
             return new GameRecord(Integer.parseInt(required(fields, "players")[1]), Integer.parseInt(grid[1]), Integer.parseInt(grid[2]),
                     Integer.parseInt(required(fields, "hand")[1]), Integer.parseInt(stack[1]), Long.parseLong(stack[2]),
                     Boolean.parseBoolean(rules.get("enclaves")), Boolean.parseBoolean(rules.get("fortifying")),
-                    Boolean.parseBoolean(rules.get("split")), meepleRules, tileQuantities, decisions, scores, aborted);
+                    Boolean.parseBoolean(rules.get("split")), Boolean.parseBoolean(rules.get("kingrobber")), meepleRules, tileQuantities, decisions,
+                    scores, aborted);
         } catch (RuntimeException exception) {
             throw new IllegalArgumentException("Invalid replay settings: " + exception.getMessage(), exception);
         }

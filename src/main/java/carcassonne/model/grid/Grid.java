@@ -22,7 +22,6 @@ import carcassonne.settings.GameSettings;
  * @author Timur Saglam
  */
 public class Grid {
-    private static final TileType FOUNDATION_TYPE = TileType.CastleWallRoad;
     private final int width;
     private final int height;
     private final GridSpot[][] spots;
@@ -30,12 +29,23 @@ public class Grid {
     private final boolean allowEnclaves;
 
     /**
-     * Basic constructor
+     * Basic constructor, the first tile is the default one.
      * @param width is the grid width.
      * @param height is the grid height.
      * @param allowEnclaves determines if it is legal to enclose free spots.
      */
     public Grid(int width, int height, boolean allowEnclaves) {
+        this(width, height, allowEnclaves, TileType.CastleWallRoad);
+    }
+
+    /**
+     * Constructor with a specific first tile.
+     * @param width is the grid width.
+     * @param height is the grid height.
+     * @param allowEnclaves determines if it is legal to enclose free spots.
+     * @param foundationType is the type of the first tile in the middle of the grid.
+     */
+    public Grid(int width, int height, boolean allowEnclaves, TileType foundationType) {
         this.width = width;
         this.height = height;
         this.allowEnclaves = allowEnclaves;
@@ -45,7 +55,40 @@ public class Grid {
                 spots[x][y] = new GridSpot(this, x, y);
             }
         }
-        placeFoundation(FOUNDATION_TYPE);
+        placeFoundation(foundationType);
+    }
+
+    /**
+     * Checks whether a river tile can continue the river on a spot: a river end of the tile has to meet a river, and the
+     * river must not turn back against the direction it started in, which would be a U-turn.
+     * @param spot is the free spot.
+     * @param tile is the river tile.
+     * @return true if the tile can continue the river.
+     */
+    boolean isRiverPlaceable(GridSpot spot, Tile tile) {
+        GridDirection forbiddenExit = foundation.getTile().getType() == TileType.RiverSpring ? forbiddenRiverExit() : null;
+        boolean connected = false;
+        for (GridDirection direction : GridDirection.directNeighbors()) {
+            if (tile.getTerrain(direction) != TerrainType.RIVER) {
+                continue;
+            }
+            if (getNeighbor(spot, direction) != null) {
+                connected = true; // the terrain of the neighbor is the same, so it is a river
+            } else if (direction == forbiddenExit) {
+                return false; // the river would flow back towards its spring
+            }
+        }
+        return connected;
+    }
+
+    // the side that points against the direction the river starts in, which is the side opposite to the spring's river end
+    private GridDirection forbiddenRiverExit() {
+        for (GridDirection direction : GridDirection.directNeighbors()) {
+            if (foundation.getTile().getTerrain(direction) == TerrainType.RIVER) {
+                return direction.opposite();
+            }
+        }
+        return null;
     }
 
     /**

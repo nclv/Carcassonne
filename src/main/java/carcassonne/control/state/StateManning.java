@@ -1,5 +1,8 @@
 package carcassonne.control.state;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import carcassonne.control.GameUserInterface;
 import carcassonne.control.MessageType;
 import carcassonne.model.Meeple;
@@ -107,8 +110,10 @@ public class StateManning extends AbstractGameState {
     // gives the players the points they earned.
     private void processGridPatterns() {
         Tile tile = getSelectedTile();
+        List<GridPattern> completed = new ArrayList<>();
         for (GridPattern pattern : grid.getModifiedPatterns(tile.getGridSpot())) {
             if (pattern.isComplete()) {
+                completed.add(pattern);
                 for (Meeple meeple : pattern.getMeepleList()) {
                     GridSpot spot = meeple.getLocation();
                     userInterface.removeMeeple(spot.getX(), spot.getY());
@@ -116,6 +121,9 @@ public class StateManning extends AbstractGameState {
                 pattern.disburse(settings.getSplitPatternScore());
                 updateScores();
             }
+        }
+        if (settings.isKingAndRobber()) {
+            round.getKingAndRobber().patternsCompleted(completed, round.getActivePlayer());
         }
     }
 

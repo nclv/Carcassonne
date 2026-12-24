@@ -227,7 +227,8 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
      * @param playerCount is the specific number of players.
      */
     protected void startNewRound(int playerCount) {
-        Grid newGrid = new Grid(settings.getGridWidth(), settings.getGridHeight(), settings.isAllowingEnclaves());
+        Grid newGrid = new Grid(settings.getGridWidth(), settings.getGridHeight(), settings.isAllowingEnclaves(),
+                settings.getTileDistribution().getFoundationType());
         long seed = settings.getTileStackSeed().orElseGet(() -> new Random().nextLong()); // always known, so the game can be replayed
         TileStack newTileStack = new TileStack(settings.getTileDistribution(), settings.getStackSizeMultiplier(), seed);
         getRecorder().startRound(settings, playerCount, seed);

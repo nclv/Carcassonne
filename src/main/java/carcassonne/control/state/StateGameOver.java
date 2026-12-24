@@ -1,5 +1,6 @@
 package carcassonne.control.state;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import carcassonne.control.GameUserInterface;
@@ -57,9 +58,13 @@ public class StateGameOver extends AbstractGameState {
     @Override
     protected void entry() {
         System.out.println("FINAL PATTERNS:"); // TODO (LOW) [PRINT] remove debug output
-        for (GridPattern pattern : grid.getAllPatterns()) {
+        List<GridPattern> patterns = grid.getAllPatterns();
+        for (GridPattern pattern : patterns) {
             System.out.println(pattern); // TODO (LOW) [PRINT] remove debug output
             pattern.forceDisburse(settings.getSplitPatternScore());
+        }
+        if (settings.isKingAndRobber()) {
+            round.getKingAndRobber().scoreEnd(patterns);
         }
         updateScores();
         updateStackSize();

@@ -73,6 +73,18 @@ public enum TileDistributionPreset {
         Expansion.INNS_AND_CATHEDRALS.addTo(it);
     }),
 
+    OFFICIAL_RIVER("preset.officialRiver", it -> {
+        OFFICIAL.applyTo(it);
+        Expansion.RIVER.addTo(it);
+    }),
+
+    OFFICIAL_ALL("preset.officialAll", it -> {
+        OFFICIAL.applyTo(it);
+        for (Expansion expansion : Expansion.values()) {
+            expansion.addTo(it);
+        }
+    }),
+
     CASTLE_HEAVY("preset.castleHeavy", it -> {
         for (TileType type : TileType.enabledTiles()) {
             if (type.containsTerrain(TerrainType.CASTLE)) {

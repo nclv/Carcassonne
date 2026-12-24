@@ -138,6 +138,7 @@ public final class GridPrinter {
             case ROAD -> '♟';
             case FIELDS -> '♞';
             case OTHER -> '?';
+            case RIVER -> '~';
         };
     }
 
@@ -151,6 +152,7 @@ public final class GridPrinter {
             case CASTLE -> new Color(184, 158, 122);
             case ROAD -> new Color(200, 200, 200);
             case OTHER -> new Color(100, 100, 100);
+            case RIVER -> new Color(110, 140, 200);
             case FIELDS -> new Color(106, 140, 52);
         };
     }

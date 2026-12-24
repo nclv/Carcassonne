@@ -20,7 +20,15 @@ public enum Expansion {
                     Map.entry(TileType.CastleWallEntry, 1), Map.entry(TileType.CastleEdgeEntry, 1), Map.entry(TileType.CastleTubeEntriesPennant, 1),
                     Map.entry(TileType.CastleEdgeEntryInn, 1), Map.entry(TileType.CastleWallCurveInn, 1),
                     Map.entry(TileType.CastleEdgeRoadInnPennant, 1), Map.entry(TileType.RoadJunctionSmallInn, 1), Map.entry(TileType.RoadInn, 1),
-                    Map.entry(TileType.RoadCurveInn, 1)));
+                    Map.entry(TileType.RoadCurveInn, 1))),
+    // The wall tile with a road, which starts a game without the river, goes onto the stack because the spring starts
+    // instead.
+    RIVER(
+            "expansion.river",
+            Map.ofEntries(Map.entry(TileType.RiverSpring, 1), Map.entry(TileType.RiverLake, 1), Map.entry(TileType.RiverCastles, 1),
+                    Map.entry(TileType.RiverCastleRoad, 1), Map.entry(TileType.RiverMonasteryRoad, 1), Map.entry(TileType.RiverRoadCross, 1),
+                    Map.entry(TileType.RiverStraight, 2), Map.entry(TileType.RiverCastleCurve, 1), Map.entry(TileType.RiverRoadCurve, 1),
+                    Map.entry(TileType.RiverCurve, 2), Map.entry(TileType.CastleWallRoad, 1)));
 
     private final String nameKey;
     private final Map<TileType, Integer> tiles;

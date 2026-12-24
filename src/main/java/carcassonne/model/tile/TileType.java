@@ -4,6 +4,7 @@ import static carcassonne.model.terrain.TerrainType.CASTLE;
 import static carcassonne.model.terrain.TerrainType.FIELDS;
 import static carcassonne.model.terrain.TerrainType.MONASTERY;
 import static carcassonne.model.terrain.TerrainType.OTHER;
+import static carcassonne.model.terrain.TerrainType.RIVER;
 import static carcassonne.model.terrain.TerrainType.ROAD;
 import static carcassonne.model.tile.TileMark.CATHEDRAL;
 import static carcassonne.model.tile.TileMark.INN;
@@ -82,7 +83,19 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     CastleEdgeRoadInnPennant(0, true, Set.of(INN, PRINTED_EMBLEM), CASTLE, ROAD, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
     RoadJunctionSmallInn(0, false, Set.of(INN), FIELDS, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
     RoadInn(0, false, Set.of(INN), FIELDS, ROAD, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
-    RoadCurveInn(0, false, Set.of(INN), FIELDS, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD);
+    RoadCurveInn(0, false, Set.of(INN), FIELDS, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+
+    // River tiles. The spring is the first tile of the grid and not part of the stack, the lake ends the river.
+    RiverSpring(0, false, Set.of(), FIELDS, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS),
+    RiverLake(0, false, Set.of(), FIELDS, FIELDS, FIELDS, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS),
+    RiverCastles(0, false, Set.of(), CASTLE, RIVER, CASTLE, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, RIVER),
+    RiverCastleRoad(0, false, Set.of(), CASTLE, RIVER, ROAD, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    RiverMonasteryRoad(0, false, Set.of(), FIELDS, RIVER, ROAD, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, MONASTERY),
+    RiverRoadCross(0, false, Set.of(), RIVER, ROAD, RIVER, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    RiverStraight(0, false, Set.of(), FIELDS, RIVER, FIELDS, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, RIVER),
+    RiverCastleCurve(0, false, Set.of(), CASTLE, RIVER, RIVER, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, RIVER),
+    RiverRoadCurve(0, false, Set.of(), ROAD, ROAD, RIVER, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    RiverCurve(0, false, Set.of(), FIELDS, FIELDS, RIVER, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, RIVER);
 
     private final TerrainType[] terrain;
     private final int amount;

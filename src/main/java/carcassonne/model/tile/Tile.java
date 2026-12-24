@@ -199,7 +199,7 @@ public class Tile {
         if (isPlaced()) { // placing meeples on tiles that are not placed is not possible
             if (terrainType == TerrainType.MONASTERY) {
                 placeable = true; // you can always place on a monastery
-            } else if (terrainType != TerrainType.OTHER) {
+            } else if (terrainType != TerrainType.OTHER && terrainType != TerrainType.RIVER) {
                 placeable = getGridSpot().createPattern(position).allowsPlacingMeeple(player, settings);
             }
         }

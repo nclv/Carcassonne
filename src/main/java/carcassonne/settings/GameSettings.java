@@ -66,6 +66,7 @@ public class GameSettings {
     private int tilesPerPlayer;
     private final Map<TerrainType, Boolean> meepleRules;
     private boolean splitPatternScore;
+    private boolean kingAndRobber;
 
     // OTHER/INTERNAL
     private boolean gridSizeChanged;
@@ -215,6 +216,22 @@ public class GameSettings {
      */
     public boolean isAllowingEnclaves() {
         return allowEnclaves;
+    }
+
+    /**
+     * Determines if the King and Robber tokens are in the game.
+     * @return true if they are.
+     */
+    public boolean isKingAndRobber() {
+        return kingAndRobber;
+    }
+
+    /**
+     * Changes whether the King and Robber tokens are in the game.
+     * @param kingAndRobber is true to play with the tokens.
+     */
+    public void setKingAndRobber(boolean kingAndRobber) {
+        this.kingAndRobber = kingAndRobber;
     }
 
     /**
@@ -409,6 +426,7 @@ public class GameSettings {
      * @return the path as a String.
      */
     public static String getMeeplePath(TerrainType type, boolean isTemplate) { // TODO (MEDIUM) [UTILS] move to image loading utility class?
-        return MEEPLE_PATH + type.toString().toLowerCase(Locale.UK) + (isTemplate ? TEMPLATE : EMPTY) + PNG;
+        TerrainType meepleTerrain = type == TerrainType.RIVER ? TerrainType.OTHER : type; // nothing can be placed on a river
+        return MEEPLE_PATH + meepleTerrain.toString().toLowerCase(Locale.UK) + (isTemplate ? TEMPLATE : EMPTY) + PNG;
     }
 }
