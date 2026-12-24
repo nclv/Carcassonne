@@ -45,12 +45,15 @@ public class PlacementButtonMouseAdapter extends MouseAdapter {
     }
 
     /**
-     * Determines which meeple a click places: the barn with control and shift, the mayor with control, the large meeple
-     * with shift, otherwise a standard meeple.
+     * Determines which meeple a click places: the barn with control and shift, the mayor with control, the wagon with alt,
+     * the large meeple with shift, otherwise a standard meeple.
      * @param event is the click.
      * @return the kind of the meeple.
      */
     public static MeepleKind kindOf(MouseEvent event) {
+        if (event.isAltDown()) {
+            return MeepleKind.WAGON;
+        }
         if (event.isControlDown()) {
             return event.isShiftDown() ? MeepleKind.BARN : MeepleKind.MAYOR;
         }

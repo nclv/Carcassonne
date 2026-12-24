@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import carcassonne.control.replay.GameRecord;
 import carcassonne.control.state.AbstractGameState;
 import carcassonne.control.state.StateExposingStateMachine;
 import carcassonne.control.state.StateGameOver;
@@ -201,6 +202,14 @@ public class TestGame {
      */
     public AbstractGameState state() {
         return stateMachine.getCurrentState();
+    }
+
+    /**
+     * Returns the record of the current round.
+     * @return the record of the decisions so far.
+     */
+    public GameRecord getRecord() {
+        return stateMachine.getRecorder().getRecord().orElseThrow();
     }
 
     private Tile createTile(TileType type, TileRotation rotation) {

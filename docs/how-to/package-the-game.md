@@ -10,7 +10,7 @@ It needs JDK 25 (with `jlink` and `jpackage`) and the hardened Maven launcher. T
 
 ## What the script does
 
-1. Reads the version from `pom.xml` and builds `target\carcassonne-<version>.jar` with `-DskipTests package` if it is missing. Run the tests separately.
+1. Reads the version from `pom.xml` and builds `target\carcassonne-<version>.jar` with `-DskipTests package`, so the package has the current source. Run the tests separately.
 2. Copies the jar and the two splash images into a fresh `dist\work-<time>` folder. The splash images are copied because the launcher starts the main class and ignores the manifest's splash entry.
 3. `jdeps` finds the Java modules the jar needs (`java.base`, `java.desktop`) and `jlink` builds a minimal runtime from them.
 4. `jpackage --type app-image` creates the folder with `Carcassonne.exe`, the icon, the runtime and the options `-splash:$APPDIR/splash.png` and `-XX:MaxRAMPercentage=50`.

@@ -8,10 +8,12 @@ import java.util.Optional;
 import carcassonne.control.replay.GameRecord.Decision;
 import carcassonne.control.replay.GameRecord.Drop;
 import carcassonne.control.replay.GameRecord.Move;
+import carcassonne.control.replay.GameRecord.Wagon;
 import carcassonne.model.Player;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.Grid;
+import carcassonne.model.grid.WagonTarget;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileRotation;
 import carcassonne.model.tile.TileStack;
@@ -76,6 +78,15 @@ public class ReplayAI implements ArtificialIntelligence {
                     .orElseThrow(() -> new IllegalStateException("Recorded drop of " + drop.tile() + " but the hand has " + tiles));
         }
         throw new IllegalStateException("A tile is dropped but the record has " + peek().toLine());
+    }
+
+    @Override
+    public Optional<WagonTarget> chooseWagonTarget(Player player, Grid grid, List<WagonTarget> targets) {
+        if (peek() instanceof Wagon wagon) {
+            next++;
+            return Optional.ofNullable(wagon.target());
+        }
+        throw new IllegalStateException("A wagon moves but the record has " + peek().toLine());
     }
 
     private Decision peek() {

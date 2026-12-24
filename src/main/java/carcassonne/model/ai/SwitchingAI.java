@@ -1,10 +1,12 @@
 package carcassonne.model.ai;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import carcassonne.model.Player;
 import carcassonne.model.grid.Grid;
+import carcassonne.model.grid.WagonTarget;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileStack;
 
@@ -53,5 +55,10 @@ public class SwitchingAI implements ArtificialIntelligence {
     @Override
     public Tile chooseTileToDrop(Collection<Tile> tiles) {
         return current.chooseTileToDrop(tiles);
+    }
+
+    @Override
+    public Optional<WagonTarget> chooseWagonTarget(Player player, Grid grid, List<WagonTarget> targets) {
+        return current.chooseWagonTarget(player, grid, targets);
     }
 }

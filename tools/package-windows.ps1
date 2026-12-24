@@ -19,11 +19,9 @@ $version = [regex]::Match($pomText, '<artifactId>carcassonne</artifactId>\s*<ver
 if (-not $version) { throw 'Could not read the version from pom.xml' }
 
 $jarSource = Join-Path $repo "target\carcassonne-$version.jar"
-if (-not (Test-Path $jarSource)) {
-    Write-Host "Building the jar first (tests skipped, run the tests separately)"
-    $process = Start-Process -FilePath (Join-Path $tools 'mvnh.cmd') -ArgumentList '-DskipTests package' -Wait -PassThru -NoNewWindow
-    if ($process.ExitCode -ne 0) { throw 'Maven build failed' }
-}
+Write-Host "Building the jar first (tests skipped, run the tests separately)"
+$process = Start-Process -FilePath (Join-Path $tools 'mvnh.cmd') -ArgumentList '-DskipTests package' -Wait -PassThru -NoNewWindow
+if ($process.ExitCode -ne 0) { throw 'Maven build failed' }
 
 # Old work folders can still be locked by a virus scanner: remove what can be removed, ignore the rest.
 Get-ChildItem $dist -Directory -Filter 'work*' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue

@@ -2,6 +2,7 @@ package carcassonne.control.state;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -10,6 +11,7 @@ import carcassonne.control.MessageType;
 import carcassonne.model.Meeple;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
+import carcassonne.model.WagonJump;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.FieldsPattern;
@@ -130,6 +132,7 @@ public class StateManning extends AbstractGameState {
         Tile tile = getSelectedTile();
         List<GridPattern> completed = new ArrayList<>();
         Collection<GridPattern> modified = grid.getModifiedPatterns(tile.getGridSpot());
+        List<WagonJump> wagonJumps = new ArrayList<>();
         scoreFarmersNextToBarns(modified, FARMER_POINTS_PER_CASTLE_AT_JOINED_BARN);
         for (GridPattern pattern : modified) {
             if (pattern.isComplete()) {
@@ -137,11 +140,18 @@ public class StateManning extends AbstractGameState {
                 for (Meeple meeple : pattern.getMeepleList()) {
                     GridSpot spot = meeple.getLocation();
                     userInterface.removeMeeple(spot.getX(), spot.getY());
+                    if (meeple.getKind() == MeepleKind.WAGON) {
+                        wagonJumps.add(new WagonJump(meeple.getOwner(), spot.getX(), spot.getY()));
+                    }
                 }
                 pattern.disburse(settings.getSplitPatternScore());
                 updateScores();
             }
         }
+        int players = round.getPlayerCount();
+        int first = round.getActivePlayer().getNumber();
+        wagonJumps.sort(Comparator.comparingInt(it -> (it.owner().getNumber() - first + players) % players)); // clockwise from the active player
+        round.addWagonJumps(wagonJumps);
         if (settings.isKingAndRobber()) {
             round.getKingAndRobber().patternsCompleted(completed, round.getActivePlayer());
         }
@@ -174,6 +184,8 @@ public class StateManning extends AbstractGameState {
         takenOverTile = null;
         if (round.isOver()) {
             changeState(StateGameOver.class);
+        } else if (round.hasWagonJumps()) {
+            changeState(StateWagon.class);
         } else {
             round.nextTurn();
             userInterface.setActivePlayer(round.getActivePlayer());

@@ -35,7 +35,7 @@ For development, tests and benchmarks. Needs JDK 25 (`JAVA_HOME` or `CARCASSONNE
 tools\run-jar.cmd
 ```
 
-This builds `target\carcassonne-1.9.0.jar` with `tools\mvnh.cmd -DskipTests package` if it is missing and starts it with `java -jar` ([scripts reference](../reference/scripts.md#run-jarcmd)). The same by hand:
+This builds `target\carcassonne-1.9.0.jar` with `tools\mvnh.cmd -DskipTests package` every time, so the jar has the current source (Maven only rebuilds what changed), and starts it with `java -jar` ([scripts reference](../reference/scripts.md#run-jarcmd)). The same by hand:
 
 ```powershell
 tools\mvnh.cmd -DskipTests package

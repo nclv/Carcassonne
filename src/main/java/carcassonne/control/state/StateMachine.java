@@ -38,6 +38,7 @@ public class StateMachine {
         registerState(currentState);
         registerState(new StateManning(this, settings, userInterface, playerAI));
         registerState(new StatePlacing(this, settings, userInterface, playerAI));
+        registerState(new StateWagon(this, settings, userInterface, playerAI));
         registerState(new StateGameOver(this, settings, userInterface, playerAI));
     }
 

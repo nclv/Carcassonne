@@ -297,6 +297,49 @@ public class Grid {
     }
 
     /**
+     * Returns the features a wagon can move to from a tile: the unoccupied, incomplete roads, castles and monasteries on
+     * the tile itself and on the eight tiles around it, as far as the tile holds no meeple already. A feature that runs
+     * through a tile is listed once for that tile.
+     * @param from is the spot of the tile the wagon stood on.
+     * @param settings are the game settings, which tell the terrains meeples can be placed on.
+     * @return the targets, ordered from the tile of the wagon outwards.
+     */
+    public List<WagonTarget> getWagonTargets(GridSpot from, GameSettings settings) {
+        List<WagonTarget> targets = new ArrayList<>();
+        addWagonTargets(from, settings, targets);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                int x = from.getX() + dx;
+                int y = from.getY() + dy;
+                if ((dx != 0 || dy != 0) && isOnGrid(x, y)) {
+                    addWagonTargets(spots[x][y], settings, targets);
+                }
+            }
+        }
+        return targets;
+    }
+
+    private void addWagonTargets(GridSpot spot, GameSettings settings, List<WagonTarget> targets) {
+        if (spot.isFree() || spot.getTile().hasMeeple()) {
+            return;
+        }
+        Tile tile = spot.getTile();
+        List<GridDirection> chosen = new ArrayList<>();
+        for (GridDirection position : GridDirection.values()) {
+            TerrainType terrain = tile.getTerrain(position);
+            boolean wagonTerrain = terrain == TerrainType.ROAD || terrain == TerrainType.CASTLE || terrain == TerrainType.MONASTERY;
+            if (wagonTerrain && tile.hasMeepleSpot(position) && settings.getMeepleRule(terrain)
+                    && chosen.stream().noneMatch(it -> tile.hasConnection(it, position))) {
+                GridPattern pattern = spot.createPattern(position);
+                if (!pattern.isComplete() && pattern.isNotOccupied()) {
+                    chosen.add(position);
+                    targets.add(new WagonTarget(spot.getX(), spot.getY(), position));
+                }
+            }
+        }
+    }
+
+    /**
      * Checks whether the grid is full.
      * @return true if full.
      */
@@ -436,6 +479,10 @@ public class Grid {
                         possibleMoves.add(new ZeroSumMove(tile, position, joinedPattern, player, settings, freeSpotPatterns, placedTilePatterns));
                         if (player.hasSpecialMeeple(MeepleKind.MAYOR) && tile.getTerrain(position) == TerrainType.CASTLE) {
                             possibleMoves.add(new ZeroSumMove(tile, position, MeepleKind.MAYOR, joinedPattern, player, settings, freeSpotPatterns,
+                                    placedTilePatterns));
+                        }
+                        if (player.hasSpecialMeeple(MeepleKind.WAGON) && tile.getTerrain(position) != TerrainType.FIELDS) {
+                            possibleMoves.add(new ZeroSumMove(tile, position, MeepleKind.WAGON, joinedPattern, player, settings, freeSpotPatterns,
                                     placedTilePatterns));
                         }
                     }

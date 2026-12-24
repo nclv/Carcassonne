@@ -34,6 +34,8 @@ public class MeepleDepiction {
     private static final String MAYOR_LETTER = Messages.get("meeple.mayorLetter");
     private static final String BARN_HINT = Messages.get("meeple.barnHint");
     private static final String BARN_LETTER = Messages.get("meeple.barnLetter");
+    private static final String WAGON_HINT = Messages.get("meeple.wagonHint");
+    private static final String WAGON_LETTER = Messages.get("meeple.wagonLetter");
     private final GridDirection direction;
     private MeepleKind kind = MeepleKind.STANDARD;
     private Player player;
@@ -153,7 +155,7 @@ public class MeepleDepiction {
     }
 
     private void setMeepleIcon() {
-        boolean large = kind == MeepleKind.LARGE || kind == MeepleKind.MAYOR || kind == MeepleKind.BARN;
+        boolean large = kind == MeepleKind.LARGE || kind == MeepleKind.MAYOR || kind == MeepleKind.BARN || kind == MeepleKind.WAGON;
         label.setIcon(PaintShop.getColoredMeeple(terrain, player, large ? meepleSize * LARGE_FACTOR_PERCENT / 100 : meepleSize));
         markKind(kind);
     }
@@ -168,6 +170,7 @@ public class MeepleDepiction {
         String letter = switch (markedKind) {
             case MAYOR -> MAYOR_LETTER;
             case BARN -> BARN_LETTER;
+            case WAGON -> WAGON_LETTER;
             default -> null;
         };
         label.setText(letter);
@@ -179,14 +182,17 @@ public class MeepleDepiction {
 
     private static String hintFor(TerrainType terrain, GridDirection position, Player player) {
         List<String> hints = new ArrayList<>();
-        if (player.hasLargeMeeple()) {
+        if (player.hasMeeple(MeepleKind.LARGE)) {
             hints.add(LARGE_HINT);
         }
-        if (terrain == TerrainType.CASTLE && player.hasSpecialMeeple(MeepleKind.MAYOR)) {
+        if (terrain == TerrainType.CASTLE && player.hasMeeple(MeepleKind.MAYOR)) {
             hints.add(MAYOR_HINT);
         }
-        if (terrain == TerrainType.FIELDS && GridDirection.indirectNeighbors().contains(position) && player.hasSpecialMeeple(MeepleKind.BARN)) {
+        if (terrain == TerrainType.FIELDS && GridDirection.indirectNeighbors().contains(position) && player.hasMeeple(MeepleKind.BARN)) {
             hints.add(BARN_HINT);
+        }
+        if (terrain != TerrainType.FIELDS && player.hasSpecialMeeple(MeepleKind.WAGON)) {
+            hints.add(WAGON_HINT);
         }
         return hints.isEmpty() ? null : String.join(" ", hints);
     }

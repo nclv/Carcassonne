@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 
 import carcassonne.model.MeepleKind;
 import carcassonne.model.grid.GridDirection;
+import carcassonne.model.grid.WagonTarget;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.TileRotation;
 import carcassonne.model.tile.TileType;
@@ -64,7 +65,7 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
     /**
      * A decision of a player in a turn.
      */
-    public sealed interface Decision permits Move, Drop {
+    public sealed interface Decision permits Move, Drop, Wagon {
 
         /**
          * Returns the line of the text format.
@@ -121,6 +122,18 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
         @Override
         public String toLine() {
             return "drop " + tile;
+        }
+    }
+
+    /**
+     * The choice of a player what to do with a wagon after its feature was scored, which follows the move of the turn.
+     * @param target is the feature the wagon moved to, or null if the player left the wagon unplaced.
+     */
+    public record Wagon(WagonTarget target) implements Decision {
+
+        @Override
+        public String toLine() {
+            return target == null ? "wagon " + NO_MEEPLE : "wagon %d %d %s".formatted(target.x(), target.y(), target.position());
         }
     }
 
@@ -231,6 +244,7 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
                 switch (parts[0]) {
                     case "move" -> decisions.add(parseMove(parts));
                     case "drop" -> decisions.add(new Drop(TileType.valueOf(parts[1])));
+                    case "wagon" -> decisions.add(parseWagon(parts));
                     case "result" -> scores = Arrays.stream(parts).skip(1).map(Integer::valueOf).toList();
                     case "aborted" -> aborted = true;
                     default -> fields.put(parts[0], parts);
@@ -272,6 +286,13 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
         MeepleKind kind = parts.length > 6 ? MeepleKind.valueOf(parts[6].toUpperCase(Locale.ROOT)) : MeepleKind.STANDARD;
         return new Move(TileType.valueOf(parts[1]), TileRotation.valueOf(parts[2]), Integer.parseInt(parts[3]), Integer.parseInt(parts[4]), meeple,
                 kind);
+    }
+
+    private static Wagon parseWagon(String[] parts) {
+        if (NO_MEEPLE.equals(parts[1])) {
+            return new Wagon(null);
+        }
+        return new Wagon(new WagonTarget(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), GridDirection.valueOf(parts[3])));
     }
 
     private static String[] required(Map<String, String[]> fields, String key) {

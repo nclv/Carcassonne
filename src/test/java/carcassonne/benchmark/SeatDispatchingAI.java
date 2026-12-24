@@ -9,6 +9,7 @@ import carcassonne.model.Player;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.Grid;
+import carcassonne.model.grid.WagonTarget;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileStack;
 
@@ -49,6 +50,11 @@ class SeatDispatchingAI implements ArtificialIntelligence {
     @Override
     public Tile chooseTileToDrop(Collection<Tile> tiles) {
         return active.chooseTileToDrop(tiles);
+    }
+
+    @Override
+    public Optional<WagonTarget> chooseWagonTarget(Player player, Grid grid, List<WagonTarget> targets) {
+        return seats.get(player.getNumber()).chooseWagonTarget(player, grid, targets);
     }
 
     long thinkNanos(int seat) {

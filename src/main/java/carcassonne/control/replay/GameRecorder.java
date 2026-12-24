@@ -7,8 +7,10 @@ import java.util.function.Consumer;
 
 import carcassonne.control.replay.GameRecord.Drop;
 import carcassonne.control.replay.GameRecord.Move;
+import carcassonne.control.replay.GameRecord.Wagon;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.grid.GridDirection;
+import carcassonne.model.grid.WagonTarget;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileRotation;
 import carcassonne.settings.GameSettings;
@@ -68,6 +70,14 @@ public class GameRecorder {
             decisions.add(pendingMove);
             pendingMove = null;
         }
+    }
+
+    /**
+     * Reports the choice of a wagon owner after the feature of the wagon was scored.
+     * @param target is the feature the wagon moved to, or null if it was left unplaced.
+     */
+    public synchronized void wagonMoved(WagonTarget target) {
+        decisions.add(new Wagon(target));
     }
 
     /**

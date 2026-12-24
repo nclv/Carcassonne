@@ -59,7 +59,7 @@ Runs `mvnh.cmd` as a separate process, waits for it, writes `tools\logs\<Name>.o
 tools\run-jar.cmd
 ```
 
-Starts `target\carcassonne-<version>.jar` with `java -jar` on the JDK from `CARCASSONNE_JDK` or `JAVA_HOME`. If no jar exists it builds one first with `mvnh.cmd -DskipTests package`. The command stays open until the game window is closed. This is the development way of running the game.
+Builds `target\carcassonne-<version>.jar` with `mvnh.cmd -DskipTests package`, so the jar always has the current source, then starts it with `java -jar` on the JDK from `CARCASSONNE_JDK` or `JAVA_HOME`. The command stays open until the game window is closed. This is the development way of running the game.
 
 ## run-baseline.ps1
 

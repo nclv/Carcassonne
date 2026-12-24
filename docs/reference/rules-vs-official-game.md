@@ -55,7 +55,7 @@ The "Original" preset also removes `MonasteryRoad` (2 tiles by default). To the 
 | Occupied feature | A meeple cannot be placed on a feature that is already occupied, including after merging | reported |
 | Own feature | Option `allowFortifying` (default false) allows an extra meeple on a feature the player already occupies | read |
 | Disabling types | Meeples can be disabled per terrain (fields, roads, castles, monasteries) | read |
-| Types | One generic meeple, the large meeple of Inns and Cathedrals, which counts as two, and the mayor and the barn of Abbey and Mayor; no wagon, abbot, builder, pig and so on | reported |
+| Types | One generic meeple, the large meeple of Inns and Cathedrals, which counts as two, and the mayor, the barn and the wagon of Abbey and Mayor; no abbot, builder, pig and so on | reported |
 | Return | Meeples return when their feature is scored; field meeples stay until game end | reported |
 
 ## Scoring
@@ -123,7 +123,8 @@ The rules follow the second edition (WikiCarpedia page "Abbey and the Mayor"). T
 - Mayor: Ctrl+click on a castle places it instead of a standard meeple. Its strength is the number of emblems in the castle (the tile with two printed emblems counts twice), standard meeples have 1 and the large meeple 2. The mayor can only stand in a castle that has no other meeple, and it returns when the castle is scored. A castle with only a mayor and no emblem is occupied but scores nothing. The mayor is shown as a large meeple with an M.
 - Computer players place the abbey when the move scores at least 5 points or when the stack is almost empty, and they consider the mayor as a meeple with the strength of the emblems.
 - Barn: Ctrl+Shift+click on a corner of the tile that was just placed. It needs a corner where four placed tiles meet and all four show fields there, and the field must not have a barn. Farmers can be on the field. The barn scores the field at once: the farmers with the majority get 3 points per completed castle next to the field, and all farmers leave. A field with a barn takes no farmers. When a tile joins a field with a barn to a field with farmers, the farmers score 1 point per completed castle and leave. At the end of the game every player with a barn on the field scores 4 points per completed castle, also if several barns stand on it. The barn stays until the end and the field scores nothing else. The barn takes the place of the meeple of the turn, because a tile holds one meeple.
-- Not implemented: the wagon. The computer players place a barn by its value as a move: the field scoring they would give and take away.
+- Wagon: Alt+click places it on a road, castle or monastery instead of a standard meeple; it counts as one meeple and is shown as a large meeple with a W. When its feature is scored it returns, and its owner may move it at once to an unoccupied, unfinished road, castle or monastery on the tile it stood on or on one of the eight tiles around it. Several wagons move one after the other, clockwise from the active player, and a wagon can be placed and moved in the same turn. The wagon does not move after the last turn of the game. A human owner gets the candidate tiles in the tile selection, or clicks one of them on the grid, then clicks a position on it, or skips to keep the wagon. Because a tile holds one meeple here, a wagon can only move to a tile without a meeple; the printed rules allow this on tiles with a meeple of another feature. The computer players move the wagon to the target that is worth the most points now and place it like a meeple that does not use up a standard meeple. The choice is part of the game record (`wagon x y POSITION` or `wagon -`).
+- Computer players place a barn by its value as a move: the field scoring they would give and take away.
 - Holes only arise in games with enclaves allowed, which is the default.
 
 ### King and Robber
@@ -137,7 +138,7 @@ Option in the player settings. The player who completes a castle bigger than eve
 - Nothing can be placed on a river. The road curve with a river curve has one field more than the printed tile because both share the middle of the tile.
 - The second River (fork, volcano, more tiles) is not implemented.
 
-The model has no traders, builders, pigs, wagon, barn or other special meeples (reported). Adding them needs new scoring rules and new meeple types, not just tiles.
+The model has no traders, builders or pigs (reported). Adding them needs new scoring rules and new meeple types, not just tiles.
 
 ## Deviations ranked
 

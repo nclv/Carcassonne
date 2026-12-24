@@ -1,10 +1,13 @@
 package carcassonne.model.ai;
 
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 
 import carcassonne.model.Player;
 import carcassonne.model.grid.Grid;
+import carcassonne.model.grid.WagonTarget;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileStack;
 
@@ -29,5 +32,17 @@ public interface ArtificialIntelligence {
      * @return the best tile to drop.
      */
     Tile chooseTileToDrop(Collection<Tile> tiles);
+
+    /**
+     * Chooses where a wagon moves after the feature it stood on was scored. The default moves it to the feature that is
+     * worth the most points at the moment.
+     * @param player is the owner of the wagon.
+     * @param grid is the grid.
+     * @param targets are the features the wagon can move to, which are not empty.
+     * @return the chosen target, or empty to leave the wagon with its owner.
+     */
+    default Optional<WagonTarget> chooseWagonTarget(Player player, Grid grid, List<WagonTarget> targets) {
+        return targets.stream().max(Comparator.comparingInt(it -> grid.getSpot(it.x(), it.y()).createPattern(it.position()).getPatternScore()));
+    }
 
 }

@@ -1,6 +1,8 @@
 package carcassonne.model;
 
+import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -25,6 +27,7 @@ public class Round {
     private final TileStack tileStack;
     private final boolean[] handBackAtNextTurn = new boolean[GameSettings.MAXIMAL_PLAYERS];
     private final KingAndRobber kingAndRobber = new KingAndRobber();
+    private final Deque<WagonJump> wagonJumps = new ArrayDeque<>();
 
     /**
      * Simple constructor that creates the grid, the tile stack and the players.
@@ -126,6 +129,30 @@ public class Round {
      */
     public boolean isAbbeyPlaceable() {
         return Arrays.stream(players).anyMatch(Player::hasAbbey) && grid.hasHole();
+    }
+
+    /**
+     * Queues the wagons that were returned at the end of a turn, in the order in which their owners move them.
+     * @param jumps are the wagons.
+     */
+    public void addWagonJumps(List<WagonJump> jumps) {
+        wagonJumps.addAll(jumps);
+    }
+
+    /**
+     * Takes the next wagon whose owner may move it.
+     * @return the wagon, or null if there is none.
+     */
+    public WagonJump pollWagonJump() {
+        return wagonJumps.poll();
+    }
+
+    /**
+     * Checks whether returned wagons wait for their owners to move them.
+     * @return true if there are some.
+     */
+    public boolean hasWagonJumps() {
+        return !wagonJumps.isEmpty();
     }
 
     /**

@@ -30,6 +30,7 @@ public class Player {
     private final List<Meeple> placedMeeples;
     private final Set<MeepleKind> freeSpecialMeeples = EnumSet.noneOf(MeepleKind.class);
     private Tile abbey;
+    private volatile MeepleKind onlyKind;
 
     /**
      * Simple constructor.
@@ -49,6 +50,7 @@ public class Player {
         if (settings.isAbbeyAndMayorEnabled()) {
             freeSpecialMeeples.add(MeepleKind.MAYOR);
             freeSpecialMeeples.add(MeepleKind.BARN);
+            freeSpecialMeeples.add(MeepleKind.WAGON);
             abbey = new Tile(TileType.Abbey);
         }
         computerControlled = settings.isPlayerComputerControlled(number);
@@ -176,7 +178,19 @@ public class Player {
      * @return true if a standard meeple or the special meeple of the kind is free.
      */
     public boolean hasMeeple(MeepleKind kind) {
+        if (onlyKind != null && kind != onlyKind) {
+            return false;
+        }
         return kind == MeepleKind.STANDARD ? hasFreeMeeples() : hasSpecialMeeple(kind);
+    }
+
+    /**
+     * Lets the player offer only one kind of meeple for the moment, for example while a wagon is moved and no other meeple
+     * may be placed.
+     * @param kind is the only kind that {@link #hasMeeple(MeepleKind)} reports, or null for all kinds.
+     */
+    public void restrictMeeplesTo(MeepleKind kind) {
+        onlyKind = kind;
     }
 
     /**
