@@ -20,7 +20,7 @@ The first start can show "Windows protected your PC" because the program is not 
 To check that the zip was not damaged, compare its checksum with the `.sha256` file next to it:
 
 ```powershell
-Get-FileHash .\Carcassonne-v1.10.0-windows-x64-portable.zip -Algorithm SHA256
+Get-FileHash .\Carcassonne-v1.10.1-windows-x64-portable.zip -Algorithm SHA256
 ```
 
 ## Option 2: a release from GitHub
@@ -37,11 +37,11 @@ For development, tests and benchmarks. Needs JDK 25 (`JAVA_HOME` or `CARCASSONNE
 tools\run-jar.cmd
 ```
 
-This builds `target\carcassonne-1.10.0.jar` with `tools\mvnh.cmd -q -DskipTests package` every time, so the jar has the current source (Maven only rebuilds what changed), and starts it with `java -jar` ([scripts reference](../reference/scripts.md#run-jarcmd)). The same by hand:
+This builds `target\carcassonne-1.10.1.jar` with `tools\mvnh.cmd -q -DskipTests package` every time, so the jar has the current source (Maven only rebuilds what changed), and starts it with `java -jar` ([scripts reference](../reference/scripts.md#run-jarcmd)). The same by hand:
 
 ```powershell
 tools\mvnh.cmd -DskipTests package
-& "<path to JDK 25>\bin\java.exe" -jar target\carcassonne-1.10.0.jar
+& "<path to JDK 25>\bin\java.exe" -jar target\carcassonne-1.10.1.jar
 ```
 
 The jar is large because it contains the tile and meeple images.
