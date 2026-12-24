@@ -2,13 +2,19 @@ package carcassonne.view.secondary;
 
 import java.awt.Color;
 import java.awt.GridBagConstraints;
+import java.awt.GridLayout;
 import java.util.EnumMap;
+import java.util.Locale;
 import java.util.Map;
 
+import javax.swing.ButtonGroup;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JPanel;
+import javax.swing.JToggleButton;
 
 import carcassonne.control.ControllerFacade;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
@@ -16,9 +22,12 @@ import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
 import carcassonne.util.Messages;
 import carcassonne.view.image.ImageLoadingUtil;
+import carcassonne.view.image.PieceIcons;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.MouseClickListener;
+import carcassonne.view.util.PieceChoice;
 import carcassonne.view.util.SwingColors;
+import carcassonne.view.util.TextScale;
 
 /**
  * A view for the placement of Meeples on the Tile that was placed previously.
@@ -26,7 +35,13 @@ import carcassonne.view.util.SwingColors;
  */
 public class MeepleView extends SecondaryView {
     private static final long serialVersionUID = 1449264387665531286L;
+    private static final String PIECE_KEY = "piece.";
+    private static final int PIECE_COLUMNS = 3;
+    private static final int PIECE_GAP = 2;
+    private static final int PIECE_ICON_SIZE = 20;
     private Map<GridDirection, JButton> meepleButtons;
+    private Map<MeepleKind, JToggleButton> pieceButtons;
+    private JPanel piecePanel;
     private final Map<TerrainType, ImageIcon> meepleIcons;
     private Color defaultButtonColor;
     private Tile tile;
@@ -41,6 +56,7 @@ public class MeepleView extends SecondaryView {
         meepleIcons = new EnumMap<>(TerrainType.class);
         buildButtonSkip();
         buildButtonGrid();
+        buildPieceSelector();
         pack();
     }
 
@@ -56,6 +72,7 @@ public class MeepleView extends SecondaryView {
         }
         this.tile = tile;
         setCurrentPlayer(currentPlayer);
+        updatePieceSelector();
         updatePlacementButtons();
         showUI();
     }
@@ -78,6 +95,56 @@ public class MeepleView extends SecondaryView {
         }
     }
 
+    private void buildPieceSelector() {
+        pieceButtons = new EnumMap<>(MeepleKind.class);
+        piecePanel = new JPanel(new GridLayout(0, PIECE_COLUMNS, PIECE_GAP, PIECE_GAP));
+        piecePanel.setOpaque(false);
+        ButtonGroup group = new ButtonGroup();
+        for (MeepleKind kind : MeepleKind.values()) {
+            String key = PIECE_KEY + kind.name().toLowerCase(Locale.ROOT);
+            JToggleButton button = new JToggleButton(Messages.get(key));
+            button.setToolTipText(Messages.get(key + ".tip"));
+            button.setFocusable(false);
+            button.addActionListener(_ -> {
+                PieceChoice.set(kind);
+                updatePlacementButtons();
+            });
+            group.add(button);
+            piecePanel.add(button);
+            pieceButtons.put(kind, button);
+        }
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.fill = GridBagConstraints.BOTH;
+        constraints.gridwidth = 3;
+        constraints.gridx = 0;
+        constraints.gridy = 4;
+        dialogPanel.add(piecePanel, constraints);
+    }
+
+    // offers the pieces of the player and keeps the choice on one of them
+    private void updatePieceSelector() {
+        int offered = 0;
+        MeepleKind fallback = null;
+        PieceChoice.set(MeepleKind.STANDARD); // every placement starts with the standard meeple
+        for (MeepleKind kind : MeepleKind.values()) {
+            boolean has = currentPlayer.hasMeeple(kind);
+            pieceButtons.get(kind).setVisible(has);
+            if (PieceIcons.hasIcon(kind)) {
+                pieceButtons.get(kind).setIcon(PieceIcons.get(kind, SwingColors.of(currentPlayer.getColor()), TextScale.scaled(PIECE_ICON_SIZE)));
+            }
+            if (has) {
+                offered++;
+                fallback = fallback == null ? kind : fallback;
+            }
+        }
+        if (fallback != null && !currentPlayer.hasMeeple(PieceChoice.get())) {
+            PieceChoice.set(fallback);
+        }
+        pieceButtons.get(PieceChoice.get()).setSelected(true);
+        piecePanel.setVisible(offered > 1); // nothing to choose with only standard meeples
+        pack();
+    }
+
     private void buildButtonSkip() {
         JButton buttonSkip = new JButton(ImageLoadingUtil.SKIP.createHighDpiImageIcon());
         buttonSkip.setToolTipText(Messages.get("meeple.skip"));
@@ -93,16 +160,19 @@ public class MeepleView extends SecondaryView {
      * Updates the meepleButtons to reflect the current placement options.
      */
     private void updatePlacementButtons() {
+        MeepleKind kind = PieceChoice.get();
         for (GridDirection direction : GridDirection.values()) {
             TerrainType terrain = tile.getTerrain(direction);
-            boolean placeable = tile.hasMeepleSpot(direction) && controller.getSettings().getMeepleRule(terrain);
+            boolean spot = tile.hasMeepleSpot(direction) && controller.getSettings().getMeepleRule(terrain);
+            boolean fits = (spot || kind == MeepleKind.BARN) && currentPlayer.hasMeeple(kind)
+                    && tile.allowsPlacingMeeple(direction, currentPlayer, kind, controller.getSettings());
             JButton button = meepleButtons.get(direction);
-            if (placeable) {
+            if (spot || fits) {
                 button.setIcon(getMeepleIcon(terrain));
             } else {
                 button.setIcon(getMeepleIcon(TerrainType.OTHER));
             }
-            if (placeable && tile.allowsPlacingAnyMeeple(direction, currentPlayer, controller.getSettings())) {
+            if (fits) {
                 button.setEnabled(true);
                 button.setBackground(defaultButtonColor);
             } else {

@@ -1,7 +1,5 @@
 package carcassonne.view.main;
 
-import java.awt.Color;
-import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -19,7 +17,9 @@ import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.util.Messages;
 import carcassonne.view.PaintShop;
+import carcassonne.view.image.PieceIcons;
 import carcassonne.view.secondary.PlacementButtonMouseAdapter;
+import carcassonne.view.util.SwingColors;
 
 /**
  * Special {@link JLabel} for showing meeples.
@@ -31,11 +31,8 @@ public class MeepleDepiction {
     private static final int LARGE_FACTOR_PERCENT = 150;
     private static final String LARGE_HINT = Messages.get("meeple.largeHint");
     private static final String MAYOR_HINT = Messages.get("meeple.mayorHint");
-    private static final String MAYOR_LETTER = Messages.get("meeple.mayorLetter");
     private static final String BARN_HINT = Messages.get("meeple.barnHint");
-    private static final String BARN_LETTER = Messages.get("meeple.barnLetter");
     private static final String WAGON_HINT = Messages.get("meeple.wagonHint");
-    private static final String WAGON_LETTER = Messages.get("meeple.wagonLetter");
     private final GridDirection direction;
     private MeepleKind kind = MeepleKind.STANDARD;
     private Player player;
@@ -99,7 +96,8 @@ public class MeepleDepiction {
      * Sets the icon of the meeple label according to the {@link Player} and terrain type.
      * @param terrain is the terrain type and affects the meeple type.
      * @param player is the {@link Player}, which affects the color.
-     * @param kind is the kind of the meeple. The large meeple is drawn bigger, the mayor is marked with a letter.
+     * @param kind is the kind of the meeple. The large meeple is drawn bigger, the mayor, the wagon and the barn have icons
+     * of their own.
      */
     public void setIcon(TerrainType terrain, Player player, MeepleKind kind) {
         this.terrain = terrain;
@@ -155,29 +153,15 @@ public class MeepleDepiction {
     }
 
     private void setMeepleIcon() {
-        boolean large = kind == MeepleKind.LARGE || kind == MeepleKind.MAYOR || kind == MeepleKind.BARN || kind == MeepleKind.WAGON;
-        label.setIcon(PaintShop.getColoredMeeple(terrain, player, large ? meepleSize * LARGE_FACTOR_PERCENT / 100 : meepleSize));
-        markKind(kind);
+        if (PieceIcons.hasIcon(kind)) {
+            label.setIcon(PieceIcons.get(kind, SwingColors.of(player.getColor()), meepleSize * LARGE_FACTOR_PERCENT / 100));
+            return;
+        }
+        label.setIcon(PaintShop.getColoredMeeple(terrain, player, meepleSize));
     }
 
     private void setPreviewIcon() { // empty icon TileTerrain.OTHER
         label.setIcon(PaintShop.getPreviewMeeple(terrain, meepleSize));
-        markKind(MeepleKind.STANDARD);
-    }
-
-    // the mayor and the barn are big meeples with a white letter on them
-    private void markKind(MeepleKind markedKind) {
-        String letter = switch (markedKind) {
-            case MAYOR -> MAYOR_LETTER;
-            case BARN -> BARN_LETTER;
-            case WAGON -> WAGON_LETTER;
-            default -> null;
-        };
-        label.setText(letter);
-        label.setHorizontalTextPosition(SwingConstants.CENTER);
-        label.setVerticalTextPosition(SwingConstants.CENTER);
-        label.setForeground(Color.WHITE);
-        label.setFont(label.getFont().deriveFont(Font.BOLD));
     }
 
     private static String hintFor(TerrainType terrain, GridDirection position, Player player) {

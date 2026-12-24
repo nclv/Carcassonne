@@ -8,6 +8,7 @@ import java.util.List;
 
 import javax.swing.JLabel;
 
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.settings.GameSettings;
 import carcassonne.util.Messages;
@@ -25,10 +26,16 @@ public class Scoreboard implements NotifiableView {
     private static final int FONT_SIZE = 12;
     private static final String TOOL_TIP_KEY = "scoreboard.tip";
     private static final String PLAYER_SPACE = "    ";
+    private static final String LARGE_LETTER = Messages.get("scoreboard.largeLetter");
+    private static final String MAYOR_LETTER = Messages.get("meeple.mayorLetter");
+    private static final String BARN_LETTER = Messages.get("meeple.barnLetter");
+    private static final String WAGON_LETTER = Messages.get("meeple.wagonLetter");
+    private static final String ABBEY_LETTER = Messages.get("scoreboard.abbeyLetter");
     private static final String STACK_SPACE = "   ";
     private final JLabel[] scoreLabels;
     private final int[] scores;
     private final int[] freeMeeples;
+    private final String[] specials;
     private final JLabel stackSizeLabel;
     private final List<JLabel> allLabels;
     private final List<ActionListener> settingsListeners;
@@ -44,6 +51,8 @@ public class Scoreboard implements NotifiableView {
         scoreLabels = new JLabel[GameSettings.MAXIMAL_PLAYERS];
         scores = new int[GameSettings.MAXIMAL_PLAYERS];
         freeMeeples = new int[GameSettings.MAXIMAL_PLAYERS];
+        specials = new String[GameSettings.MAXIMAL_PLAYERS];
+        Arrays.fill(specials, "");
         settingsListeners = new ArrayList<>();
         for (int i = 0; i < scoreLabels.length; i++) {
             scoreLabels[i] = new JLabel();
@@ -95,8 +104,9 @@ public class Scoreboard implements NotifiableView {
         int number = player.getNumber();
         scores[number] = player.getScore();
         freeMeeples[number] = player.getFreeMeeples();
+        specials[number] = describeSpecials(player);
         scoreLabels[number].setText(describe(number, player.getName()));
-        scoreLabels[number].setToolTipText(Messages.format(TOOL_TIP_KEY, player.getName()));
+        scoreLabels[number].setToolTipText(tipFor(number, player.getName()));
     }
 
     /**
@@ -123,11 +133,32 @@ public class Scoreboard implements NotifiableView {
             if (!scoreLabels[i].getText().isEmpty()) { // replace only the player name:
                 scoreLabels[i].setText(describe(i, settings.getPlayerName(i)));
             }
-            scoreLabels[i].setToolTipText(Messages.format(TOOL_TIP_KEY, settings.getPlayerName(i)));
+            scoreLabels[i].setToolTipText(tipFor(i, settings.getPlayerName(i)));
         }
     }
 
+    private static String describeSpecials(Player player) {
+        StringBuilder text = new StringBuilder();
+        append(text, player.hasSpecialMeeple(MeepleKind.LARGE), LARGE_LETTER);
+        append(text, player.hasSpecialMeeple(MeepleKind.MAYOR), MAYOR_LETTER);
+        append(text, player.hasSpecialMeeple(MeepleKind.BARN), BARN_LETTER);
+        append(text, player.hasSpecialMeeple(MeepleKind.WAGON), WAGON_LETTER);
+        append(text, player.hasAbbey(), ABBEY_LETTER);
+        return text.toString();
+    }
+
+    private static void append(StringBuilder text, boolean has, String letter) {
+        if (has) {
+            text.append(text.isEmpty() ? " + " : " ").append(letter);
+        }
+    }
+
+    private String tipFor(int number, String playerName) {
+        String tip = Messages.format(TOOL_TIP_KEY, playerName);
+        return specials[number].isEmpty() ? tip : tip + " " + Messages.get("scoreboard.specialsTip");
+    }
+
     private String describe(int number, String playerName) {
-        return Messages.format("scoreboard.player", playerName, scores[number], freeMeeples[number]) + PLAYER_SPACE;
+        return Messages.format("scoreboard.player", playerName, scores[number], freeMeeples[number], specials[number]) + PLAYER_SPACE;
     }
 }

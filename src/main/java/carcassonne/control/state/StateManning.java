@@ -112,7 +112,7 @@ public class StateManning extends AbstractGameState {
             updateScores();
 
             startNextTurn();
-        } else if (kind.isSpecial() && !player.hasMeeple(kind)) {
+        } else if (!player.hasMeeple(kind)) {
             userInterface.showMessage(MessageType.WARNING, Messages.get("game.noSpecialMeeple"));
         } else {
             userInterface.showMessage(MessageType.WARNING, Messages.get("game.meepleOccupied"));

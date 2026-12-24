@@ -8,6 +8,7 @@ import javax.swing.SwingUtilities;
 import carcassonne.control.ControllerFacade;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.grid.GridDirection;
+import carcassonne.view.util.PieceChoice;
 
 /**
  * The class is a specific mouse adapter for a <code>MeepleButton</code>. It connects the buttons with the
@@ -46,7 +47,7 @@ public class PlacementButtonMouseAdapter extends MouseAdapter {
 
     /**
      * Determines which meeple a click places: the barn with control and shift, the mayor with control, the wagon with alt,
-     * the large meeple with shift, otherwise a standard meeple.
+     * the large meeple with shift, otherwise the piece chosen in the placement window.
      * @param event is the click.
      * @return the kind of the meeple.
      */
@@ -57,7 +58,7 @@ public class PlacementButtonMouseAdapter extends MouseAdapter {
         if (event.isControlDown()) {
             return event.isShiftDown() ? MeepleKind.BARN : MeepleKind.MAYOR;
         }
-        return event.isShiftDown() ? MeepleKind.LARGE : MeepleKind.STANDARD;
+        return event.isShiftDown() ? MeepleKind.LARGE : PieceChoice.get();
     }
 
 }

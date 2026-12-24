@@ -14,6 +14,7 @@ import carcassonne.control.replay.GameRecord;
 import carcassonne.control.replay.GameRecord.Wagon;
 import carcassonne.control.replay.GameReplay;
 import carcassonne.control.state.StateExposingStateMachine;
+import carcassonne.control.state.StateManning;
 import carcassonne.control.state.StatePlacing;
 import carcassonne.control.state.StateWagon;
 import carcassonne.model.ai.RuleBasedAI;
@@ -73,6 +74,25 @@ class WagonTest {
         assertFalse(player.hasMeeple(MeepleKind.MAYOR));
         player.restrictMeeplesTo(null);
         assertTrue(player.hasMeeple(MeepleKind.STANDARD));
+    }
+
+    @Test
+    @DisplayName("Without standard meeples a plain placement fails, but a special meeple still goes")
+    void noStandardMeepleTest() {
+        TestGame game = new TestGame(false);
+        Expansion.ABBEY_AND_MAYOR.addTo(game.getSettings().getTileDistribution());
+        game.getSettings().setPlayerComputerControlled(false, 0);
+        game.getSettings().setPlayerComputerControlled(false, 1);
+        game.newRound(2, 7, 7);
+        Player first = game.getRound().getPlayer(0);
+        for (int i = 0; i < GameSettings.MAXIMAL_MEEPLES; i++) {
+            first.getMeeple();
+        }
+        game.placeTile(TileType.RoadEnd, rotationWith(TileType.RoadEnd, GridDirection.EAST, TerrainType.ROAD), 2, 3);
+        game.state().placeMeeple(GridDirection.EAST, MeepleKind.STANDARD);
+        assertEquals(StateManning.class, game.getState(), "There is no standard meeple left");
+        game.state().placeMeeple(GridDirection.EAST, MeepleKind.WAGON);
+        assertEquals(StatePlacing.class, game.getState());
     }
 
     @Test
