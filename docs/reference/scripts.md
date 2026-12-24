@@ -117,6 +117,7 @@ Checks that every relative link in `docs\**\*.md` points to an existing file and
 java tools\TileImport.java sheet <expansion folder> <sheet.png>
 java tools\TileImport.java import <expansion folder> src\main\resources\tiles RoadInn=...
 java tools\TileImport.java fit <jcz classic folder> <tiles folder> <report file>
+java -cp target\classes tools\TileImport.java art <jcz plugin tiles folder> src\main\resources\tiles <output folder> <jcz basic.xml>
 ```
 
 A single-file Java program without dependencies, for developers who add tiles. The input is the tile folder of one expansion in the jcz classic set (300 px JPEG files named by the tile id, for example `IC\RFr.i.jpg`).
@@ -124,5 +125,6 @@ A single-file Java program without dependencies, for developers who add tiles. T
 - `sheet` writes a contact sheet with the id under every picture.
 - `import` takes entries of the form `<jcz id>=<TileType name>:<number of images>`. It scales each picture to 500 px, paints out the green meeple icon some pictures contain (found by its olive fill and light outline, covered with a grass patch of the same picture), changes the colours towards those of the existing tiles and writes `<TileType name><rotation>.png` for the quarter turns 0 to the given number minus one.
 - `fit` compares the plain base tiles of the jcz set (folder `BA`) with the tiles of the game and writes the best rotation of each picture and the colour gain and offset per channel to the report file. `import` uses these values as the constants `GAIN` and `OFFSET` in the source.
+- `art` writes a tile art set for the menu View > Tile Art from the tile folder of a jcz plugin (`plugins\classic\tiles` or `plugins\newart\tiles`): one 300 px JPEG per tile type in the colours of the plugin, named `<TileType name>.jpg`, with `+` after the name for the picture with a printed pennant (`CastleEdge+.jpg`). The mapping of the jcz ids to the tile types is in the table `ART` of the source. It turns the base pictures like the game tile from the sides in the jcz definition file `tile-definitions\basic.xml`, leaves the pictures of the expansions as they are and paints out the meeple icon. It needs the compiled classes on the class path for the terrain of the tile types. The pictures go to `src\main\resources\tiles-classic` and `tiles-newart`. The new art draws the wedge tile of Inns and Cathedrals differently from the game tile, so its picture is skipped.
 
 The tile types, their terrain and the art of the base set are not changed by the program.

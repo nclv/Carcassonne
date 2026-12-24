@@ -12,9 +12,40 @@ import javax.imageio.ImageIO;
  * Usage: java tools/TileImport.java fit JCZ_CLASSIC_DIR TILES_DIR REPORT_FILE
  * java tools/TileImport.java sheet EXPANSION_DIR SHEET_PNG
  * java tools/TileImport.java import EXPANSION_DIR TILES_DIR JCZ_ID=TileTypeName:IMAGE_COUNT...
+ * java tools/TileImport.java art JCZ_PLUGIN_TILES_DIR TILES_DIR OUTPUT_DIR JCZ_BASIC_XML (needs -cp target/classes)
  */
 public class TileImport {
     private static final int SIZE = 500;
+    private static final int ART_SIZE = 300;
+    // jcz folder, jcz id and name of the file in the art set: the type name, plus a + for the variant with a printed pennant
+    private static final String[][] ART = { { "BA", "C", "CastleWall" }, { "BA", "Cc+", "CastleEdge+" }, { "BA", "Cc.1", "CastleEdge" },
+            { "BA", "CC.2", "CastleSidesEdge" }, { "BA", "Ccc+", "CastleCenterSide+" }, { "BA", "Ccc", "CastleCenterSide" },
+            { "BA", "Cccc+", "CastleCenter+" }, { "BA", "CccR+", "CastleCenterEntry+" }, { "BA", "CccR", "CastleCenterEntry" },
+            { "BA", "CcRr+", "CastleEdgeRoad+" }, { "BA", "CcRr", "CastleEdgeRoad" }, { "BA", "CFc+", "CastleTube+" },
+            { "BA", "CFc.1", "CastleTube" }, { "BA", "CFC.2", "CastleSides" }, { "BA", "CRr", "CastleWallCurveRight" },
+            { "BA", "CRRR", "CastleWallJunction" }, { "BA", "L", "Monastery" }, { "BA", "LR", "MonasteryRoad" }, { "BA", "RCr", "CastleWallRoad" },
+            { "BA", "RFr", "Road" }, { "BA", "Rr", "RoadCurve" }, { "BA", "RrC", "CastleWallCurveLeft" }, { "BA", "RRR", "RoadJunctionSmall" },
+            { "BA", "RRRR", "RoadJunctionLarge" },
+            { "IC", "Cccc.c", "CathedralCenter" }, { "IC", "LRFR", "MonasteryRoadPair" }, { "IC", "CCC", "CastleTriple" },
+            { "IC", "CCc+", "CastleEdgeAndSide" }, { "IC", "C!", "CastleWedge" }, { "IC", "CcR", "CastleEdgeEntry" },
+            { "IC", "CRcR+", "CastleTubeEntriesPennant" }, { "IC", "RCc.i", "CastleEdgeEntryInn" }, { "IC", "RrC.i", "CastleWallCurveInn" },
+            { "IC", "CcRr+.i", "CastleEdgeRoadInnPennant" }, { "IC", "RRR.i", "RoadJunctionSmallInn" }, { "IC", "RFr.i", "RoadInn" },
+            { "IC", "Rr.i", "RoadCurveInn" }, { "IC", "CRCR", "CastleCrossing" }, { "IC", "RrRr", "RoadCurves" }, { "IC", "CCCC", "CastleSidesQuad" },
+            { "AM", "A", "Abbey" }, { "AM", "LRRRR", "MonasteryCrossroads" }, { "AM", "R", "RoadFarmhouse" }, { "AM", "RC", "CastleGateRoadLeft" },
+            { "AM", "RrC", "CastleGateCurveLeft" }, { "AM", "CRr", "CastleGateCurveRight" }, { "AM", "Rrr", "RoadRoundabout" },
+            { "AM", "CCRR", "CastleCornerRoadEnds" }, { "AM", "CRcr+", "CastleTubeGatesPennant" }, { "AM", "C!+", "CastleArmsPennant" },
+            { "AM", "C++", "CastleDoublePennant" }, { "AM", "CCc+", "CastleBridgeSidePennant" }, { "AM", "CCcc+", "CastleBridgeQuadPennant" },
+            { "R1", "I.s", "RiverSpring" }, { "R1", "I.e", "RiverLake" }, { "R1", "CICI", "RiverCastles" }, { "R1", "CIRI", "RiverCastleRoad" },
+            { "R1", "LIRI", "RiverMonasteryRoad" }, { "R1", "RIrI", "RiverRoadCross" }, { "R1", "IFI", "RiverStraight" },
+            { "R1", "CcII", "RiverCastleCurve" }, { "R1", "RrII", "RiverRoadCurve" }, { "R1", "II", "RiverCurve" },
+            { "TB", "Cc.g", "CastleEdgeGrain" }, { "TB", "Cc.w", "CastleEdgeWine" }, { "TB", "CCc.c", "CastleTubeBaseCloth" },
+            { "TB", "CCc.w", "CastleTubeBaseWine" }, { "TB", "Ccc.g", "CastleCenterSideGrain" }, { "TB", "CcCC.c", "CastleThreeCloth" },
+            { "TB", "CcRR!.c", "CastleEdgeRoadsCloth" }, { "TB", "CcRR.w", "CastleEdgeRoadsWine" }, { "TB", "CcRC.c", "CastleEdgeBaseRoadCloth" },
+            { "TB", "CcRC.g", "CastleEdgeBaseRoadGrain" }, { "TB", "CcR.c", "CastleEdgeEntryCloth" }, { "TB", "CcR!.w", "CastleEdgeEntryWine" },
+            { "TB", "CccR.w", "CastleCenterEntryWine" }, { "TB", "CcCc.w", "CastleCornersWine" }, { "TB", "CFc.w", "CastleTubeWine" },
+            { "TB", "CR", "CastleWallRoadEnd" }, { "TB", "CRc.g", "CastleTubeEntryGrain" }, { "TB", "CRc.w", "CastleTubeEntryWine" },
+            { "TB", "CRcR.w", "CastleTubeRoadsWine" }, { "TB", "LRRR", "MonasteryRoadsThree" }, { "TB", "RCc.g", "CastleEdgeRoadGrain" },
+            { "TB", "RCc!.g", "CastleEdgeRoadGrainAlt" }, { "TB", "RRC", "CastleWallRoadsEnd" }, { "TB", "RRrr", "RoadCrossing" } };
     // jcz id of the base game (folder BA) and the type of the game with the same design (plain variants only)
     private static final String[][] BASE = { { "L", "Monastery" }, { "LR", "MonasteryRoad" }, { "RCr", "CastleWallRoad" }, { "Cccc+", "CastleCenter" },
             { "CccR", "CastleCenterEntry" }, { "CFc.1", "CastleTube" }, { "Cc.1", "CastleEdge" }, { "CcRr", "CastleEdgeRoad" },
@@ -29,6 +60,10 @@ public class TileImport {
         }
         if (args[0].equals("import")) {
             importTiles(new File(args[1]), new File(args[2]), java.util.Arrays.copyOfRange(args, 3, args.length));
+            return;
+        }
+        if (args[0].equals("art")) {
+            art(new File(args[1]), new File(args[2]), new File(args[3]), new File(args[4]));
             return;
         }
         File jcz = new File(args[1], "BA");
@@ -76,6 +111,137 @@ public class TileImport {
     // gain and offset per channel from the fit mode, they make the jcz colours match the existing tiles
     private static final double[] GAIN = { 1.011, 0.898, 1.089 };
     private static final double[] OFFSET = { 5.2, 27.5, -19.0 };
+
+    // Writes the jcz pictures of a set unchanged in colour but turned like the tiles of the game, without the meeple icon,
+    // as 300 px JPEG files named by tile type. Pictures that no entry names are matched to the tiles of the game for a hint.
+    private static void art(File plugin, File tiles, File output, File definitionFile) throws IOException {
+        String definitions = new String(java.nio.file.Files.readAllBytes(definitionFile.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        output.mkdirs();
+        java.util.Set<String> mapped = new java.util.HashSet<>();
+        for (String[] entry : ART) {
+            File file = new File(new File(plugin, entry[0]), entry[1] + ".jpg");
+            if (!file.exists()) {
+                System.out.println("missing " + entry[0] + "/" + entry[1]);
+                continue;
+            }
+            mapped.add(entry[0] + "/" + entry[1]);
+            if (plugin.getParentFile().getName().equals("newart") && entry[0].equals("IC") && entry[1].equals("C!")) {
+                System.out.println("skipped IC/C!: the new art draws the wedge on two sides, the game tile has one"); // the scan is used instead
+                continue;
+            }
+            BufferedImage source = scale(ImageIO.read(file));
+            String meeples = removeMeeples(source);
+            String type = entry[2].endsWith("+") ? entry[2].substring(0, entry[2].length() - 1) : entry[2];
+            BufferedImage ours = ImageIO.read(new File(tiles, type + "0.png"));
+            int bestRotation = 0;
+            double bestScore = -2;
+            String edges = entry[0].equals("BA") ? definitionEdges(definitions, entry[1]) : null;
+            for (int rotation = 0; rotation < 4; rotation++) {
+                if (edges == null && rotation > 0) {
+                    break; // the expansion pictures already show the tile as the game has it
+                }
+                if (edges != null && !turnedEdges(edges, rotation).equals(gameEdges(type))) {
+                    continue; // the sides of the picture, turned, must carry the terrain that the game type has
+                }
+                double score = correlation(rotate(source, rotation), ours);
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestRotation = rotation;
+                }
+            }
+            if (bestScore == -2) {
+                System.out.println("no rotation of " + entry[0] + "/" + entry[1] + " has the sides " + gameEdges(type) + " of " + type + ", the picture has " + edges);
+                continue;
+            }
+            BufferedImage aligned = rotate(source, bestRotation);
+            BufferedImage small = new BufferedImage(ART_SIZE, ART_SIZE, BufferedImage.TYPE_INT_RGB);
+            var graphics = small.createGraphics();
+            graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            graphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            graphics.drawImage(aligned, 0, 0, ART_SIZE, ART_SIZE, null);
+            graphics.dispose();
+            writeJpeg(small, new File(output, entry[2] + ".jpg"));
+            System.out.printf(java.util.Locale.ROOT, "%s/%s -> %s rotation %d correlation %.3f %s%n", entry[0], entry[1], entry[2], bestRotation, bestScore, meeples);
+        }
+        for (String folder : new String[] { "BA", "IC", "AM", "TB", "R1" }) {
+            File[] files = new File(plugin, folder).listFiles((dir, name) -> name.endsWith(".jpg"));
+            if (files == null) {
+                continue;
+            }
+            java.util.Arrays.sort(files);
+            for (File file : files) {
+                String id = file.getName().substring(0, file.getName().length() - 4);
+                if (mapped.contains(folder + "/" + id)) {
+                    continue;
+                }
+                BufferedImage source = scale(ImageIO.read(file));
+                String best = "";
+                double bestScore = -2;
+                for (File candidate : tiles.listFiles((dir, name) -> name.endsWith("0.png"))) {
+                    BufferedImage ours = ImageIO.read(candidate);
+                    for (int rotation = 0; rotation < 4; rotation++) {
+                        double score = correlation(rotate(source, rotation), ours);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            best = candidate.getName() + " rotation " + rotation;
+                        }
+                    }
+                }
+                System.out.printf(java.util.Locale.ROOT, "unmapped %s/%s: best %s correlation %.3f%n", folder, id, best, bestScore);
+            }
+        }
+    }
+
+    // the terrain of the sides north, east, south and west of a jcz tile, from its definition: C city, R road, F anything else
+    private static String definitionEdges(String definitions, String id) {
+        java.util.regex.Matcher tile = java.util.regex.Pattern.compile("<tile[^>]*id=\"" + java.util.regex.Pattern.quote(id) + "\"[^>]*>(.*?)</tile>", java.util.regex.Pattern.DOTALL)
+                .matcher(definitions);
+        if (!tile.find()) {
+            return null;
+        }
+        char[] edges = { 'F', 'F', 'F', 'F' };
+        java.util.regex.Matcher feature = java.util.regex.Pattern.compile("<(city|road)[^>]*>([^<]*)</\\1>").matcher(tile.group(1));
+        while (feature.find()) {
+            for (String side : feature.group(2).trim().split("\\s+")) {
+                int index = "NESW".indexOf(side);
+                if (side.length() == 1 && index >= 0) {
+                    edges[index] = feature.group(1).equals("city") ? 'C' : 'R';
+                }
+            }
+        }
+        return new String(edges);
+    }
+
+    // the sides of a picture after quarter turns clockwise: the side that was west is north after one turn
+    private static String turnedEdges(String edges, int quarterTurns) {
+        char[] result = new char[4];
+        for (int side = 0; side < 4; side++) {
+            result[side] = edges.charAt(((side - quarterTurns) % 4 + 4) % 4);
+        }
+        return new String(result);
+    }
+
+    private static String gameEdges(String type) {
+        carcassonne.model.terrain.TerrainType[] terrain = carcassonne.model.tile.TileType.valueOf(type).getTerrain();
+        StringBuilder edges = new StringBuilder();
+        for (int side = 0; side < 4; side++) {
+            edges.append(terrain[side] == carcassonne.model.terrain.TerrainType.CASTLE ? 'C' : terrain[side] == carcassonne.model.terrain.TerrainType.ROAD ? 'R' : 'F');
+        }
+        return edges.toString();
+    }
+
+    private static void writeJpeg(BufferedImage image, File file) throws IOException {
+        javax.imageio.ImageWriter writer = ImageIO.getImageWritersByFormatName("jpeg").next();
+        javax.imageio.ImageWriteParam parameters = writer.getDefaultWriteParam();
+        parameters.setCompressionMode(javax.imageio.ImageWriteParam.MODE_EXPLICIT);
+        parameters.setCompressionQuality(0.92f);
+        try (javax.imageio.stream.ImageOutputStream stream = ImageIO.createImageOutputStream(file)) {
+            writer.setOutput(stream);
+            writer.write(null, new javax.imageio.IIOImage(image, null, null), parameters);
+        } finally {
+            writer.dispose();
+        }
+    }
 
     private static void importTiles(File directory, File tiles, String[] entries) throws IOException {
         for (String entry : entries) {

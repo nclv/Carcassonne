@@ -23,7 +23,9 @@ import carcassonne.control.ControllerFacade;
 import carcassonne.control.replay.GameAutoSave;
 import carcassonne.settings.GameSettings;
 import carcassonne.util.Messages;
+import carcassonne.view.image.TileArt;
 import carcassonne.view.main.MainView;
+import carcassonne.view.main.ZoomMode;
 import carcassonne.view.tertiary.GridSizeDialog;
 import carcassonne.view.tertiary.PlayerSettingsView;
 import carcassonne.view.tertiary.RulesDialog;
@@ -55,6 +57,7 @@ public class MainMenuBar extends JMenuBar {
     private static final String AUTO_SAVE = Messages.get("menu.autoSave");
     private static final String VIEW = Messages.get("menu.view");
     private static final String TEXT_SIZE = Messages.get("menu.textSize");
+    private static final String TILE_ART = Messages.get("menu.tileArt");
     private static final String TEXT_SIZE_RESTART = Messages.get("menu.textSize.restart");
     private static final String LANGUAGE = Messages.get("menu.language");
     private static final String LANGUAGE_RESTART = Messages.get("menu.language.restart");
@@ -284,6 +287,7 @@ public class MainMenuBar extends JMenuBar {
         menuView.add(slider.getZoomOut());
         menuView.addSeparator();
         menuView.add(buildTextSizeMenu());
+        menuView.add(buildTileArtMenu());
         menuView.add(buildLanguageMenu());
         add(menuView);
     }
@@ -303,6 +307,21 @@ public class MainMenuBar extends JMenuBar {
             menuTextSize.add(item);
         }
         return menuTextSize;
+    }
+
+    private JMenu buildTileArtMenu() {
+        JMenu menuTileArt = new JMenu(TILE_ART);
+        ButtonGroup group = new ButtonGroup();
+        for (TileArt art : TileArt.values()) {
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(Messages.get(art.getNameKey()), art == TileArt.current());
+            item.addActionListener(_ -> {
+                TileArt.select(art);
+                mainView.updateToChangedZoomLevel(ZoomMode.SMOOTH); // draws the tiles on the grid again
+            });
+            group.add(item);
+            menuTileArt.add(item);
+        }
+        return menuTileArt;
     }
 
     private JMenu buildLanguageMenu() {

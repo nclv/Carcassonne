@@ -90,6 +90,15 @@ public final class ConcurrentTileImageScaler {
         return scaledImage;
     }
 
+    private static Image loadScan(Tile tile) {
+        String imagePath = GameSettings.TILE_FOLDER_PATH + tile.getType().getImageName() + tile.getImageIndex() + GameSettings.TILE_FILE_TYPE;
+        BufferedImage loaded = ImageLoadingUtil.createBufferedImage(imagePath);
+        if (tile.hasEmblem() && !tile.getType().hasMark(TileMark.PRINTED_EMBLEM)) {
+            return PaintShop.addEmblem(loaded);
+        }
+        return loaded;
+    }
+
     private static Image getOriginalImage(Tile tile) {
         CachedImage cached = TileImageScalingCache.getOriginal(tile);
         if (cached != null && !cached.isPreview()) {
@@ -103,13 +112,9 @@ public final class ConcurrentTileImageScaler {
             if (cached != null && !cached.isPreview()) {
                 return cached.image();
             }
-            String imagePath = GameSettings.TILE_FOLDER_PATH + tile.getType().getImageName() + tile.getImageIndex() + GameSettings.TILE_FILE_TYPE;
-            Image image;
-            if (tile.hasEmblem() && !tile.getType().hasMark(TileMark.PRINTED_EMBLEM)) {
-                BufferedImage loaded = ImageLoadingUtil.createBufferedImage(imagePath);
-                image = PaintShop.addEmblem(loaded);
-            } else {
-                image = ImageLoadingUtil.createBufferedImage(imagePath);
+            Image image = TileArt.current().load(tile);
+            if (image == null) {
+                image = loadScan(tile); // the scans are also the fallback for tiles that the art has no picture for
             }
             TileImageScalingCache.putOriginal(image, tile);
             return image;
