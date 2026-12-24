@@ -12,6 +12,7 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
     private static final int CATHEDRAL_MULTIPLIER = 3;
     private boolean inn;
     private boolean cathedral;
+    private final boolean legacyScoring;
 
     /**
      * Public constructor for creating road and monastery patterns.
@@ -22,6 +23,7 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
     public CastleAndRoadPattern(GridSpot startingSpot, GridDirection startingDirection, TerrainType patternType) {
         super(patternType, patternType == TerrainType.CASTLE ? 2 : 1);
         checkArgs(startingSpot, startingDirection, patternType);
+        legacyScoring = startingSpot.getGrid().isLegacyInnsAndCathedrals();
         startingSpot.setTag(startingDirection, this); // initial tag
         add(startingSpot); // initial tile
         complete = buildPattern(startingSpot, startingDirection); // recursive algorithm.
@@ -54,16 +56,20 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
     public int getPatternScore() {
         int baseScore = super.getPatternScore();
         if (patternType == TerrainType.ROAD && inn) {
-            return complete ? baseScore * INN_MULTIPLIER : 0; // an inn doubles a finished road and voids an unfinished one
+            if (complete) {
+                return baseScore * INN_MULTIPLIER;
+            }
+            return legacyScoring ? 0 : baseScore; // the third edition scores an unfinished road with an inn as usual
         }
         if (patternType == TerrainType.CASTLE) {
             int emblems = (int) containedSpots.stream().filter(it -> it.getTile().hasEmblem()).count(); // count emblems
             baseScore += emblems * scoreMultiplier;
-            if (cathedral) {
-                return complete ? (getSize() + emblems) * CATHEDRAL_MULTIPLIER : 0;
+            if (cathedral && complete) {
+                return (getSize() + emblems) * CATHEDRAL_MULTIPLIER;
             }
             if (!complete) {
                 baseScore /= UNFINISHED_CASTLE_DIVISOR;
+                return cathedral && legacyScoring ? 0 : baseScore;
             }
         }
         return baseScore;

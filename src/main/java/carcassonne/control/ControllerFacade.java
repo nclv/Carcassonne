@@ -19,10 +19,19 @@ public interface ControllerFacade {
     void requestAbortGame();
 
     /**
-     * Requests to place a meeple on the current selected tile.
+     * Requests to place a standard meeple on the current selected tile.
      * @param position is the position on the tile where the meeple is to be placed.
      */
-    void requestMeeplePlacement(GridDirection position);
+    default void requestMeeplePlacement(GridDirection position) {
+        requestMeeplePlacement(position, false);
+    }
+
+    /**
+     * Requests to place a meeple on the current selected tile.
+     * @param position is the position on the tile where the meeple is to be placed.
+     * @param large is true to place the large meeple instead of a standard meeple.
+     */
+    void requestMeeplePlacement(GridDirection position, boolean large);
 
     /**
      * Requests to start a new round.

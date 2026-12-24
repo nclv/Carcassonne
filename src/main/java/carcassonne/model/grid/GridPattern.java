@@ -205,11 +205,7 @@ public class GridPattern {
         Meeple meeple = spot.getTile().getMeeple(); // Meeple on the tile.
         if (!meepleList.contains(meeple) && isPartOfPattern(spot, meeple.getPosition())) {
             Player player = meeple.getOwner(); // owner of the meeple.
-            if (involvedPlayers.containsKey(player)) {
-                involvedPlayers.put(player, involvedPlayers.get(player) + 1);
-            } else {
-                involvedPlayers.put(player, 1);
-            }
+            involvedPlayers.merge(player, meeple.getStrength(), Integer::sum);
             meepleList.add(meeple);
         }
     }

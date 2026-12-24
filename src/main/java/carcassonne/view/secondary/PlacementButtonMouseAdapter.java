@@ -39,7 +39,7 @@ public class PlacementButtonMouseAdapter extends MouseAdapter {
     @Override
     public void mouseClicked(MouseEvent event) {
         if (button.isHackyEnabled() && SwingUtilities.isLeftMouseButton(event)) {
-            controller.requestMeeplePlacement(direction);
+            controller.requestMeeplePlacement(direction, event.isShiftDown());
         }
     }
 

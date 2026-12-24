@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import carcassonne.model.grid.GridDirection;
+import carcassonne.model.tile.TileMark;
 import carcassonne.model.tile.TileType;
 
 /**
@@ -32,6 +33,7 @@ public class TileTerrain {
     private Set<GridDirection> meepleSpots;
     private final Map<GridDirection, TerrainType> terrain;
     private final Boolean[][] cachedConnections; // the AI checks connections very often, null until first checked!
+    private final boolean castleEntries;
 
     /**
      * Creates a terrain instance with nine terrain types.
@@ -40,6 +42,7 @@ public class TileTerrain {
     public TileTerrain(TileType type) {
         terrain = new EnumMap<>(GridDirection.class);
         cachedConnections = new Boolean[GridDirection.values().length][GridDirection.values().length];
+        castleEntries = type.hasMark(TileMark.CASTLE_ENTRIES);
         for (int i = 0; i < GridDirection.values().length; i++) {
             terrain.put(GridDirection.values()[i], type.getTerrain()[i]);
         }
@@ -251,7 +254,8 @@ public class TileTerrain {
      * towards it.
      */
     private boolean hasNoCastleEntry(GridDirection castlePosition) {
-        return terrain.get(castlePosition) == TerrainType.CASTLE && (terrain.get(CENTER) == TerrainType.OTHER || hasPassingStreet());
+        return !castleEntries && terrain.get(castlePosition) == TerrainType.CASTLE
+                && (terrain.get(CENTER) == TerrainType.OTHER || hasPassingStreet());
     }
 
     /**

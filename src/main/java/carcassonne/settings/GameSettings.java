@@ -4,15 +4,18 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import carcassonne.model.Player;
 import carcassonne.model.ai.Difficulty;
 import carcassonne.model.terrain.TerrainType;
+import carcassonne.model.tile.Expansion;
 import carcassonne.model.tile.TileDistribution;
 import carcassonne.util.Messages;
 import carcassonne.util.MinkowskiDistance;
@@ -66,7 +69,7 @@ public class GameSettings {
     private int tilesPerPlayer;
     private final Map<TerrainType, Boolean> meepleRules;
     private boolean splitPatternScore;
-    private boolean kingAndRobber;
+    private final Set<RuleOption> options = EnumSet.noneOf(RuleOption.class);
 
     // OTHER/INTERNAL
     private boolean gridSizeChanged;
@@ -219,11 +222,19 @@ public class GameSettings {
     }
 
     /**
+     * Checks whether every player has the large meeple, which is part of the Inns and Cathedrals expansion.
+     * @return true if the tile distribution contains the expansion.
+     */
+    public boolean isLargeMeepleEnabled() {
+        return Expansion.INNS_AND_CATHEDRALS.isIncludedIn(tileDistribution::getQuantity);
+    }
+
+    /**
      * Determines if the King and Robber tokens are in the game.
      * @return true if they are.
      */
     public boolean isKingAndRobber() {
-        return kingAndRobber;
+        return isEnabled(RuleOption.KING_AND_ROBBER);
     }
 
     /**
@@ -231,7 +242,46 @@ public class GameSettings {
      * @param kingAndRobber is true to play with the tokens.
      */
     public void setKingAndRobber(boolean kingAndRobber) {
-        this.kingAndRobber = kingAndRobber;
+        setEnabled(RuleOption.KING_AND_ROBBER, kingAndRobber);
+    }
+
+    /**
+     * Checks whether a rule option is switched on.
+     * @param option is the option.
+     * @return true if it is on.
+     */
+    public boolean isEnabled(RuleOption option) {
+        return options.contains(option);
+    }
+
+    /**
+     * Switches a rule option on or off.
+     * @param option is the option.
+     * @param enabled is true to switch it on.
+     */
+    public void setEnabled(RuleOption option, boolean enabled) {
+        if (enabled) {
+            options.add(option);
+        } else {
+            options.remove(option);
+        }
+    }
+
+    /**
+     * Returns the rule options that are switched on.
+     * @return a copy of the set of options.
+     */
+    public Set<RuleOption> getOptions() {
+        return EnumSet.copyOf(options);
+    }
+
+    /**
+     * Switches exactly the given rule options on.
+     * @param newOptions are the options that are on afterwards.
+     */
+    public void setOptions(Set<RuleOption> newOptions) {
+        options.clear();
+        options.addAll(newOptions);
     }
 
     /**

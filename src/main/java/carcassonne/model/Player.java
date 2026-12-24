@@ -25,6 +25,7 @@ public class Player {
     private final List<Tile> handOfTiles;
     private volatile boolean computerControlled;
     private final List<Meeple> placedMeeples;
+    private boolean largeMeepleFree;
 
     /**
      * Simple constructor.
@@ -38,6 +39,7 @@ public class Player {
         maximalTiles = settings.getTilesPerPlayer();
         handOfTiles = new ArrayList<>();
         placedMeeples = new ArrayList<>();
+        largeMeepleFree = settings.isLargeMeepleEnabled();
         computerControlled = settings.isPlayerComputerControlled(number);
         initializeScores();
     }
@@ -114,10 +116,47 @@ public class Player {
             freeMeeples--;
             Meeple meeple = new Meeple(this);
             placedMeeples.add(meeple);
-            assert placedMeeples.size() <= GameSettings.MAXIMAL_MEEPLES;
+            assert placedMeeples.size() <= GameSettings.MAXIMAL_MEEPLES + 1;
             return meeple;
         }
         throw new IllegalStateException("No unused meeples are left.");
+    }
+
+    /**
+     * Checks whether the player still has the large meeple.
+     * @return true if the large meeple is part of the game and not placed.
+     */
+    public boolean hasLargeMeeple() {
+        return largeMeepleFree;
+    }
+
+    /**
+     * Checks whether the player has any meeple to place.
+     * @return true if a standard or the large meeple is free.
+     */
+    public boolean canPlaceMeeple() {
+        return hasFreeMeeples() || largeMeepleFree;
+    }
+
+    /**
+     * Gives the player the large meeple if it is not placed, for mirrors of a game that has it.
+     */
+    public void grantLargeMeeple() {
+        largeMeepleFree = placedMeeples.stream().noneMatch(Meeple::isLarge);
+    }
+
+    /**
+     * Grants access to the large meeple.
+     * @return the large meeple.
+     */
+    public Meeple getLargeMeeple() {
+        if (!largeMeepleFree) {
+            throw new IllegalStateException("The large meeple is not available.");
+        }
+        largeMeepleFree = false;
+        Meeple meeple = new Meeple(this, true);
+        placedMeeples.add(meeple);
+        return meeple;
     }
 
     /**
@@ -186,7 +225,11 @@ public class Player {
     public void returnMeeple(Meeple meeple) {
         boolean isRemoved = placedMeeples.remove(meeple);
         assert isRemoved;
-        freeMeeples++;
+        if (meeple.isLarge()) {
+            largeMeepleFree = true;
+        } else {
+            freeMeeples++;
+        }
     }
 
     @Override

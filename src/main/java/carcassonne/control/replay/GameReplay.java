@@ -34,7 +34,7 @@ public final class GameReplay {
         settings.setAllowEnclaves(record.allowEnclaves());
         settings.setAllowFortifying(record.allowFortifying());
         settings.setSplitPatternScore(record.splitPatternScore());
-        settings.setKingAndRobber(record.kingAndRobber());
+        settings.setOptions(record.options());
         for (TerrainType type : TerrainType.basicTerrain()) {
             if (settings.getMeepleRule(type) != record.meepleRules().get(type)) {
                 settings.toggleMeepleRule(type);

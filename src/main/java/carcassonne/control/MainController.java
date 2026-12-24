@@ -122,8 +122,8 @@ public class MainController implements ControllerFacade {
      * @param position is the position the user wants to place on.
      */
     @Override
-    public void requestMeeplePlacement(GridDirection position) {
-        stateMachine().getCurrentState().placeMeeple(position);
+    public void requestMeeplePlacement(GridDirection position, boolean large) {
+        stateMachine().getCurrentState().placeMeeple(position, large);
     }
 
     /**

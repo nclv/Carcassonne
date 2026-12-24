@@ -6,6 +6,7 @@ import static carcassonne.model.terrain.TerrainType.MONASTERY;
 import static carcassonne.model.terrain.TerrainType.OTHER;
 import static carcassonne.model.terrain.TerrainType.RIVER;
 import static carcassonne.model.terrain.TerrainType.ROAD;
+import static carcassonne.model.tile.TileMark.CASTLE_ENTRIES;
 import static carcassonne.model.tile.TileMark.CATHEDRAL;
 import static carcassonne.model.tile.TileMark.INN;
 import static carcassonne.model.tile.TileMark.PRINTED_EMBLEM;
@@ -84,6 +85,8 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     RoadJunctionSmallInn(0, false, Set.of(INN), FIELDS, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
     RoadInn(0, false, Set.of(INN), FIELDS, ROAD, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
     RoadCurveInn(0, false, Set.of(INN), FIELDS, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    CastleCrossing(0, false, Set.of(CASTLE_ENTRIES), CASTLE, ROAD, CASTLE, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
+    RoadCurves(0, false, Set.of(), ROAD, ROAD, ROAD, ROAD, FIELDS, ROAD, FIELDS, ROAD, FIELDS),
 
     // River tiles. The spring is the first tile of the grid and not part of the stack, the lake ends the river.
     RiverSpring(0, false, Set.of(), FIELDS, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS),

@@ -27,6 +27,7 @@ public class Grid {
     private final GridSpot[][] spots;
     private GridSpot foundation;
     private final boolean allowEnclaves;
+    private boolean legacyInnsAndCathedrals;
 
     /**
      * Basic constructor, the first tile is the default one.
@@ -56,6 +57,23 @@ public class Grid {
             }
         }
         placeFoundation(foundationType);
+    }
+
+    /**
+     * Sets whether an unfinished road with an inn or castle with a cathedral scores nothing, as in the first and second
+     * edition of Inns and Cathedrals.
+     * @param legacy is true for the old rule.
+     */
+    public void setLegacyInnsAndCathedrals(boolean legacy) {
+        legacyInnsAndCathedrals = legacy;
+    }
+
+    /**
+     * Returns whether an unfinished road with an inn or castle with a cathedral scores nothing.
+     * @return true for the old rule of the first and second edition.
+     */
+    boolean isLegacyInnsAndCathedrals() {
+        return legacyInnsAndCathedrals;
     }
 
     /**
@@ -367,7 +385,7 @@ public class Grid {
         spot.place(tile, allowEnclaves);
         Collection<GridPattern> placedTilePatterns = getLocalPatterns(spot);
         possibleMoves.add(new ZeroSumMove(tile, player, settings, freeSpotPatterns, placedTilePatterns));
-        if (player.hasFreeMeeples()) {
+        if (player.canPlaceMeeple()) {
             for (GridDirection position : GridDirection.values()) {
                 if (tile.hasMeepleSpot(position) && settings.getMeepleRule(tile.getTerrain(position))) {
                     GridPattern joinedPattern = spot.createPattern(position);

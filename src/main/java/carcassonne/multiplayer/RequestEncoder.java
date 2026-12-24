@@ -44,8 +44,8 @@ public final class RequestEncoder implements ControllerFacade {
     }
 
     @Override
-    public void requestMeeplePlacement(GridDirection position) {
-        send(Commands.PLACE_MEEPLE, position);
+    public void requestMeeplePlacement(GridDirection position, boolean large) {
+        send(Commands.PLACE_MEEPLE, position, large);
     }
 
     @Override

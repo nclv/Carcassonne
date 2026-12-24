@@ -107,10 +107,11 @@ public class MeepleLayer extends JPanel {
      * @param terrain determines the meeple type.
      * @param position is the position where the meeple is placed on the panel.
      * @param owner is the player who owns the meeple.
+     * @param large is true if the meeple is the large meeple.
      */
-    public void placeMeeple(int x, int y, TerrainType terrain, GridDirection position, Player owner) {
+    public void placeMeeple(int x, int y, TerrainType terrain, GridDirection position, Player owner, boolean large) {
         initializeLazily(x, y);
-        meeplePanelGrid[x][y].placeMeeple(terrain, position, owner);
+        meeplePanelGrid[x][y].placeMeeple(terrain, position, owner, large);
     }
 
     /**

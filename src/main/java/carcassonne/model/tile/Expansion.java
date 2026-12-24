@@ -20,7 +20,7 @@ public enum Expansion {
                     Map.entry(TileType.CastleWallEntry, 1), Map.entry(TileType.CastleEdgeEntry, 1), Map.entry(TileType.CastleTubeEntriesPennant, 1),
                     Map.entry(TileType.CastleEdgeEntryInn, 1), Map.entry(TileType.CastleWallCurveInn, 1),
                     Map.entry(TileType.CastleEdgeRoadInnPennant, 1), Map.entry(TileType.RoadJunctionSmallInn, 1), Map.entry(TileType.RoadInn, 1),
-                    Map.entry(TileType.RoadCurveInn, 1))),
+                    Map.entry(TileType.RoadCurveInn, 1), Map.entry(TileType.CastleCrossing, 1), Map.entry(TileType.RoadCurves, 1))),
     // The wall tile with a road, which starts a game without the river, goes onto the stack because the spring starts
     // instead.
     RIVER(

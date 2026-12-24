@@ -11,14 +11,41 @@ import carcassonne.model.terrain.TerrainType;
 public class Meeple {
     private GridSpot location;
     private final Player owner;
+    private final boolean large;
     private GridDirection position;
 
     /**
-     * Basic constructor.
+     * Basic constructor for a standard meeple.
      * @param owner is the owner of the meeple.
      */
     public Meeple(Player owner) {
+        this(owner, false);
+    }
+
+    /**
+     * Constructor for a standard or large meeple.
+     * @param owner is the owner of the meeple.
+     * @param large is true for the large meeple, which counts as two standard meeples.
+     */
+    public Meeple(Player owner, boolean large) {
         this.owner = owner;
+        this.large = large;
+    }
+
+    /**
+     * Checks whether this is the large meeple.
+     * @return true if it is.
+     */
+    public boolean isLarge() {
+        return large;
+    }
+
+    /**
+     * Returns the strength of the meeple when the majority of a feature is determined.
+     * @return 2 for the large meeple, otherwise 1.
+     */
+    public int getStrength() {
+        return large ? 2 : 1;
     }
 
     /**

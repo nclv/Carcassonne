@@ -20,6 +20,7 @@ import carcassonne.model.terrain.RotationDirection;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileStack;
 import carcassonne.settings.GameSettings;
+import carcassonne.settings.RuleOption;
 
 /**
  * Is the abstract state of the state machine.
@@ -67,6 +68,15 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
      * @param position is the placement position.
      */
     public abstract void placeMeeple(GridDirection position);
+
+    /**
+     * Places a standard or the large meeple of the active player on the selected tile.
+     * @param position is the position on the tile.
+     * @param large is true to place the large meeple.
+     */
+    public void placeMeeple(GridDirection position, boolean large) {
+        placeMeeple(position);
+    }
 
     /**
      * Method for the view to call if a user places a tile.
@@ -229,6 +239,7 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
     protected void startNewRound(int playerCount) {
         Grid newGrid = new Grid(settings.getGridWidth(), settings.getGridHeight(), settings.isAllowingEnclaves(),
                 settings.getTileDistribution().getFoundationType());
+        newGrid.setLegacyInnsAndCathedrals(settings.isEnabled(RuleOption.LEGACY_INNS_AND_CATHEDRALS));
         long seed = settings.getTileStackSeed().orElseGet(() -> new Random().nextLong()); // always known, so the game can be replayed
         TileStack newTileStack = new TileStack(settings.getTileDistribution(), settings.getStackSizeMultiplier(), seed);
         getRecorder().startRound(settings, playerCount, seed);

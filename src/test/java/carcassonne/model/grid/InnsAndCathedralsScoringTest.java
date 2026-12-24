@@ -35,14 +35,18 @@ class InnsAndCathedralsScoringTest {
     }
 
     @Test
-    @DisplayName("An unfinished road with an inn scores nothing, one without an inn scores its tiles.")
+    @DisplayName("An unfinished road with an inn scores its tiles like any road, or nothing with the old rule.")
     void testUnfinishedInnRoad() {
         Grid grid = new Grid(5, 3, ALLOW_ENCLAVES);
         place(grid, TileType.RoadInn, TileRotation.UP, 1, 1);
         place(grid, TileType.MonasteryRoad, TileRotation.TILTED_LEFT, 0, 1);
         CastleAndRoadPattern road = new CastleAndRoadPattern(grid.getFoundation(), GridDirection.WEST, TerrainType.ROAD);
         assertFalse(road.isComplete());
-        assertEquals(0, road.getPatternScore());
+        assertEquals(3, road.getPatternScore());
+
+        grid.setLegacyInnsAndCathedrals(true);
+        CastleAndRoadPattern legacyRoad = new CastleAndRoadPattern(grid.getFoundation(), GridDirection.WEST, TerrainType.ROAD);
+        assertEquals(0, legacyRoad.getPatternScore());
 
         Grid plain = new Grid(5, 3, ALLOW_ENCLAVES);
         place(plain, TileType.Road, TileRotation.TILTED_LEFT, 1, 1);
@@ -68,7 +72,7 @@ class InnsAndCathedralsScoringTest {
     }
 
     @Test
-    @DisplayName("An unfinished castle with a cathedral scores nothing.")
+    @DisplayName("An unfinished castle with a cathedral scores like any unfinished castle, or nothing with the old rule.")
     void testUnfinishedCathedral() {
         Grid grid = new Grid(5, 5, ALLOW_ENCLAVES);
         place(grid, TileType.CathedralCenter, TileRotation.UP, 2, 1);
@@ -78,20 +82,25 @@ class InnsAndCathedralsScoringTest {
         CastleAndRoadPattern castle = new CastleAndRoadPattern(grid.getFoundation(), GridDirection.NORTH, TerrainType.CASTLE);
 
         assertFalse(castle.isComplete());
-        assertEquals(0, castle.getPatternScore());
+        assertEquals(4, castle.getPatternScore(), "One point per tile.");
+
+        grid.setLegacyInnsAndCathedrals(true);
+        CastleAndRoadPattern legacy = new CastleAndRoadPattern(grid.getFoundation(), GridDirection.NORTH, TerrainType.CASTLE);
+        assertEquals(0, legacy.getPatternScore());
     }
 
     @Test
-    @DisplayName("The inn of a small junction is on the road clockwise after the field side, whatever the rotation.")
+    @DisplayName("The inn of a small junction counts for the two roads next to the field side, not for the road opposite of it.")
     void testJunctionInnSide() {
         Tile tile = new Tile(TileType.RoadJunctionSmallInn);
         assertTrue(tile.hasInnAt(GridDirection.EAST));
+        assertTrue(tile.hasInnAt(GridDirection.WEST));
         assertFalse(tile.hasInnAt(GridDirection.SOUTH));
-        assertFalse(tile.hasInnAt(GridDirection.WEST));
         assertFalse(tile.hasInnAt(GridDirection.NORTH));
         tile.rotateRight();
         assertTrue(tile.hasInnAt(GridDirection.SOUTH));
-        assertFalse(tile.hasInnAt(GridDirection.EAST));
+        assertTrue(tile.hasInnAt(GridDirection.NORTH));
+        assertFalse(tile.hasInnAt(GridDirection.WEST));
     }
 
     private void place(Grid grid, TileType type, TileRotation rotation, int x, int y) {

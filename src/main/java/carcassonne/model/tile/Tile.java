@@ -123,7 +123,8 @@ public class Tile {
 
     /**
      * Checks whether the inn of this tile is on the road that leaves the tile on a side. Tiles with one road have their inn
-     * on that road, the small road junction has it on the road clockwise after the field side.
+     * on that road. At the small road junction the inn counts for the two roads next to the field side, not for the road
+     * opposite of it.
      * @param side is a side of the tile.
      * @return true if the road on that side has the inn.
      */
@@ -137,7 +138,7 @@ public class Tile {
         List<GridDirection> sides = GridDirection.directNeighbors();
         for (int i = 0; i < sides.size(); i++) {
             if (terrain.at(sides.get(i)) == TerrainType.FIELDS) {
-                return side == sides.get((i + 1) % sides.size());
+                return side != sides.get((i + 2) % sides.size());
             }
         }
         return false;
@@ -212,7 +213,18 @@ public class Tile {
      * @param position is the position of the meeple on the tile.
      */
     public void placeMeeple(Player player, GridDirection position, GameSettings settings) {
-        placeMeeple(player, position, player.getMeeple(), settings);
+        placeMeeple(player, position, false, settings);
+    }
+
+    /**
+     * Places a standard or the large meeple of a player on a position of this tile.
+     * @param player is the owner of the meeple.
+     * @param position is the position on the tile.
+     * @param large is true to place the large meeple.
+     * @param settings are the game settings.
+     */
+    public void placeMeeple(Player player, GridDirection position, boolean large, GameSettings settings) {
+        placeMeeple(player, position, large ? player.getLargeMeeple() : player.getMeeple(), settings);
     }
 
     public void placeMeeple(Player player, GridDirection position, Meeple meeple, GameSettings settings) {

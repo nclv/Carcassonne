@@ -10,5 +10,9 @@ public enum TileMark {
     /** The castle of the tile is a cathedral. */
     CATHEDRAL,
     /** The tile image shows the emblem already, so it is not painted over the image. */
-    PRINTED_EMBLEM
+    PRINTED_EMBLEM,
+    /**
+     * Every castle of the tile has a short road to the middle, so the fields next to it do not continue past the castle.
+     */
+    CASTLE_ENTRIES
 }

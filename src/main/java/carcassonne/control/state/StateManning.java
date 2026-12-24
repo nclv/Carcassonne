@@ -49,10 +49,15 @@ public class StateManning extends AbstractGameState {
 
     @Override
     public void placeMeeple(GridDirection position) {
+        placeMeeple(position, false);
+    }
+
+    @Override
+    public void placeMeeple(GridDirection position, boolean large) {
         if (!round.getActivePlayer().isComputerControlled()) {
             Tile tile = getTileSelection().getSelected();
             userInterface.resetMeeplePreview(tile.getGridSpot());
-            placeMeeple(position, tile);
+            placeMeeple(position, tile, large);
         }
     }
 
@@ -85,15 +90,18 @@ public class StateManning extends AbstractGameState {
         }
     }
 
-    private void placeMeeple(GridDirection position, Tile tile) {
+    private void placeMeeple(GridDirection position, Tile tile, boolean large) {
         Player player = round.getActivePlayer();
-        if (player.hasFreeMeeples() && tile.allowsPlacingMeeple(position, player, settings)) {
-            tile.placeMeeple(player, position, settings);
-            getRecorder().meeplePlaced(position);
+        boolean available = large ? player.hasLargeMeeple() : player.hasFreeMeeples();
+        if (available && tile.allowsPlacingMeeple(position, player, settings)) {
+            tile.placeMeeple(player, position, large, settings);
+            getRecorder().meeplePlaced(position, large);
             userInterface.showMeeple(tile, position, player);
             updateScores();
 
             startNextTurn();
+        } else if (large && !player.hasLargeMeeple()) {
+            userInterface.showMessage(MessageType.WARNING, Messages.get("game.noLargeMeeple"));
         } else {
             userInterface.showMessage(MessageType.WARNING, Messages.get("game.meepleOccupied"));
         }
@@ -144,7 +152,8 @@ public class StateManning extends AbstractGameState {
     private void placeMeepleWithAI() {
         AbstractCarcassonneMove move = playerAI.getCurrentMove().orElseThrow(() -> new IllegalStateException(NO_MOVE));
         if (move.involvesMeeplePlacement()) {
-            placeMeeple(move.getMeeplePosition(), move.getOriginalTile());
+            boolean large = move.isLargeMeeple() || !move.getActingPlayer().hasFreeMeeples(); // the large one is the last meeple left
+            placeMeeple(move.getMeeplePosition(), move.getOriginalTile(), large);
         } else {
             skipPlacingMeeple();
         }
@@ -154,7 +163,7 @@ public class StateManning extends AbstractGameState {
     protected void entry() {
         Player player = round.getActivePlayer();
         Tile selectedTile = getSelectedTile();
-        if (player.hasFreeMeeples()) {
+        if (player.canPlaceMeeple()) {
             noMeeplesNotification[player.getNumber()] = false; // resets out of meeple message!
             if (player.isComputerControlled()) {
                 placeMeepleWithAI();

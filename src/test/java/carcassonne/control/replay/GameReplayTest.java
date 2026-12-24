@@ -61,7 +61,7 @@ class GameReplayTest {
         GameRecord record = playRecordedGame(2, 1, 3L);
         List<Decision> decisions = new ArrayList<>(record.decisions());
         Move first = (Move) decisions.getFirst();
-        decisions.set(0, new Move(first.tile(), first.rotation(), 0, 0, null)); // the corner is far from the first tile
+        decisions.set(0, new Move(first.tile(), first.rotation(), 0, 0, null, false)); // the corner is far from the first tile
         GameRecord broken = record.withDecisions(decisions);
         assertThrows(IllegalStateException.class, () -> GameReplay.play(broken, TestUserInterface.create(false)));
     }

@@ -219,8 +219,12 @@ public final class EventDecoder {
         Tile tile = placedTile(fields);
         GridDirection position = fields.enumeration(GridDirection.class);
         Player owner = player(fields);
+        boolean large = fields.bool();
         fields.finish();
-        tile.placeMeeple(owner, position, settings);
+        if (large) {
+            owner.grantLargeMeeple(); // the guest has not seen the tile distribution of the host
+        }
+        tile.placeMeeple(owner, position, large, settings);
         target.showMeeple(tile, position, owner);
     }
 

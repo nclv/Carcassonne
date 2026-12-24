@@ -56,9 +56,10 @@ public class MeepleDepictionPanel extends JPanel {
      * @param terrain specifies the meeple type.
      * @param position is the specific position where the meeple is placed, correlating to the position on the tile.
      * @param owner is the player that owns the meeple.
+     * @param large is true if the meeple is the large meeple.
      */
-    public void placeMeeple(TerrainType terrain, GridDirection position, Player owner) {
-        labels.get(position).setIcon(terrain, owner);
+    public void placeMeeple(TerrainType terrain, GridDirection position, Player owner, boolean large) {
+        labels.get(position).setIcon(terrain, owner, large);
     }
 
     /**

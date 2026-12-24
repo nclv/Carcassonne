@@ -50,8 +50,9 @@ public final class RequestDecoder {
             }
             case Commands.PLACE_MEEPLE -> {
                 GridDirection position = fields.enumeration(GridDirection.class);
+                boolean large = fields.bool();
                 fields.finish();
-                seat.requestMeeplePlacement(position);
+                seat.requestMeeplePlacement(position, large);
             }
             case Commands.SKIP -> {
                 fields.finish();

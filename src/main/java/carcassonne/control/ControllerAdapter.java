@@ -74,8 +74,8 @@ public class ControllerAdapter implements ControllerFacade {
     }
 
     @Override
-    public void requestMeeplePlacement(GridDirection position) {
-        runInBackground(() -> controller.requestMeeplePlacement(position));
+    public void requestMeeplePlacement(GridDirection position, boolean large) {
+        runInBackground(() -> controller.requestMeeplePlacement(position, large));
 
     }
 
@@ -189,8 +189,8 @@ public class ControllerAdapter implements ControllerFacade {
         }
 
         @Override
-        public void requestMeeplePlacement(GridDirection position) {
-            runForSeat(allowedSeat, management, () -> controller.requestMeeplePlacement(position));
+        public void requestMeeplePlacement(GridDirection position, boolean large) {
+            runForSeat(allowedSeat, management, () -> controller.requestMeeplePlacement(position, large));
         }
 
         @Override

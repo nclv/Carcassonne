@@ -51,7 +51,7 @@ The "Original" preset also removes `MonasteryRoad` (2 tiles by default). To the 
 | Occupied feature | A meeple cannot be placed on a feature that is already occupied, including after merging | reported |
 | Own feature | Option `allowFortifying` (default false) allows an extra meeple on a feature the player already occupies | read |
 | Disabling types | Meeples can be disabled per terrain (fields, roads, castles, monasteries) | read |
-| Types | One generic meeple; no big meeple, abbot, builder, pig and so on | reported |
+| Types | One generic meeple, and the large meeple of Inns and Cathedrals, which counts as two; no abbot, builder, pig and so on | reported |
 | Return | Meeples return when their feature is scored; field meeples stay until game end | reported |
 
 ## Scoring
@@ -89,6 +89,7 @@ A round is over when the grid is full, or when the stack is empty **and** all ha
 | Allow enclaves | on | `GameSettings` |
 | Meeple type rules | all on | `GameSettings` |
 | King and Robber | off | `GameSettings`, checkbox in the player settings |
+| Old Inns and Cathedrals scoring | off | `GameSettings`, checkbox in the player settings |
 | Expansions | none | checkboxes and presets in the tile distribution dialog |
 
 ## Expansion content
@@ -99,10 +100,14 @@ The tile distribution dialog has a checkbox for each expansion that adds or remo
 
 ### Inns and Cathedrals
 
-- Tiles: 16 of the 18 printed tiles. `CRCR` (two castles with a road between them) and `RrRr` (two separate road curves) cannot be described with the nine terrain positions of a tile and are missing. Three of the types are base types that the expansion shares: `CastleSidesQuad`, `CastleWallEntry` and, through the dialog, their default counts.
-- Inn: a completed road with an inn scores 2 points per tile, an unfinished one scores nothing at the end of the game.
-- Cathedral: a completed castle with a cathedral scores 3 points per tile and per emblem, an unfinished one scores nothing.
-- The large meeple and the gardens are not implemented.
+The rules follow the third edition (WikiCarpedia page "Inns and Cathedrals (3rd edition)"). The tile set is the 18 tiles of the second edition, which is the art the game uses; the third edition has 24 other tiles.
+
+- Tiles: all 18 printed tiles. Two of them need approximations. The crossing tile with two castles has its short roads to the castles left out, like the second edition, where they cannot be occupied or scored. The tile with two road curves has no field inside the bends, so those two small fields cannot be occupied. `CastleSidesQuad` and `CastleWallEntry` are tile types that the expansion shares with the default set.
+- Inn: a completed road with an inn scores 2 points per tile, even with several inns on it. At the small junction the inn counts for the two roads next to the field side, not for the road opposite of it.
+- Cathedral: a completed castle with a cathedral scores 3 points per tile and per emblem.
+- Unfinished at the end of the game: a road with an inn or a castle with a cathedral scores like any other unfinished road or castle. The option "Old Inns and Cathedrals Scoring" gives the rule of the first and second edition, where it scores nothing.
+- Large meeple: every player has one when the expansion tiles are in the game. It is placed instead of a standard meeple with Shift+click on a free feature, it counts as two meeples for the majority and returns when the feature is scored. The scoreboard shows only the standard meeples. The computer players use it only when they have no standard meeple left.
+- The gardens, the 6th player and the score tiles are not implemented.
 
 ### King and Robber
 

@@ -43,16 +43,17 @@ public class GameRecorder {
      * @param y is the y coordinate of the placement.
      */
     public synchronized void tilePlaced(Tile tile, int x, int y) {
-        pendingMove = new Move(tile.getType(), TileRotation.values()[tile.getImageIndex()], x, y, null);
+        pendingMove = new Move(tile.getType(), TileRotation.values()[tile.getImageIndex()], x, y, null, false);
     }
 
     /**
      * Reports the meeple that was placed on the tile of the current move.
      * @param position is the position of the meeple on the tile.
+     * @param large is true if it is the large meeple.
      */
-    public synchronized void meeplePlaced(GridDirection position) {
+    public synchronized void meeplePlaced(GridDirection position, boolean large) {
         if (pendingMove != null) {
-            pendingMove = new Move(pendingMove.tile(), pendingMove.rotation(), pendingMove.x(), pendingMove.y(), position);
+            pendingMove = new Move(pendingMove.tile(), pendingMove.rotation(), pendingMove.x(), pendingMove.y(), position, large);
         }
     }
 

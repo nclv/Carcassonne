@@ -28,6 +28,7 @@ public abstract class AbstractCarcassonneMove implements Comparable<AbstractCarc
     protected final TemporaryTile tile;
     private final double value;
     protected double fieldValue;
+    private boolean largeMeeple;
 
     /**
      * Creates the move. Does not check if the move is legal.
@@ -156,6 +157,22 @@ public abstract class AbstractCarcassonneMove implements Comparable<AbstractCarc
      */
     public boolean involvesMeeplePlacement() {
         return meeplePosition != null;
+    }
+
+    /**
+     * Checks whether the meeple of this move is the large meeple.
+     * @return true if the move places the large meeple.
+     */
+    public boolean isLargeMeeple() {
+        return largeMeeple;
+    }
+
+    /**
+     * Sets whether the meeple of this move is the large meeple.
+     * @param large is true for the large meeple.
+     */
+    public void setLargeMeeple(boolean large) {
+        largeMeeple = large;
     }
 
     /**

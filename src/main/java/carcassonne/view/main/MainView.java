@@ -318,7 +318,7 @@ public class MainView extends JFrame implements NotifiableView {
         int x = tile.getGridSpot().getX();
         int y = tile.getGridSpot().getY();
         checkCoordinates(x, y);
-        meepleLayer.placeMeeple(x, y, tile.getTerrain(position), position, owner);
+        meepleLayer.placeMeeple(x, y, tile.getTerrain(position), position, owner, tile.getMeeple() != null && tile.getMeeple().isLarge());
         scrollPane.repaintLayers(); // This is required!
     }
 

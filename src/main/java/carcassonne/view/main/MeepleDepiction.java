@@ -12,6 +12,7 @@ import carcassonne.control.MainController;
 import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
+import carcassonne.util.Messages;
 import carcassonne.view.PaintShop;
 
 /**
@@ -21,6 +22,9 @@ import carcassonne.view.PaintShop;
 public class MeepleDepiction {
     private static final int MEEPLE_SCALING_THRESHOLD = 100;
     private static final int INITIAL_MEEPLE_SIZE = 25;
+    private static final int LARGE_FACTOR_PERCENT = 150;
+    private static final String LARGE_HINT = Messages.get("meeple.largeHint");
+    private boolean large;
     private Player player;
     private final MouseAdapter mouseAdapter;
     private TerrainType terrain;
@@ -43,7 +47,7 @@ public class MeepleDepiction {
             @Override
             public void mouseClicked(MouseEvent event) {
                 if (SwingUtilities.isLeftMouseButton(event)) {
-                    controller.requestMeeplePlacement(direction);
+                    controller.requestMeeplePlacement(direction, event.isShiftDown());
                 }
             }
 
@@ -81,11 +85,14 @@ public class MeepleDepiction {
      * Sets the icon of the meeple label according to the {@link Player} and terrain type.
      * @param terrain is the terrain type and affects the meeple type.
      * @param player is the {@link Player}, which affects the color.
+     * @param large is true for the large meeple, which is drawn bigger.
      */
-    public void setIcon(TerrainType terrain, Player player) {
+    public void setIcon(TerrainType terrain, Player player, boolean large) {
         this.terrain = terrain;
         this.player = player;
+        this.large = large;
         preview = false;
+        label.setToolTipText(null);
         refresh();
     }
 
@@ -98,7 +105,9 @@ public class MeepleDepiction {
     public void setPreview(TerrainType terrain, Player player) {
         this.terrain = terrain;
         this.player = player;
+        large = false;
         preview = true;
+        label.setToolTipText(player.hasLargeMeeple() ? LARGE_HINT : null);
         label.addMouseListener(mouseAdapter);
         setPreviewIcon();
     }
@@ -132,7 +141,7 @@ public class MeepleDepiction {
     }
 
     private void setMeepleIcon() {
-        label.setIcon(PaintShop.getColoredMeeple(terrain, player, meepleSize));
+        label.setIcon(PaintShop.getColoredMeeple(terrain, player, large ? meepleSize * LARGE_FACTOR_PERCENT / 100 : meepleSize));
     }
 
     private void setPreviewIcon() { // empty icon TileTerrain.OTHER

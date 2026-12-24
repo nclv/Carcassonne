@@ -3,16 +3,20 @@ package carcassonne.control.replay;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.TileRotation;
 import carcassonne.model.tile.TileType;
 import carcassonne.settings.GameSettings;
+import carcassonne.settings.RuleOption;
 
 /**
  * Everything needed to play a game again: the settings that matter for the rules, the seed of the tile stack and the
@@ -27,7 +31,7 @@ import carcassonne.settings.GameSettings;
  * @param allowEnclaves is the enclave rule.
  * @param allowFortifying is the fortifying rule.
  * @param splitPatternScore is the rule that splits the points of a pattern between its owners.
- * @param kingAndRobber is true if the King and Robber tokens are in the game.
+ * @param options are the rule options that are switched on, such as the King and Robber tokens.
  * @param meepleRules tells for each basic terrain whether meeples can be placed on it.
  * @param tileQuantities are the tile amounts that differ from the default distribution.
  * @param decisions are the moves and the dropped tiles in the order they were made.
@@ -35,7 +39,7 @@ import carcassonne.settings.GameSettings;
  * @param aborted is true if the game was aborted instead of finished.
  */
 public record GameRecord(int playerCount, int gridWidth, int gridHeight, int tilesPerPlayer, int stackSizeMultiplier, long tileStackSeed,
-        boolean allowEnclaves, boolean allowFortifying, boolean splitPatternScore, boolean kingAndRobber, Map<TerrainType, Boolean> meepleRules,
+        boolean allowEnclaves, boolean allowFortifying, boolean splitPatternScore, Set<RuleOption> options, Map<TerrainType, Boolean> meepleRules,
         Map<TileType, Integer> tileQuantities, List<Decision> decisions, List<Integer> scores, boolean aborted) {
 
     /**
@@ -43,11 +47,13 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
      */
     public static final String FILE_HEADER = "carcassonne-replay 1";
     private static final String NO_MEEPLE = "-";
+    private static final String LARGE = "large";
 
     /**
      * Creates the record of the decisions and the result.
      */
     public GameRecord {
+        options = Set.copyOf(options);
         meepleRules = Map.copyOf(meepleRules);
         tileQuantities = Map.copyOf(tileQuantities);
         decisions = List.copyOf(decisions);
@@ -73,12 +79,13 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
      * @param x is the x coordinate of the placement.
      * @param y is the y coordinate of the placement.
      * @param meeple is the position of the meeple on the tile, or null if no meeple was placed.
+     * @param large is true if the meeple is the large meeple.
      */
-    public record Move(TileType tile, TileRotation rotation, int x, int y, GridDirection meeple) implements Decision {
+    public record Move(TileType tile, TileRotation rotation, int x, int y, GridDirection meeple, boolean large) implements Decision {
 
         @Override
         public String toLine() {
-            return "move %s %s %d %d %s".formatted(tile, rotation, x, y, meeple == null ? NO_MEEPLE : meeple);
+            return "move %s %s %d %d %s%s".formatted(tile, rotation, x, y, meeple == null ? NO_MEEPLE : meeple, large ? " " + LARGE : "");
         }
     }
 
@@ -113,7 +120,7 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
         }
         return new GameRecord(playerCount, settings.getGridWidth(), settings.getGridHeight(), settings.getTilesPerPlayer(),
                 settings.getStackSizeMultiplier(), seed, settings.isAllowingEnclaves(), settings.isAllowingFortifying(),
-                settings.getSplitPatternScore(), settings.isKingAndRobber(), meepleRules, tileQuantities, List.of(), List.of(), false);
+                settings.getSplitPatternScore(), settings.getOptions(), meepleRules, tileQuantities, List.of(), List.of(), false);
     }
 
     /**
@@ -123,7 +130,7 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
      */
     public GameRecord withDecisions(List<Decision> newDecisions) {
         return new GameRecord(playerCount, gridWidth, gridHeight, tilesPerPlayer, stackSizeMultiplier, tileStackSeed, allowEnclaves, allowFortifying,
-                splitPatternScore, kingAndRobber, meepleRules, tileQuantities, newDecisions, scores, aborted);
+                splitPatternScore, options, meepleRules, tileQuantities, newDecisions, scores, aborted);
     }
 
     /**
@@ -134,7 +141,7 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
      */
     public GameRecord withResult(List<Integer> newScores, boolean wasAborted) {
         return new GameRecord(playerCount, gridWidth, gridHeight, tilesPerPlayer, stackSizeMultiplier, tileStackSeed, allowEnclaves, allowFortifying,
-                splitPatternScore, kingAndRobber, meepleRules, tileQuantities, decisions, newScores, wasAborted);
+                splitPatternScore, options, meepleRules, tileQuantities, decisions, newScores, wasAborted);
     }
 
     /**
@@ -150,8 +157,8 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
         text.append("stack ").append(stackSizeMultiplier).append(' ').append(tileStackSeed).append('\n');
         text.append("rules enclaves=").append(allowEnclaves).append(" fortifying=").append(allowFortifying).append(" split=")
                 .append(splitPatternScore);
-        if (kingAndRobber) {
-            text.append(" kingrobber=true");
+        if (!options.isEmpty()) {
+            text.append(" options=").append(options.stream().sorted().map(Enum::name).collect(Collectors.joining(",")));
         }
         text.append('\n');
         text.append("meeples");
@@ -222,16 +229,25 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
             return new GameRecord(Integer.parseInt(required(fields, "players")[1]), Integer.parseInt(grid[1]), Integer.parseInt(grid[2]),
                     Integer.parseInt(required(fields, "hand")[1]), Integer.parseInt(stack[1]), Long.parseLong(stack[2]),
                     Boolean.parseBoolean(rules.get("enclaves")), Boolean.parseBoolean(rules.get("fortifying")),
-                    Boolean.parseBoolean(rules.get("split")), Boolean.parseBoolean(rules.get("kingrobber")), meepleRules, tileQuantities, decisions,
-                    scores, aborted);
+                    Boolean.parseBoolean(rules.get("split")), parseOptions(rules.get("options")), meepleRules, tileQuantities, decisions, scores,
+                    aborted);
         } catch (RuntimeException exception) {
             throw new IllegalArgumentException("Invalid replay settings: " + exception.getMessage(), exception);
         }
     }
 
+    private static Set<RuleOption> parseOptions(String text) {
+        Set<RuleOption> options = EnumSet.noneOf(RuleOption.class);
+        if (text != null) {
+            Arrays.stream(text.split(",")).map(RuleOption::valueOf).forEach(options::add);
+        }
+        return options;
+    }
+
     private static Move parseMove(String[] parts) {
         GridDirection meeple = NO_MEEPLE.equals(parts[5]) ? null : GridDirection.valueOf(parts[5]);
-        return new Move(TileType.valueOf(parts[1]), TileRotation.valueOf(parts[2]), Integer.parseInt(parts[3]), Integer.parseInt(parts[4]), meeple);
+        return new Move(TileType.valueOf(parts[1]), TileRotation.valueOf(parts[2]), Integer.parseInt(parts[3]), Integer.parseInt(parts[4]), meeple,
+                parts.length > 6 && LARGE.equals(parts[6]));
     }
 
     private static String[] required(Map<String, String[]> fields, String key) {

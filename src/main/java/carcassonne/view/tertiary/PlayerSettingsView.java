@@ -24,6 +24,7 @@ import javax.swing.JSlider;
 import carcassonne.model.ai.Difficulty;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.settings.GameSettings;
+import carcassonne.settings.RuleOption;
 import carcassonne.util.Messages;
 import carcassonne.util.MinkowskiDistance;
 import carcassonne.view.NotifiableView;
@@ -73,6 +74,8 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final String SCORE_SPLITTING_TOOL_TIP = Messages.get("settings.split.tip");
     private static final String KING_AND_ROBBER = SPACE + Messages.get("settings.kingAndRobber");
     private static final String KING_AND_ROBBER_TOOL_TIP = Messages.get("settings.kingAndRobber.tip");
+    private static final String LEGACY_INNS = SPACE + Messages.get("settings.legacyInns");
+    private static final String LEGACY_INNS_TOOL_TIP = Messages.get("settings.legacyInns.tip");
     private static final String HAND_ONE_KEY = "settings.hand.one";
     private static final String HAND_MANY_KEY = "settings.hand.many";
     private static final String CUSTOMIZE = Messages.get("settings.customize");
@@ -136,6 +139,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         addWithBox(mainPanel, createPlacementRulePanel());
         addWithBox(mainPanel, createScoreSplittingPanel());
         addWithBox(mainPanel, createKingAndRobberPanel());
+        addWithBox(mainPanel, createLegacyInnsPanel());
         addWithBox(mainPanel, createDualPanel());
         mainPanel.add(createCloseButton());
         getContentPane().add(mainPanel);
@@ -238,6 +242,16 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         JCheckBox checkBox = new JCheckBox();
         checkBox.setSelected(settings.isAllowingEnclaves());
         checkBox.addActionListener(_ -> settings.setAllowEnclaves(checkBox.isSelected()));
+        panel.add(checkBox);
+        return panel;
+    }
+
+    private JPanel createLegacyInnsPanel() {
+        JPanel panel = createBasicPanel(LEGACY_INNS);
+        panel.setToolTipText(LEGACY_INNS_TOOL_TIP);
+        JCheckBox checkBox = new JCheckBox();
+        checkBox.setSelected(settings.isEnabled(RuleOption.LEGACY_INNS_AND_CATHEDRALS));
+        checkBox.addActionListener(_ -> settings.setEnabled(RuleOption.LEGACY_INNS_AND_CATHEDRALS, checkBox.isSelected()));
         panel.add(checkBox);
         return panel;
     }
