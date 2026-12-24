@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import javax.swing.ButtonGroup;
+import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
@@ -16,6 +17,7 @@ import javax.swing.JRadioButtonMenuItem;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import carcassonne.control.ControllerFacade;
+import carcassonne.control.replay.GameAutoSave;
 import carcassonne.settings.GameSettings;
 import carcassonne.util.Messages;
 import carcassonne.view.main.MainView;
@@ -46,6 +48,7 @@ public class MainMenuBar extends JMenuBar {
     private static final String RECORD_EXTENSION = "replay";
     private static final String REPLAY_RECORD = Messages.get("menu.replayRecord");
     private static final String SAVE_RECORD = Messages.get("menu.saveRecord");
+    private static final String AUTO_SAVE = Messages.get("menu.autoSave");
     private static final String VIEW = Messages.get("menu.view");
     private static final String TEXT_SIZE = Messages.get("menu.textSize");
     private static final String TEXT_SIZE_RESTART = Messages.get("menu.textSize.restart");
@@ -162,6 +165,10 @@ public class MainMenuBar extends JMenuBar {
         itemReplayRecord.addActionListener(_ -> replayRecord());
         menuGame.add(itemSaveRecord);
         menuGame.add(itemReplayRecord);
+        JCheckBoxMenuItem itemAutoSave = new JCheckBoxMenuItem(AUTO_SAVE, GameAutoSave.isEnabled());
+        itemAutoSave.setToolTipText(Messages.format("menu.autoSaveTip", GameAutoSave.defaultDirectory(), GameAutoSave.KEEP));
+        itemAutoSave.addActionListener(_ -> GameAutoSave.setEnabled(itemAutoSave.isSelected()));
+        menuGame.add(itemAutoSave);
         menuGame.addSeparator();
         menuGame.add(itemAbout);
         if (multiplayer.isRemotePlayer()) { // the host manages the game

@@ -6,6 +6,7 @@ Every game played by a `StateMachine` is recorded and can be played again. In th
 - [Text format](#text-format)
 - [Replaying a record](#replaying-a-record)
 - [In the window](#in-the-window)
+- [Automatic saving](#automatic-saving)
 - [Limits](#limits)
 
 ## What is recorded
@@ -74,6 +75,10 @@ A record that ends before the game is over is played up to its last decision and
 - A file that cannot be read or is not a record is reported as an error. A record that ends early or contains a move that is not legal in the replayed game is aborted at that point and the user gets a warning.
 
 The controller does this with a `SwitchingAI`, which forwards to the normal `RuleBasedAI` and is pointed at a `ReplayAI` while a record is played. The replay is recorded like any game, so saving after a replay writes the same record again.
+
+## Automatic saving
+
+The window saves the record of every game with at least one human player to `~/.carcassonne/games` (`GameAutoSave`), so a game that went wrong can be replayed with **Replay Game Record...**. The files stay on the computer and are named `<date>-<time>-<number>-<reason>.replay`. The reason is `finished`, `aborted`, `error` (a request failed, the record is saved before the error message) or `interrupted` (the program ended in the middle of a game). Only the newest 20 files are kept. Replays and games with only computer players are not saved. The menu entry **Game > Save Games Automatically** switches it off; the choice is kept in the user preferences and the default is on.
 
 ## Limits
 

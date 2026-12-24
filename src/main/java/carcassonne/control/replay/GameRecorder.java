@@ -3,6 +3,7 @@ package carcassonne.control.replay;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import carcassonne.control.replay.GameRecord.Drop;
 import carcassonne.control.replay.GameRecord.Move;
@@ -22,6 +23,7 @@ public class GameRecorder {
     private Move pendingMove;
     private List<Integer> scores = List.of();
     private boolean aborted;
+    private Consumer<GameRecord> finishListener;
 
     /**
      * Starts the record of a new round and discards the previous one.
@@ -85,6 +87,17 @@ public class GameRecorder {
         pendingMove = null;
         scores = List.copyOf(finalScores);
         aborted = wasAborted;
+        if (finishListener != null) {
+            getRecord().ifPresent(finishListener);
+        }
+    }
+
+    /**
+     * Sets what happens with the record when a round ends.
+     * @param listener receives the record of every round that ends, or is null for nothing.
+     */
+    public synchronized void setFinishListener(Consumer<GameRecord> listener) {
+        finishListener = listener;
     }
 
     /**

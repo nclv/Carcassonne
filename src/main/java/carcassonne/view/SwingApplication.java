@@ -16,6 +16,7 @@ import javax.swing.UnsupportedLookAndFeelException;
 import carcassonne.control.ControllerFacade;
 import carcassonne.control.MainController;
 import carcassonne.control.SeatRoutingUserInterface;
+import carcassonne.control.replay.GameAutoSave;
 import carcassonne.multiplayer.crypto.NoiseException;
 import carcassonne.multiplayer.relay.JoinedGame;
 import carcassonne.multiplayer.relay.RelayApi;
@@ -78,6 +79,7 @@ public final class SwingApplication {
         SeatRoutingUserInterface router = new SeatRoutingUserInterface(application.userInterface);
         multiplayer.setRouter(router);
         controller.connect(router);
+        controller.enableAutoSave(new GameAutoSave(GameAutoSave.defaultDirectory(), GameAutoSave.KEEP));
         EventQueue.invokeLater(application.mainView::showUI);
     }
 

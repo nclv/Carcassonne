@@ -8,7 +8,9 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntPredicate;
+import java.util.stream.IntStream;
 
+import carcassonne.control.replay.GameAutoSave;
 import carcassonne.control.replay.GameRecord;
 import carcassonne.control.replay.GameReplay;
 import carcassonne.control.replay.ReplayAI;
@@ -39,6 +41,8 @@ public class MainController implements ControllerFacade {
     private StateMachine stateMachine;
     private SwitchingAI playerAI;
     private GameUserInterface userInterface;
+    private GameAutoSave autoSave;
+    private volatile boolean replaying;
 
     /**
      * Creates the game controller.
@@ -175,6 +179,7 @@ public class MainController implements ControllerFacade {
         }
         Runnable restoreSettings = GameReplay.applyTemporarily(record, settings);
         playerAI.use(new ReplayAI(settings, record));
+        replaying = true;
         String problem = null;
         try {
             try {
@@ -188,6 +193,7 @@ public class MainController implements ControllerFacade {
                 stateMachine().getCurrentState().abortGame(); // scores the open patterns with the rules of the record
             }
         } finally {
+            replaying = false;
             playerAI.useDefault();
             restoreSettings.run();
             stateMachine().setAbortRequested(false);
@@ -288,7 +294,36 @@ public class MainController implements ControllerFacade {
         return stateMachine;
     }
 
+    /**
+     * Saves the record of every game with a human player when it ends, when a request fails and when the program ends in
+     * the middle of a game, unless the user switched this off. Must be called after {@link #connect(GameUserInterface)}.
+     * @param saver writes the records.
+     */
+    public void enableAutoSave(GameAutoSave saver) {
+        autoSave = saver;
+        stateMachine().getRecorder().setFinishListener(record -> saveGame(record, record.aborted() ? "aborted" : "finished"));
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            if (stateMachine.getRecorder().getRecord().filter(it -> it.scores().isEmpty() && !it.aborted()).isPresent()) {
+                saveCurrentGame("interrupted");
+            }
+        }));
+    }
+
+    private void saveCurrentGame(String reason) {
+        if (stateMachine != null) {
+            stateMachine.getRecorder().getRecord().ifPresent(record -> saveGame(record, reason));
+        }
+    }
+
+    private void saveGame(GameRecord record, String reason) {
+        boolean human = IntStream.range(0, record.playerCount()).anyMatch(it -> !settings.isPlayerComputerControlled(it));
+        if (autoSave != null && !replaying && human && !record.decisions().isEmpty() && GameAutoSave.isEnabled()) {
+            autoSave.save(record, reason);
+        }
+    }
+
     private void reportError(String message) {
+        saveCurrentGame("error");
         if (userInterface == null) {
             System.err.println(message);
         } else {
