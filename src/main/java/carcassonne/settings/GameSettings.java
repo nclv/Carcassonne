@@ -36,7 +36,7 @@ public class GameSettings {
     private static final int DEFAULT_AI_MOVE_DELAY_IN_MILLISECONDS = 400;
 
     // STRING CONSTANTS
-    public static final String TILE_FILE_TYPE = ".png";
+    public static final String TILE_FILE_TYPE = ".jpg";
     public static final String TILE_FOLDER_PATH = "tiles/";
     private static final String EMPTY = "";
     private static final String MEEPLE_PATH = "meeple/meeple_";

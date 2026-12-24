@@ -74,7 +74,7 @@ public class TileImport {
         try (PrintWriter out = new PrintWriter(args[3], "UTF-8")) {
             for (String[] pair : BASE) {
                 BufferedImage theirs = scale(ImageIO.read(new File(jcz, pair[0] + ".jpg")));
-                BufferedImage ours = ImageIO.read(new File(tiles, pair[1] + "0.png"));
+                BufferedImage ours = ImageIO.read(new File(tiles, pair[1] + "0.jpg"));
                 int bestRotation = 0;
                 double bestScore = -2;
                 for (int rotation = 0; rotation < 4; rotation++) {
@@ -132,7 +132,7 @@ public class TileImport {
             BufferedImage source = scale(ImageIO.read(file));
             String meeples = removeMeeples(source);
             String type = entry[2].endsWith("+") ? entry[2].substring(0, entry[2].length() - 1) : entry[2];
-            BufferedImage ours = ImageIO.read(new File(tiles, type + "0.png"));
+            BufferedImage ours = ImageIO.read(new File(tiles, type + "0.jpg"));
             int bestRotation = 0;
             double bestScore = -2;
             String edges = entry[0].equals("BA") ? definitionEdges(definitions, entry[1]) : null;
@@ -177,7 +177,7 @@ public class TileImport {
                 BufferedImage source = scale(ImageIO.read(file));
                 String best = "";
                 double bestScore = -2;
-                for (File candidate : tiles.listFiles((dir, name) -> name.endsWith("0.png"))) {
+                for (File candidate : tiles.listFiles((dir, name) -> name.endsWith("0.jpg"))) {
                     BufferedImage ours = ImageIO.read(candidate);
                     for (int rotation = 0; rotation < 4; rotation++) {
                         double score = correlation(rotate(source, rotation), ours);
@@ -263,7 +263,7 @@ public class TileImport {
                         image.setRGB(x, y, result);
                     }
                 }
-                ImageIO.write(image, "png", new File(tiles, name + rotation + ".png"));
+                writeJpeg(image, new File(tiles, name + rotation + ".jpg"));
             }
         }
     }
