@@ -37,6 +37,7 @@ public final class PieceIcons {
     private static final String RESOURCE = "/meeple/pieces.txt";
     private static final Color OUTLINE = new Color(30, 30, 30);
     private static final Color DETAIL = Color.WHITE;
+    private static final double MINIMAL_OUTLINE_PIXELS = 1.3; // small icons would otherwise get a hairline
     private static final Pattern PATH_TOKEN = Pattern.compile("[MmLlHhVvCcSsZz]|-?(?:\\d+\\.?\\d*|\\.\\d+)");
     private static final Map<MeepleKind, String> NAMES = Map.of(MeepleKind.LARGE, "big-follower", MeepleKind.MAYOR, "mayor", MeepleKind.WAGON,
             "wagon", MeepleKind.BARN, "barn", MeepleKind.BUILDER, "builder", MeepleKind.PIG, "pig");
@@ -145,7 +146,8 @@ public final class PieceIcons {
             graphics.fill(piece.detail());
         }
         graphics.setColor(OUTLINE);
-        graphics.setStroke(new BasicStroke((float) piece.strokeWidth(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        graphics.setStroke(new BasicStroke((float) Math.max(piece.strokeWidth(), MINIMAL_OUTLINE_PIXELS / scale), BasicStroke.CAP_ROUND,
+                BasicStroke.JOIN_ROUND));
         graphics.draw(piece.outline());
         if ("big-follower".equals(name)) {
             graphics.setColor(DETAIL);
