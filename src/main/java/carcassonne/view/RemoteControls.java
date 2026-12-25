@@ -50,6 +50,11 @@ final class RemoteControls implements ControllerFacade {
     }
 
     @Override
+    public void requestCaptureChoice(int x, int y, boolean onTower) {
+        forward(it -> it.requestCaptureChoice(x, y, onTower));
+    }
+
+    @Override
     public void requestNewRound() {
         forward(ControllerFacade::requestNewRound);
     }

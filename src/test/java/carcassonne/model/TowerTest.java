@@ -354,6 +354,51 @@ class TowerTest {
     }
 
     @Test
+    @DisplayName("On a tile with a meeple on a feature and one on its tower, a click takes the first and the tower choice the second")
+    void twoMeeplesOnOneTileTest() {
+        for (boolean onTower : new boolean[] {false, true}) {
+            TestGame game = newGame();
+            Round round = game.getRound();
+            Player first = round.getPlayer(0);
+            Player second = round.getPlayer(1);
+            int[] spot = fieldSpotNextToStart(game);
+            int[] both = {spot[0] + spot[2], spot[1] + spot[3]};
+            Tile tile = new Tile(TileType.TowerMonastery);
+            game.getGrid().getSpot(both[0], both[1]).forcePlacement(tile);
+            tile.placeMeeple(second, GridDirection.CENTER, game.getSettings());
+            tile.addTowerFloor();
+            tile.placeTowerMeeple(second.getMeeple());
+            game.placeTile(TileType.TowerField, TileRotation.UP, spot[0], spot[1]);
+            game.state().placeTower(spot[0], spot[1], false);
+            assertEquals(StateManning.class, game.getState(), "The player has two meeples to choose from");
+
+            if (onTower) {
+                game.state().chooseCapture(both[0], both[1], true);
+            } else {
+                game.state().placeTile(both[0], both[1]);
+            }
+
+            assertEquals(StatePlacing.class, game.getState());
+            assertEquals(onTower, tile.getTowerMeeple() == null, "The meeple on the tower was taken only by the tower choice");
+            assertEquals(!onTower, tile.getMeeple() == null, "The meeple on the feature was taken only by the click");
+            assertEquals(List.of(new Prisoner(second, MeepleKind.STANDARD)), first.getPrisoners());
+        }
+    }
+
+    @Test
+    @DisplayName("The tower choice does nothing outside of a capture, and not for a meeple that is not in reach")
+    void captureChoiceIgnoredTest() {
+        TestGame game = newGame();
+        int[] spot = fieldSpotNextToStart(game);
+        game.placeTile(TileType.TowerField, TileRotation.UP, spot[0], spot[1]);
+        game.state().chooseCapture(spot[0], spot[1], true);
+        assertEquals(StateManning.class, game.getState());
+        assertEquals(0, tileAt(game, spot[0], spot[1]).getTowerFloors());
+        game.state().placeTower(spot[0], spot[1], false);
+        assertEquals(StatePlacing.class, game.getState(), "Nothing was in reach, so the floor ended the turn");
+    }
+
+    @Test
     @DisplayName("The capture can be skipped: the floor stays and the meeple is not captured")
     void skipCaptureTest() {
         TestGame game = newGame();

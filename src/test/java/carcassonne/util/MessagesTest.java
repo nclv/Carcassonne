@@ -119,9 +119,9 @@ class MessagesTest {
     @Test
     @DisplayName("Placeholders are filled in the chosen language")
     void testFormat() {
-        assertEquals("[Bob: 3 points, 7 meeples + M W]", Messages.format("scoreboard.player", "Bob", 3, 7, " + M W"));
+        assertEquals("Stack: 12", Messages.format("scoreboard.stack", 12));
         Messages.use(Locale.FRENCH);
-        assertEquals("[Bob : 3 points, 7 partisans]", Messages.format("scoreboard.player", "Bob", 3, 7, ""));
+        assertEquals("Pioche : 12", Messages.format("scoreboard.stack", 12));
         assertEquals("0,5 s", Messages.format("settings.moveDelay.format", 0.5));
     }
 

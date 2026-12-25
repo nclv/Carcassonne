@@ -13,6 +13,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import carcassonne.control.ControllerFacade;
+import carcassonne.control.GameUserInterface;
+import carcassonne.model.Round;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.settings.GameSettings;
 import carcassonne.testutils.TestUserInterface;
@@ -29,7 +31,7 @@ class WireTest {
             Commands.UPDATE_TILE_SELECTION, Commands.HIDE_TILE_SELECTION, Commands.SHOW_MEEPLE_SELECTION, Commands.HIDE_MEEPLE_SELECTION,
             Commands.SHOW_GAME_OVER, Commands.CLOSE_GAME_OVER, Commands.SHOW_MESSAGE, Commands.SHOW_GOLD, Commands.SHOW_TOWER, Commands.SHOW_CAPTURE,
             Commands.SHOW_RANSOM, Commands.SHOW_PRISONER, Commands.PLACE_TILE, Commands.SELECT_TILE, Commands.ROTATE_TILE, Commands.PLACE_MEEPLE,
-            Commands.PLACE_TOWER, Commands.BUY_BACK, Commands.SKIP, Commands.BATCH);
+            Commands.PLACE_TOWER, Commands.BUY_BACK, Commands.CHOOSE_CAPTURE, Commands.SKIP, Commands.BATCH);
     private static final List<String> WORDS = List.of("0", "1", "2", "3", "4", "5", "9", "98", "99", "100", "-1", "2147483648", "true", "false", "UP",
             "TILTED_RIGHT", "UPSIDE_DOWN", "TILTED_LEFT", "Null", "Road", "CastleCenter", "RoadCurve", "NORTH", "CENTER", "LEFT", "RIGHT", "INFO",
             "WARNING", "ERROR", "STANDARD", "LARGE", "WAGON", "~", "x", "%41", "%", "%G0", "255", "256", "1000000", "1000001");
@@ -92,6 +94,46 @@ class WireTest {
         decoder.accept(Wire.join(scoreboard));
         assertEquals("htmlimg src=xAnn", settings.getPlayerName(0));
         assertEquals("?", settings.getPlayerName(1));
+    }
+
+    @Test
+    @DisplayName("The final scores carry the bonus of goods, gold and ransom only when a player has one, and the bonus can be negative")
+    void testFinalScoresWithBonus() {
+        for (boolean withBonus : new boolean[] {false, true}) {
+            List<Round> shown = new ArrayList<>();
+            GameUserInterface target = (GameUserInterface) java.lang.reflect.Proxy.newProxyInstance(GameUserInterface.class.getClassLoader(),
+                    new Class<?>[] {GameUserInterface.class}, (_, method, arguments) -> {
+                        if (method.getName().equals("showGameOver")) {
+                            shown.add((Round) arguments[0]);
+                        }
+                        return null;
+                    });
+            EventDecoder decoder = new EventDecoder(target, new GameSettings());
+            List<Object> scoreboard = new ArrayList<>(List.of(Commands.REBUILD_SCOREBOARD, 2, 9, 9, true, true, true));
+            for (int i = 0; i < TerrainType.basicTerrain().size(); i++) {
+                scoreboard.add(true);
+            }
+            scoreboard.addAll(List.of("Ann", 1, 2, 3, "Bob", 4, 5, 6));
+            decoder.accept(Wire.join(scoreboard));
+            List<Object> over = new ArrayList<>(List.of(Commands.SHOW_GAME_OVER, 2, 1, 2, 3, 4, 5, 6, 7, 8));
+            if (withBonus) {
+                over.addAll(List.of(10, -3));
+            }
+            decoder.accept(Wire.join(over));
+            Round round = shown.get(0);
+            assertEquals(10 + (withBonus ? 10 : 0), round.getPlayer(0).getScore());
+            assertEquals(26 + (withBonus ? -3 : 0), round.getPlayer(1).getScore());
+            assertEquals(withBonus ? -3 : 0, round.getPlayer(1).getTerrainScore(TerrainType.OTHER));
+        }
+        EventDecoder decoder = new EventDecoder(TestUserInterface.create(false), new GameSettings());
+        List<Object> scoreboard = new ArrayList<>(List.of(Commands.REBUILD_SCOREBOARD, 2, 9, 9, true, true, true));
+        for (int i = 0; i < TerrainType.basicTerrain().size(); i++) {
+            scoreboard.add(true);
+        }
+        scoreboard.addAll(List.of("Ann", 1, 2, 3, "Bob", 4, 5, 6));
+        decoder.accept(Wire.join(scoreboard));
+        assertThrows(ProtocolException.class, () -> decoder.accept(Wire.join(List.of(Commands.SHOW_GAME_OVER, 2, 1, 2, 3, 4, 5, 6, 7, 8, 10))),
+                "One bonus is missing");
     }
 
     @Test
@@ -183,6 +225,7 @@ class WireTest {
                         case "requestMeeplePlacement" -> Commands.PLACE_MEEPLE;
                         case "requestTowerAction" -> Commands.PLACE_TOWER;
                         case "requestBuyBack" -> Commands.BUY_BACK;
+                        case "requestCaptureChoice" -> Commands.CHOOSE_CAPTURE;
                         case "requestSkip" -> Commands.SKIP;
                         default -> throw new IllegalStateException("The decoder called " + method.getName());
                     });

@@ -30,7 +30,7 @@ public class HeaderRenderer extends DefaultTableCellRenderer {
         Component component = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
         component.setBackground(GameStatisticsView.HEADER_COLOR);
         Font font = component.getFont();
-        if (column == GameStatisticsView.SCORE_COLUMN) {
+        if (column == table.getColumnCount() - 1) { // the score is the last column
             font = font.deriveFont(Font.BOLD);
         }
         component.setFont(font.deriveFont((float) font.getSize() + 1));

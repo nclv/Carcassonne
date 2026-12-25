@@ -413,6 +413,7 @@ public class MainView extends JFrame implements NotifiableView {
         scrollPane.addLayers(meepleLayer, tileLayer);
         scrollPane.addZoomListener(() -> zoomIn(FAST), () -> zoomOut(FAST));
         add(scrollPane, BorderLayout.CENTER);
+        add(menu.getScoreboard().getPanel(), BorderLayout.NORTH);
         chatPanel = new ChatPanel(controller.getSettings());
         add(chatPanel, BorderLayout.SOUTH);
         setMinimumSize(MINIMAL_WINDOW_SIZE);

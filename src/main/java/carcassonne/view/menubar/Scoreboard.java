@@ -1,6 +1,10 @@
 package carcassonne.view.menubar;
 
+import java.awt.Color;
 import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -9,7 +13,11 @@ import java.util.Locale;
 import java.util.StringJoiner;
 import java.util.function.Consumer;
 
+import javax.swing.BorderFactory;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.UIManager;
 
 import carcassonne.model.Goods;
 import carcassonne.model.MeepleKind;
@@ -24,14 +32,20 @@ import carcassonne.view.util.SwingColors;
 import carcassonne.view.util.TextScale;
 
 /**
- * Is the scoreboard class of the game. Manages a score label for each player.
+ * Is the scoreboard of the game: a table with a row for each player below the menu bar. Every game shows the points and
+ * the free meeples, and the columns of what the expansions add appear when the game has them: the special pieces, the
+ * goods, the gold, the floors of the towers and the prisoners, and the king and the robber.
  * @author Timur Saglam
  */
 public class Scoreboard implements NotifiableView {
     private static final String FONT_TYPE = "Helvetica";
     private static final int FONT_SIZE = 12;
+    private static final float HEADER_SCALE = 0.9f;
     private static final String TOOL_TIP_KEY = "scoreboard.tip";
-    private static final String PLAYER_SPACE = "    ";
+    private static final String ACTIVE_MARK = "\u25B6 ";
+    private static final String INACTIVE_MARK = "   ";
+    private static final int GAP = 10;
+    private static final int PADDING = 4;
     private static final String LARGE_LETTER = Messages.get("scoreboard.largeLetter");
     private static final String MAYOR_LETTER = Messages.get("meeple.mayorLetter");
     private static final String BARN_LETTER = Messages.get("meeple.barnLetter");
@@ -41,91 +55,230 @@ public class Scoreboard implements NotifiableView {
     private static final String ABBEY_LETTER = Messages.get("scoreboard.abbeyLetter");
     private static final String KING_LETTER = Messages.get("scoreboard.kingLetter");
     private static final String ROBBER_LETTER = Messages.get("scoreboard.robberLetter");
-    private static final String STACK_SPACE = "   ";
-    private final JLabel[] scoreLabels;
-    private final int[] scores;
-    private final int[] freeMeeples;
-    private final String[] specials;
+
+    // the columns of the table with the key of the header text; the first four are in every game when they have a value
+    private enum Column {
+        PLAYER("scoreboard.col.player"),
+        POINTS("scoreboard.col.points"),
+        MEEPLES("scoreboard.col.meeples"),
+        PIECES("scoreboard.col.pieces"),
+        WINE("goods.wine"),
+        GRAIN("goods.grain"),
+        CLOTH("goods.cloth"),
+        GOLD("scoreboard.gold"),
+        FLOORS("scoreboard.tower"),
+        PRISONERS("scoreboard.col.prisoners"),
+        TOKENS("scoreboard.col.tokens");
+
+        private final String key;
+
+        Column(String key) {
+            this.key = key;
+        }
+    }
+
+    private static final int COLUMNS = Column.values().length;
+    private final JPanel panel;
+    private final JLabel[] headers = new JLabel[COLUMNS];
+    private final JLabel[][] cells = new JLabel[GameSettings.MAXIMAL_PLAYERS][COLUMNS];
     private final JLabel stackSizeLabel;
+    private final boolean[] shown = new boolean[COLUMNS];
+    private final String[] names = new String[GameSettings.MAXIMAL_PLAYERS];
     private final Player[] players = new Player[GameSettings.MAXIMAL_PLAYERS];
+    private final List<ActionListener> settingsListeners = new ArrayList<>();
+    private final GameSettings settings;
     private Consumer<Boolean> towerListener = _ -> {
     };
-    private final List<JLabel> allLabels;
-    private final List<ActionListener> settingsListeners;
-    private final GameSettings settings;
+    private int playerCount;
+    private int activeNumber = -1;
 
     /**
      * Standard constructor. Creates score board.
      * @param settings are the {@link GameSettings}.
      * @param mainView is the main user interface.
      */
-    public Scoreboard(GameSettings settings, MainView mainView) { // TODO (MEDIUM) [UI] link with players?
+    public Scoreboard(GameSettings settings, MainView mainView) {
         this.settings = settings;
-        scoreLabels = new JLabel[GameSettings.MAXIMAL_PLAYERS];
-        scores = new int[GameSettings.MAXIMAL_PLAYERS];
-        freeMeeples = new int[GameSettings.MAXIMAL_PLAYERS];
-        specials = new String[GameSettings.MAXIMAL_PLAYERS];
-        Arrays.fill(specials, "");
-        settingsListeners = new ArrayList<>();
-        for (int i = 0; i < scoreLabels.length; i++) {
-            scoreLabels[i] = new JLabel();
-            scoreLabels[i].setForeground(SwingColors.of(settings.getPlayerColor(i)));
-            MenuViewListener listener = new MenuViewListener(i, settings, mainView);
+        panel = new JPanel(new GridBagLayout());
+        Color line = UIManager.getColor("Separator.foreground") != null ? UIManager.getColor("Separator.foreground") : Color.GRAY;
+        panel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, line),
+                BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
+        Font bold = new Font(FONT_TYPE, Font.BOLD, TextScale.scaled(FONT_SIZE));
+        Font plain = new Font(FONT_TYPE, Font.PLAIN, TextScale.scaled(FONT_SIZE));
+        for (Column column : Column.values()) {
+            int alignment = column == Column.PLAYER ? SwingConstants.LEADING : SwingConstants.CENTER;
+            JLabel header = new JLabel(capitalized(Messages.get(column.key)), alignment);
+            header.setFont(bold.deriveFont(bold.getSize2D() * HEADER_SCALE));
+            header.setForeground(UIManager.getColor("Label.disabledForeground"));
+            headers[column.ordinal()] = header;
+            add(header, 0, column.ordinal());
+        }
+        for (int row = 0; row < GameSettings.MAXIMAL_PLAYERS; row++) {
+            MenuViewListener listener = new MenuViewListener(row, settings, mainView);
             settingsListeners.add(listener);
-            scoreLabels[i].addMouseListener(listener);
+            for (Column column : Column.values()) {
+                JLabel cell = new JLabel("", column == Column.PLAYER ? SwingConstants.LEADING : SwingConstants.CENTER);
+                cell.setFont(column == Column.PLAYER ? bold : plain);
+                cells[row][column.ordinal()] = cell;
+                add(cell, row + 1, column.ordinal());
+            }
+            cells[row][Column.PLAYER.ordinal()].addMouseListener(listener);
         }
+        headers[Column.PIECES.ordinal()].setToolTipText(Messages.get("scoreboard.specialsTip"));
         stackSizeLabel = new JLabel();
-        allLabels = new ArrayList<>(Arrays.asList(scoreLabels));
-        allLabels.add(stackSizeLabel);
-        for (JLabel label : allLabels) {
-            label.setFont(new Font(FONT_TYPE, Font.BOLD, TextScale.scaled(FONT_SIZE)));
-        }
+        stackSizeLabel.setFont(bold);
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = COLUMNS;
+        constraints.gridy = 0;
+        constraints.weightx = 1;
+        constraints.anchor = GridBagConstraints.EAST;
+        constraints.insets = new Insets(0, GAP, 0, 0);
+        panel.add(stackSizeLabel, constraints);
+        panel.setVisible(false);
+        notifyChange();
+    }
+
+    private void add(JLabel label, int row, int column) {
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = column;
+        constraints.gridy = row;
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        constraints.insets = new Insets(1, GAP, 1, GAP);
+        label.setVisible(false);
+        panel.add(label, constraints);
     }
 
     /**
-     * Disables all the scoreboard labels.
+     * Grants access to the panel with the table, which the main view shows below the menu bar.
+     * @return the panel.
+     */
+    public JPanel getPanel() {
+        return panel;
+    }
+
+    /**
+     * Hides the scoreboard.
      */
     public void disable() {
-        allLabels.forEach(it -> it.setVisible(false));
-        stackSizeLabel.setVisible(false);
+        panel.setVisible(false);
     }
 
     /**
-     * Grants access to the labels themselves.
-     * @return the list of labels.
+     * Lists what the table shows: the header row, then a row for each player, with the texts of the visible columns.
+     * @return the rows, which are empty while no round is going on.
      */
-    public List<JLabel> getLabels() {
-        return allLabels;
+    public List<List<String>> getRows() {
+        List<List<String>> rows = new ArrayList<>();
+        if (!panel.isVisible()) {
+            return rows;
+        }
+        rows.add(visibleTexts(headers));
+        for (int row = 0; row < playerCount; row++) {
+            rows.add(visibleTexts(cells[row]));
+        }
+        return rows;
+    }
+
+    private List<String> visibleTexts(JLabel[] labels) {
+        List<String> texts = new ArrayList<>();
+        for (int column = 0; column < COLUMNS; column++) {
+            if (isShown(column)) {
+                texts.add(labels[column].getText().strip());
+            }
+        }
+        return texts;
+    }
+
+    private boolean isShown(int column) {
+        return column <= Column.MEEPLES.ordinal() || shown[column];
     }
 
     /**
-     * Only shows the specified amount of labels.
-     * @param playerCount is the amount of players to show labels for.
+     * Shows the table for the specified number of players and forgets what the previous game had.
+     * @param playerCount is the amount of players to show rows for.
      */
     public void rebuild(int playerCount) {
+        this.playerCount = playerCount;
         Arrays.fill(players, null);
-        towerListener.accept(false);
-        for (int i = 0; i < playerCount; i++) {
-            scoreLabels[i].setVisible(true);
+        Arrays.fill(shown, false);
+        activeNumber = -1;
+        for (JLabel[] row : cells) {
+            for (JLabel cell : row) {
+                cell.setText("");
+            }
         }
-        stackSizeLabel.setVisible(true);
+        towerListener.accept(false);
+        notifyChange();
+        for (int row = 0; row < playerCount; row++) {
+            showName(row);
+        }
+        applyVisibility();
+        panel.setVisible(true);
     }
 
     /**
-     * Updates a specific player label of the scoreboard.
-     * @param player is the player whose scoreboard should be updated.
+     * Updates the row of a player.
+     * @param player is the player whose row should be updated.
      */
     public void update(Player player) {
         int number = player.getNumber();
         players[number] = player;
+        names[number] = player.getName();
         if (player.isTowerGame()) {
             towerListener.accept(true);
         }
-        scores[number] = player.getScore();
-        freeMeeples[number] = player.getFreeMeeples();
-        specials[number] = describeSpecials(player);
-        scoreLabels[number].setText(describe(number, player.getName()));
-        scoreLabels[number].setToolTipText(tipFor(number, player.getName()));
+        JLabel[] row = cells[number];
+        String pieces = describePieces(player);
+        String tokens = describeTokens(player);
+        showName(number);
+        row[Column.POINTS.ordinal()].setText(String.valueOf(player.getScore()));
+        row[Column.MEEPLES.ordinal()].setText(String.valueOf(player.getFreeMeeples()));
+        row[Column.PIECES.ordinal()].setText(pieces);
+        row[Column.WINE.ordinal()].setText(String.valueOf(player.getGoodsCount(Goods.WINE)));
+        row[Column.GRAIN.ordinal()].setText(String.valueOf(player.getGoodsCount(Goods.GRAIN)));
+        row[Column.CLOTH.ordinal()].setText(String.valueOf(player.getGoodsCount(Goods.CLOTH)));
+        row[Column.GOLD.ordinal()].setText(String.valueOf(player.getGold()));
+        row[Column.FLOORS.ordinal()].setText(String.valueOf(player.getTowerFloors()));
+        row[Column.PRISONERS.ordinal()].setText(describePrisoners(player));
+        row[Column.TOKENS.ordinal()].setText(tokens);
+        boolean traders = settings.isTradersAndBuildersEnabled() || Arrays.stream(Goods.values()).anyMatch(it -> player.getGoodsCount(it) > 0);
+        shown[Column.PIECES.ordinal()] |= !pieces.isEmpty();
+        shown[Column.WINE.ordinal()] |= traders;
+        shown[Column.GRAIN.ordinal()] |= traders;
+        shown[Column.CLOTH.ordinal()] |= traders;
+        shown[Column.GOLD.ordinal()] |= settings.isGoldMinesEnabled() || player.getGold() > 0;
+        shown[Column.FLOORS.ordinal()] |= player.isTowerGame();
+        shown[Column.PRISONERS.ordinal()] |= player.isTowerGame();
+        shown[Column.TOKENS.ordinal()] |= settings.isKingAndRobber() || !tokens.isEmpty();
+        applyVisibility();
+    }
+
+    /**
+     * Marks the player whose turn it is.
+     * @param player is the active player.
+     */
+    public void setActivePlayer(Player player) {
+        activeNumber = player.getNumber();
+        for (int row = 0; row < playerCount; row++) {
+            showName(row);
+        }
+    }
+
+    // the name of a row, with the mark of the active player
+    private void showName(int row) {
+        cells[row][Column.PLAYER.ordinal()].setText((row == activeNumber ? ACTIVE_MARK : INACTIVE_MARK) + names[row]);
+    }
+
+    // the cells of the rows of the players, and the columns that the game has
+    private void applyVisibility() {
+        for (int column = 0; column < COLUMNS; column++) {
+            headers[column].setVisible(isShown(column));
+            for (int row = 0; row < GameSettings.MAXIMAL_PLAYERS; row++) {
+                cells[row][column].setVisible(isShown(column) && row < playerCount);
+            }
+        }
+        panel.revalidate();
+        panel.repaint();
     }
 
     /**
@@ -133,7 +286,7 @@ public class Scoreboard implements NotifiableView {
      * @param stackSize is the updated size of the stack.
      */
     public void updateStackSize(int stackSize) {
-        stackSizeLabel.setText(STACK_SPACE + Messages.format("scoreboard.stack", stackSize));
+        stackSizeLabel.setText(Messages.format("scoreboard.stack", stackSize));
     }
 
     /**
@@ -176,17 +329,20 @@ public class Scoreboard implements NotifiableView {
 
     @Override
     public void notifyChange() {
-        for (int i = 0; i < scoreLabels.length; i++) {
-            scoreLabels[i].setForeground(SwingColors.of(settings.getPlayerColor(i)));
-            if (!scoreLabels[i].getText().isEmpty()) { // replace only the player name:
-                scoreLabels[i].setText(describe(i, settings.getPlayerName(i)));
+        for (int row = 0; row < GameSettings.MAXIMAL_PLAYERS; row++) {
+            JLabel name = cells[row][Column.PLAYER.ordinal()];
+            names[row] = settings.getPlayerName(row);
+            name.setForeground(SwingColors.of(settings.getPlayerColor(row)));
+            name.setToolTipText(Messages.format(TOOL_TIP_KEY, names[row]));
+            if (!name.getText().isEmpty()) {
+                showName(row);
             }
-            scoreLabels[i].setToolTipText(tipFor(i, settings.getPlayerName(i)));
         }
     }
 
-    private static String describeSpecials(Player player) {
-        StringBuilder text = new StringBuilder();
+    private static String describePieces(Player player) {
+        StringJoiner text = new StringJoiner(" ");
+        text.setEmptyValue("");
         append(text, player.hasSpecialMeeple(MeepleKind.LARGE), LARGE_LETTER);
         append(text, player.hasSpecialMeeple(MeepleKind.MAYOR), MAYOR_LETTER);
         append(text, player.hasSpecialMeeple(MeepleKind.BARN), BARN_LETTER);
@@ -194,45 +350,35 @@ public class Scoreboard implements NotifiableView {
         append(text, player.hasSpecialMeeple(MeepleKind.BUILDER), BUILDER_LETTER);
         append(text, player.hasSpecialMeeple(MeepleKind.PIG), PIG_LETTER);
         append(text, player.hasAbbey(), ABBEY_LETTER);
+        return text.toString();
+    }
+
+    private static String describeTokens(Player player) {
+        StringJoiner text = new StringJoiner(" ");
+        text.setEmptyValue("");
         append(text, player.hasKing(), KING_LETTER);
         append(text, player.hasRobber(), ROBBER_LETTER);
-        StringJoiner goods = new StringJoiner(", ", " (", ")");
-        goods.setEmptyValue("");
-        for (Goods kind : Goods.values()) {
-            if (player.getGoodsCount(kind) > 0) {
-                goods.add(Messages.get("goods." + kind.name().toLowerCase(Locale.ROOT)) + " " + player.getGoodsCount(kind));
-            }
-        }
-        if (player.getGold() > 0) {
-            goods.add(Messages.get("scoreboard.gold") + " " + player.getGold());
-        }
-        if (player.isTowerGame()) {
-            goods.add(Messages.get("scoreboard.tower") + " " + player.getTowerFloors());
-        }
-        if (!player.getPrisoners().isEmpty()) {
-            StringJoiner prisoners = new StringJoiner(", ");
-            for (Prisoner prisoner : player.getPrisoners()) {
-                String kind = prisoner.kind() == MeepleKind.STANDARD ? ""
-                        : " " + Messages.get("piece." + prisoner.kind().name().toLowerCase(Locale.ROOT));
-                prisoners.add(prisoner.owner().getName() + kind);
-            }
-            goods.add(Messages.format("scoreboard.prisoners", prisoners.toString()));
-        }
-        return text + goods.toString();
+        return text.toString();
     }
 
-    private static void append(StringBuilder text, boolean has, String letter) {
+    private static String describePrisoners(Player player) {
+        StringJoiner prisoners = new StringJoiner(", ");
+        prisoners.setEmptyValue("-");
+        for (Prisoner prisoner : player.getPrisoners()) {
+            String kind = prisoner.kind() == MeepleKind.STANDARD ? ""
+                    : " " + Messages.get("piece." + prisoner.kind().name().toLowerCase(Locale.ROOT));
+            prisoners.add(prisoner.owner().getName() + kind);
+        }
+        return prisoners.toString();
+    }
+
+    private static void append(StringJoiner text, boolean has, String letter) {
         if (has) {
-            text.append(text.isEmpty() ? " + " : " ").append(letter);
+            text.add(letter);
         }
     }
 
-    private String tipFor(int number, String playerName) {
-        String tip = Messages.format(TOOL_TIP_KEY, playerName);
-        return specials[number].isEmpty() ? tip : tip + " " + Messages.get("scoreboard.specialsTip");
-    }
-
-    private String describe(int number, String playerName) {
-        return Messages.format("scoreboard.player", playerName, scores[number], freeMeeples[number], specials[number]) + PLAYER_SPACE;
+    private static String capitalized(String text) {
+        return text.isEmpty() ? text : text.substring(0, 1).toUpperCase(Locale.ROOT) + text.substring(1);
     }
 }

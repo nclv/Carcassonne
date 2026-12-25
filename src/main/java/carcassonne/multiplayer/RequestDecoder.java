@@ -69,6 +69,13 @@ public final class RequestDecoder {
                 fields.finish();
                 seat.requestBuyBack(jailer, kind);
             }
+            case Commands.CHOOSE_CAPTURE -> {
+                int x = fields.integer(0, MAX_COORDINATE);
+                int y = fields.integer(0, MAX_COORDINATE);
+                boolean onTower = fields.bool();
+                fields.finish();
+                seat.requestCaptureChoice(x, y, onTower);
+            }
             case Commands.SKIP -> {
                 fields.finish();
                 seat.requestSkip();

@@ -22,7 +22,6 @@ import java.util.concurrent.TimeUnit;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
-import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -96,13 +95,18 @@ class TowerWindowTest {
             Thread.sleep(500); // lets the board and the scoreboard paint
             shot(window, directory, "tower-board" + suffix);
 
-            List<String> labels = onEdt(() -> window.getScoreboard().getLabels().stream().map(JLabel::getText).toList());
-            assertTrue(labels.stream().anyMatch(it -> it != null && it.contains(Messages.get("scoreboard.tower"))),
-                    "The scoreboard shows the floors that are left: " + labels);
-            String prisoners = Messages.get("scoreboard.prisoners").split("%s")[0];
-            assertTrue(labels.stream().anyMatch(it -> it != null && it.contains(prisoners)), "The scoreboard shows the prisoners: " + labels);
+            List<List<String>> rows = onEdt(() -> window.getScoreboard().getRows());
+            int floors = indexOfHeader(rows, Messages.get("scoreboard.tower"));
+            int prisoners = indexOfHeader(rows, Messages.get("scoreboard.col.prisoners"));
+            assertTrue(floors >= 0 && prisoners >= 0, "The scoreboard has columns for the floors and the prisoners: " + rows);
+            assertTrue(rows.stream().skip(1).allMatch(it -> Integer.parseInt(it.get(floors)) < 10), "Floors were built: " + rows);
+            assertTrue(rows.stream().skip(1).anyMatch(it -> !it.get(prisoners).equals("-")), "A player holds a prisoner: " + rows);
             boolean buyBack = onEdt(() -> hasVisibleItem(window.getJMenuBar(), Messages.get("menu.buyBack")));
             assertTrue(buyBack, "The game menu offers to buy back a meeple");
+            int[] sizes = onEdt(() -> new int[] {window.getScoreboard().getPanel().getPreferredSize().width, window.getWidth(),
+                    window.getScoreboard().getPanel().getHeight(), window.getHeight()});
+            assertTrue(sizes[0] <= sizes[1], "The scoreboard fits into the window: " + sizes[0] + " of " + sizes[1]);
+            assertTrue(sizes[2] * 5 <= sizes[3], "The scoreboard leaves room for the board: " + sizes[2] + " of " + sizes[3]);
 
             onEdt(() -> {
                 all(over, JButton.class).get(0).doClick(); // the only button, whatever its text is in the language of the system
@@ -121,6 +125,10 @@ class TowerWindowTest {
             TextScale.save(previousScale);
             Messages.savePreference(previousLanguage);
         }
+    }
+
+    private static int indexOfHeader(List<List<String>> rows, String header) {
+        return rows.isEmpty() ? -1 : rows.get(0).stream().map(String::toLowerCase).toList().indexOf(header.toLowerCase());
     }
 
     private static boolean hasVisibleItem(JMenuBar bar, String text) {

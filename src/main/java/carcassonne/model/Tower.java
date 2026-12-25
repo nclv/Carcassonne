@@ -220,8 +220,8 @@ public final class Tower {
         if (payer == jailer || payer.getScore() < RANSOM || !jailer.getPrisoners().contains(prisoner)) {
             return false;
         }
-        payer.addPoints(-RANSOM, TerrainType.CASTLE); // like the goods, the points of tokens count in the castle column
-        jailer.addPoints(RANSOM, TerrainType.CASTLE);
+        payer.addPoints(-RANSOM, TerrainType.OTHER); // like the goods and the gold, the ransom is a bonus that no feature scores
+        jailer.addPoints(RANSOM, TerrainType.OTHER);
         jailer.releasePrisoner(prisoner);
         return true;
     }

@@ -3,8 +3,10 @@ package carcassonne.control.state;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import carcassonne.control.GameUserInterface;
@@ -12,7 +14,6 @@ import carcassonne.control.MessageType;
 import carcassonne.model.Meeple;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
-import carcassonne.model.Prisoner;
 import carcassonne.model.Tower;
 import carcassonne.model.WagonJump;
 import carcassonne.model.ai.AbstractCarcassonneMove;
@@ -35,6 +36,7 @@ public class StateManning extends AbstractGameState {
     private static final int FARMER_POINTS_PER_CASTLE_AT_BARN = 3;
     private static final int FARMER_POINTS_PER_CASTLE_AT_JOINED_BARN = 1;
     private static final int PIG_POINTS_PER_CASTLE = 3;
+    private static final int MAXIMAL_PERMUTED_PATTERNS = 6;
     private final boolean[] noMeeplesNotification;
     private Tile takenOverTile; // the tile of a human whose turn the computer finishes, which the computer has no move for
     private boolean capturing; // a floor was built and the player chooses the meeple it captures
@@ -88,7 +90,7 @@ public class StateManning extends AbstractGameState {
     @Override
     public void placeTile(int x, int y) {
         if (capturing && !round.getActivePlayer().isComputerControlled()) {
-            Tower.Capture chosen = bestCaptureAt(x, y);
+            Tower.Capture chosen = captureAt(x, y, false);
             if (chosen != null) {
                 finishCapture(chosen);
             }
@@ -99,7 +101,7 @@ public class StateManning extends AbstractGameState {
     public void selectTile(int index) {
         if (capturing && !round.getActivePlayer().isComputerControlled() && index >= 0 && index < getTileSelection().getTiles().size()) {
             GridSpot spot = getTileSelection().getTiles().get(index).getGridSpot();
-            finishCapture(bestCaptureAt(spot.getX(), spot.getY()));
+            finishCapture(captureAt(spot.getX(), spot.getY(), false));
         }
     }
 
@@ -301,16 +303,24 @@ public class StateManning extends AbstractGameState {
         startNextTurn();
     }
 
-    // the tile of a click can hold two meeples, the one on the tower and the one on a feature: the stronger opponent goes
-    // first
-    private Tower.Capture bestCaptureAt(int x, int y) {
-        return captures.stream().filter(it -> it.x() == x && it.y() == y).max(Comparator.comparingInt(this::captureWorth)).orElse(null);
+    // a tile can hold two meeples, one on a feature and one on the tower: a plain click takes the one on the feature
+    private Tower.Capture captureAt(int x, int y, boolean onTower) {
+        Tower.Capture wanted = new Tower.Capture(x, y, onTower);
+        if (captures.contains(wanted)) {
+            return wanted;
+        }
+        Tower.Capture other = new Tower.Capture(x, y, !onTower);
+        return !onTower && captures.contains(other) ? other : null;
     }
 
-    private int captureWorth(Tower.Capture capture) {
-        Tile tile = grid.getSpot(capture.x(), capture.y()).getTile();
-        Meeple meeple = capture.onTower() ? tile.getTowerMeeple() : tile.getMeeple();
-        return (meeple.getOwner() == round.getActivePlayer() ? 0 : 10) + new Prisoner(meeple.getOwner(), meeple.getKind()).value();
+    @Override
+    public void chooseCapture(int x, int y, boolean onTower) {
+        if (capturing && !round.getActivePlayer().isComputerControlled()) {
+            Tower.Capture chosen = captures.contains(new Tower.Capture(x, y, onTower)) ? new Tower.Capture(x, y, onTower) : null;
+            if (chosen != null) {
+                finishCapture(chosen);
+            }
+        }
     }
 
     // gives the players the points they earned.
@@ -363,9 +373,8 @@ public class StateManning extends AbstractGameState {
     }
 
     // The ingots of a tile that belongs to several features that are completed together go to the one that is scored first.
-    // The rules let the active player choose, here the features of the active player go first, then the larger ones. The
-    // order
-    // does not depend on the memory layout, so that a replay scores the same.
+    // The rules let the active player choose: the order that gives the active player the most ingots is taken, and among
+    // equal orders the features of the active player go first, then the smaller types, so that a replay scores the same.
     private Collection<GridPattern> inScoringOrder(Collection<GridPattern> patterns) {
         if (!settings.isGoldMinesEnabled()) {
             return patterns;
@@ -373,7 +382,63 @@ public class StateManning extends AbstractGameState {
         Player active = round.getActivePlayer();
         Comparator<GridPattern> order = Comparator.comparing((GridPattern it) -> !it.getDominantPlayers().contains(active))
                 .thenComparing(it -> it.getType().ordinal()).thenComparing(StateManning::positions);
-        return patterns.stream().sorted(order).toList();
+        List<GridPattern> sorted = patterns.stream().sorted(order).toList();
+        List<GridPattern> withGold = sorted.stream().filter(
+                it -> it.isComplete() && !it.getDominantPlayers().isEmpty() && it.getTiles().stream().anyMatch(tile -> tile.getGoldIngots() > 0))
+                .toList();
+        if (withGold.size() < 2 || withGold.size() > MAXIMAL_PERMUTED_PATTERNS) {
+            return sorted;
+        }
+        List<GridPattern> best = withGold;
+        int bestIngots = ingotsOfActivePlayer(withGold, active);
+        for (List<GridPattern> candidate : permutations(withGold)) {
+            int ingots = ingotsOfActivePlayer(candidate, active);
+            if (ingots > bestIngots) {
+                best = candidate;
+                bestIngots = ingots;
+            }
+        }
+        List<GridPattern> chosen = best;
+        List<GridPattern> result = new ArrayList<>(chosen);
+        sorted.stream().filter(it -> !chosen.contains(it)).forEach(result::add);
+        return result;
+    }
+
+    // the ingots that the active player would get if the features were scored in this order
+    private static int ingotsOfActivePlayer(List<GridPattern> order, Player active) {
+        Set<Tile> claimed = new HashSet<>();
+        int mine = 0;
+        for (GridPattern pattern : order) {
+            List<Player> owners = pattern.getDominantPlayers().stream().toList();
+            int total = 0;
+            for (Tile tile : pattern.getTiles()) {
+                if (claimed.add(tile)) {
+                    total += tile.getGoldIngots();
+                }
+            }
+            if (owners.contains(active)) {
+                mine += (total + owners.size() - 1) / owners.size(); // the active player takes the first piece
+            }
+        }
+        return mine;
+    }
+
+    private static List<List<GridPattern>> permutations(List<GridPattern> patterns) {
+        if (patterns.size() <= 1) {
+            return List.of(patterns);
+        }
+        List<List<GridPattern>> all = new ArrayList<>();
+        for (int index = 0; index < patterns.size(); index++) {
+            List<GridPattern> rest = new ArrayList<>(patterns);
+            GridPattern first = rest.remove(index);
+            for (List<GridPattern> tail : permutations(rest)) {
+                List<GridPattern> permutation = new ArrayList<>();
+                permutation.add(first);
+                permutation.addAll(tail);
+                all.add(permutation);
+            }
+        }
+        return all;
     }
 
     // the tiles of a pattern as text, so that patterns on the same tiles still have an order

@@ -55,6 +55,7 @@ final class Commands {
     static final String PLACE_MEEPLE = "placeMeeple";
     static final String PLACE_TOWER = "placeTower";
     static final String BUY_BACK = "buyBack";
+    static final String CHOOSE_CAPTURE = "chooseCapture";
     static final String SKIP = "skip";
 
     // chat: a request from a seat, and the event that the host sends to every seat

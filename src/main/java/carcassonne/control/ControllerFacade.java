@@ -75,6 +75,18 @@ public interface ControllerFacade {
     }
 
     /**
+     * Requests to capture the meeple on a tile, while the player chooses the meeple that a new floor captures. A plain
+     * click on the tile is {@link #requestTilePlacement}, which takes the meeple on a feature, this request can also take
+     * the one on the tower. The default does nothing.
+     * @param x is the x coordinate of the tile with the meeple.
+     * @param y is the y coordinate of the tile.
+     * @param onTower is true for the meeple on the tower of the tile, false for the one on a feature.
+     */
+    default void requestCaptureChoice(int x, int y, boolean onTower) {
+        // nothing without The Tower
+    }
+
+    /**
      * Requests to start a new round.
      */
     void requestNewRound();

@@ -34,7 +34,7 @@ public class CellRenderer extends DefaultTableCellRenderer {
     @Override
     public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
         Component component = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-        if (column == GameStatisticsView.SCORE_COLUMN) {
+        if (column == table.getColumnCount() - 1) { // the score is the last column
             component.setFont(component.getFont().deriveFont(Font.BOLD));
         }
         component.setForeground(SwingColors.of(round.getPlayer(row).getColor()));

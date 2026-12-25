@@ -11,7 +11,6 @@ import java.util.Map;
 import javax.swing.ButtonGroup;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFileChooser;
-import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -51,7 +50,6 @@ public class MainMenuBar extends JMenuBar {
     private static final String ABORT = Messages.get("menu.abort");
     private static final String BUY_BACK = Messages.get("menu.buyBack");
     private static final String GAME = Messages.get("menu.game");
-    private static final String LARGE_SPACE = "          ";
     private static final String NEW_ROUND = Messages.get("menu.newRound");
     private static final String OPTIONS = Messages.get("menu.options");
     private static final String PLAYER_SETTINGS = Messages.get("menu.playerSettings");
@@ -109,8 +107,6 @@ public class MainMenuBar extends JMenuBar {
         buildMultiplayerMenu();
         buildViewMenu();
         buildHelpMenu();
-        add(new JLabel(LARGE_SPACE));
-        add(scoreboard);
     }
 
     /**
@@ -156,13 +152,7 @@ public class MainMenuBar extends JMenuBar {
         return slider;
     }
 
-    // adds labels of the scoreboard to the menu bar.
-    private void add(Scoreboard scoreboard) {
-        for (JLabel label : scoreboard.getLabels()) {
-            add(label);
-        }
-    }
-
+    // the buy back item is in the game menu
     private void buildGameMenu() {
         itemNewRound = new JMenuItem(NEW_ROUND);
         itemAbortRound = new JMenuItem(ABORT);

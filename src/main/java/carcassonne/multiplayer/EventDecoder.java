@@ -464,6 +464,11 @@ public final class EventDecoder {
                 finished.getPlayer(seat).addPoints(fields.integer(0, MAX_SCORE), terrain);
             }
         }
+        if (fields.remaining() > 0) {
+            for (int seat = 0; seat < playerCount; seat++) {
+                finished.getPlayer(seat).addPoints(fields.integer(-MAX_SCORE, MAX_SCORE), TerrainType.OTHER);
+            }
+        }
         fields.finish();
         target.showGameOver(finished);
     }

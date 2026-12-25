@@ -528,8 +528,8 @@ public class Player {
     private void initializeScores() {
         overallScore = 0;
         terrainSpecificScores = new EnumMap<>(TerrainType.class);
-        for (int i = 0; i < TerrainType.values().length - 1; i++) {
-            terrainSpecificScores.put(TerrainType.values()[i], 0); // initial scores are zero
+        for (TerrainType type : TerrainType.values()) {
+            terrainSpecificScores.put(type, 0); // initial scores are zero
         }
     }
 

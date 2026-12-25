@@ -137,7 +137,10 @@ public class SwingUserInterface implements GameUserInterface {
 
     @Override
     public void setActivePlayer(Player player) {
-        schedule(() -> mainView.setCurrentPlayer(player));
+        schedule(() -> {
+            mainView.setCurrentPlayer(player);
+            scoreboard.setActivePlayer(player);
+        });
     }
 
     @Override

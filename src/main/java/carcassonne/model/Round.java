@@ -171,7 +171,7 @@ public class Round {
             int most = Arrays.stream(players).mapToInt(it -> it.getGoodsCount(kind)).max().orElse(0);
             for (Player player : players) {
                 if (most > 0 && player.getGoodsCount(kind) == most) {
-                    player.addPoints(GOODS_POINTS, TerrainType.CASTLE);
+                    player.addPoints(GOODS_POINTS, TerrainType.OTHER);
                 }
             }
         }
@@ -249,8 +249,8 @@ public class Round {
      */
     public void scoreGold() {
         for (Player player : players) {
-            player.addPoints(player.getGold() * pointsPerGoldIngot(player.getGold()), TerrainType.CASTLE); // like the goods, in the castle column of
-                                                                                                           // the statistics
+            player.addPoints(player.getGold() * pointsPerGoldIngot(player.getGold()), TerrainType.OTHER); // a bonus like the goods, no feature scores
+                                                                                                          // it
         }
     }
 

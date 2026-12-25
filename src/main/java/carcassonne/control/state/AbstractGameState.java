@@ -119,6 +119,17 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
     }
 
     /**
+     * Method for the view to call if the active human player chooses the meeple that a new floor captures. Ignored unless
+     * the player is choosing.
+     * @param x is the x coordinate of the tile with the meeple.
+     * @param y is the y coordinate of the tile.
+     * @param onTower is true for the meeple on the tower of the tile, false for the one on a feature.
+     */
+    public void chooseCapture(int x, int y, boolean onTower) {
+        // ignored unless a meeple is being chosen
+    }
+
+    /**
      * Method for the view to call if the active human player wants to buy back a captured meeple. Ignored unless the player
      * is placing a tile or a meeple.
      * @param jailerNumber is the number of the player who holds the meeple.

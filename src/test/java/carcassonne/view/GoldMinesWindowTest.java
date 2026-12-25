@@ -22,7 +22,6 @@ import java.util.concurrent.TimeUnit;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 
 import org.junit.jupiter.api.DisplayName;
@@ -99,9 +98,10 @@ class GoldMinesWindowTest {
             Thread.sleep(500);
             shot(statistics, directory, "gold-statistics" + suffix);
 
-            List<String> labels = onEdt(() -> window.getScoreboard().getLabels().stream().map(JLabel::getText).toList());
-            assertTrue(labels.stream().anyMatch(it -> it != null && it.contains(Messages.get("scoreboard.gold"))),
-                    "The scoreboard shows the collected gold: " + labels);
+            List<List<String>> rows = onEdt(() -> window.getScoreboard().getRows());
+            int column = indexOfHeader(rows, Messages.get("scoreboard.gold"));
+            assertTrue(column >= 0, "The scoreboard has a column for the gold: " + rows);
+            assertTrue(rows.stream().skip(1).anyMatch(it -> Integer.parseInt(it.get(column)) > 0), "A player has collected gold: " + rows);
             clickButton(statistics, Messages.get("statistics.close"));
             replay.join(20_000);
             Files.deleteIfExists(file);
@@ -112,6 +112,10 @@ class GoldMinesWindowTest {
             TextScale.save(previousScale);
             Messages.savePreference(previousLanguage);
         }
+    }
+
+    private static int indexOfHeader(List<List<String>> rows, String header) {
+        return rows.isEmpty() ? -1 : rows.get(0).stream().map(String::toLowerCase).toList().indexOf(header.toLowerCase());
     }
 
     // the visible dialog of an option pane, which is how the application shows its messages

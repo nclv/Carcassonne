@@ -56,7 +56,9 @@ public class TileDepiction {
             public void mouseReleased(MouseEvent event) {
                 if (SwingUtilities.isLeftMouseButton(event) && label.contains(event.getPoint())) {
                     TowerChoice.Action action = TowerChoice.get();
-                    if (action == TowerChoice.Action.NONE) {
+                    if (action == TowerChoice.Action.NONE && event.isShiftDown()) {
+                        controller.requestCaptureChoice(x, y, true); // takes the meeple on the tower of the tile while a capture is chosen
+                    } else if (action == TowerChoice.Action.NONE) {
                         controller.requestTilePlacement(x, y);
                     } else {
                         TowerChoice.set(TowerChoice.Action.NONE); // a tower action is one click

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 
 import carcassonne.control.GameUserInterface;
 import carcassonne.control.MessageType;
@@ -224,6 +225,11 @@ public final class EventEncoder implements GameUserInterface {
         for (int seat = 0; seat < round.getPlayerCount(); seat++) {
             for (TerrainType terrain : TerrainType.basicTerrain()) {
                 tokens.add(round.getPlayer(seat).getTerrainScore(terrain));
+            }
+        }
+        if (IntStream.range(0, round.getPlayerCount()).anyMatch(it -> round.getPlayer(it).getTerrainScore(TerrainType.OTHER) != 0)) {
+            for (int seat = 0; seat < round.getPlayerCount(); seat++) { // the points of goods, gold and ransom, only in games that have them
+                tokens.add(round.getPlayer(seat).getTerrainScore(TerrainType.OTHER));
             }
         }
         send(tokens);

@@ -64,6 +64,11 @@ public final class RequestEncoder implements ControllerFacade {
     }
 
     @Override
+    public void requestCaptureChoice(int x, int y, boolean onTower) {
+        send(Commands.CHOOSE_CAPTURE, x, y, onTower);
+    }
+
+    @Override
     public void requestSkip() {
         send(Commands.SKIP);
     }

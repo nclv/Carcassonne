@@ -143,6 +143,11 @@ public class MainController implements ControllerFacade {
         stateMachine().getCurrentState().buyBack(jailer, kind);
     }
 
+    @Override
+    public void requestCaptureChoice(int x, int y, boolean onTower) {
+        stateMachine().getCurrentState().chooseCapture(x, y, onTower);
+    }
+
     /**
      * Requests to start a new round with a specific amount of players.
      */

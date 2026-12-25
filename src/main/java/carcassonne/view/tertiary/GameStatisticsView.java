@@ -29,7 +29,6 @@ import carcassonne.view.util.MouseClickListener;
 public class GameStatisticsView extends JDialog {
     private static final long serialVersionUID = 2862334382605282126L; // generated UID
     private static final int ADDITIONAL_VERTICAL_SIZE = 100; // ensures that all text is readable
-    static final int SCORE_COLUMN = 5;
     static final Color HEADER_COLOR = new Color(220, 220, 220);
     static final Color BODY_COLOR = new Color(237, 237, 237);
     private final ControllerFacade controller;

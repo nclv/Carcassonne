@@ -91,6 +91,11 @@ public class ControllerAdapter implements ControllerFacade {
     }
 
     @Override
+    public void requestCaptureChoice(int x, int y, boolean onTower) {
+        runInBackground(() -> controller.requestCaptureChoice(x, y, onTower));
+    }
+
+    @Override
     public void requestNewRound() {
         runInBackground(controller::requestNewRound);
     }
@@ -212,6 +217,11 @@ public class ControllerAdapter implements ControllerFacade {
         @Override
         public void requestBuyBack(int jailer, MeepleKind kind) {
             runForSeat(allowedSeat, management, () -> controller.requestBuyBack(jailer, kind));
+        }
+
+        @Override
+        public void requestCaptureChoice(int x, int y, boolean onTower) {
+            runForSeat(allowedSeat, management, () -> controller.requestCaptureChoice(x, y, onTower));
         }
 
         @Override
