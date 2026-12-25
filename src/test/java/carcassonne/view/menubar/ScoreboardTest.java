@@ -120,6 +120,25 @@ class ScoreboardTest {
     }
 
     @Test
+    @DisplayName("A column does not get narrower when a piece is used up, so the other columns stay where they are")
+    void stableWidthTest() {
+        GameSettings settings = new GameSettings();
+        settings.setEnabled(RuleOption.KING_AND_ROBBER, true);
+        Round round = round(settings, 2);
+        Scoreboard scoreboard = new Scoreboard(settings, null);
+        scoreboard.rebuild(2);
+        Player player = round.getPlayer(0);
+        player.setKing(true);
+        player.setRobber(true);
+        scoreboard.update(player);
+        int full = scoreboard.getPanel().getPreferredSize().width;
+        player.setKing(false);
+        player.setRobber(false);
+        scoreboard.update(player);
+        assertEquals(full, scoreboard.getPanel().getPreferredSize().width);
+    }
+
+    @Test
     @DisplayName("A table of five players with every column filled fits a full HD screen at the usual text sizes")
     void widthTest() {
         for (double scale : new double[] {1.0, 1.25, 1.5}) {

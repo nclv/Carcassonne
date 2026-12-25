@@ -1,6 +1,7 @@
 package carcassonne.view.menubar;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -16,6 +17,8 @@ import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 
@@ -44,7 +47,7 @@ public class Scoreboard implements NotifiableView {
     private static final String TOOL_TIP_KEY = "scoreboard.tip";
     private static final String ACTIVE_MARK = "\u25B6 ";
     private static final String INACTIVE_MARK = "   ";
-    private static final int GAP = 10;
+    private static final int GAP = 8;
     private static final int PADDING = 4;
     private static final String LARGE_LETTER = Messages.get("scoreboard.largeLetter");
     private static final String MAYOR_LETTER = Messages.get("meeple.mayorLetter");
@@ -79,6 +82,8 @@ public class Scoreboard implements NotifiableView {
 
     private static final int COLUMNS = Column.values().length;
     private final JPanel panel;
+    private final JScrollPane container;
+    private final int[] reservedWidths = new int[COLUMNS];
     private final JLabel[] headers = new JLabel[COLUMNS];
     private final JLabel[][] cells = new JLabel[GameSettings.MAXIMAL_PLAYERS][COLUMNS];
     private final JLabel stackSizeLabel;
@@ -134,8 +139,15 @@ public class Scoreboard implements NotifiableView {
         constraints.anchor = GridBagConstraints.EAST;
         constraints.insets = new Insets(0, GAP, 0, 0);
         panel.add(stackSizeLabel, constraints);
-        panel.setVisible(false);
+        container = new JScrollPane(panel, ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        container.setBorder(null);
+        setVisible(false);
         notifyChange();
+    }
+
+    private void setVisible(boolean visible) {
+        panel.setVisible(visible);
+        container.setVisible(visible);
     }
 
     private void add(JLabel label, int row, int column) {
@@ -149,7 +161,7 @@ public class Scoreboard implements NotifiableView {
     }
 
     /**
-     * Grants access to the panel with the table, which the main view shows below the menu bar.
+     * Grants access to the panel with the table.
      * @return the panel.
      */
     public JPanel getPanel() {
@@ -157,10 +169,18 @@ public class Scoreboard implements NotifiableView {
     }
 
     /**
+     * Grants access to what the main view shows below the menu bar: the panel, which scrolls if the window is narrower.
+     * @return the component.
+     */
+    public JScrollPane getComponent() {
+        return container;
+    }
+
+    /**
      * Hides the scoreboard.
      */
     public void disable() {
-        panel.setVisible(false);
+        setVisible(false);
     }
 
     /**
@@ -201,6 +221,7 @@ public class Scoreboard implements NotifiableView {
         this.playerCount = playerCount;
         Arrays.fill(players, null);
         Arrays.fill(shown, false);
+        Arrays.fill(reservedWidths, 0);
         activeNumber = -1;
         for (JLabel[] row : cells) {
             for (JLabel cell : row) {
@@ -213,7 +234,7 @@ public class Scoreboard implements NotifiableView {
             showName(row);
         }
         applyVisibility();
-        panel.setVisible(true);
+        setVisible(true);
     }
 
     /**
@@ -277,8 +298,31 @@ public class Scoreboard implements NotifiableView {
                 cells[row][column].setVisible(isShown(column) && row < playerCount);
             }
         }
+        reserveWidths();
         panel.revalidate();
         panel.repaint();
+    }
+
+    // a column never gets narrower during a round, so the other columns do not move when a piece is used up
+    private void reserveWidths() {
+        for (int column = 0; column < COLUMNS; column++) {
+            List<JLabel> labels = new ArrayList<>();
+            labels.add(headers[column]);
+            for (int row = 0; row < GameSettings.MAXIMAL_PLAYERS; row++) {
+                labels.add(cells[row][column]);
+            }
+            int width = reservedWidths[column];
+            for (int index = 0; index < labels.size(); index++) {
+                labels.get(index).setPreferredSize(null);
+                if (index == 0 || index <= playerCount) {
+                    width = Math.max(width, labels.get(index).getPreferredSize().width);
+                }
+            }
+            reservedWidths[column] = width;
+            for (JLabel label : labels) {
+                label.setPreferredSize(new Dimension(width, label.getPreferredSize().height));
+            }
+        }
     }
 
     /**
@@ -337,6 +381,9 @@ public class Scoreboard implements NotifiableView {
             if (!name.getText().isEmpty()) {
                 showName(row);
             }
+        }
+        if (playerCount > 0) {
+            applyVisibility();
         }
     }
 
