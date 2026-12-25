@@ -147,7 +147,7 @@ public class MeepleLayer extends JPanel {
      * @param y is the y-coordinate of that panel.
      */
     public void resetPanel(int x, int y) {
-        meeplePanelGrid[x][y].resetAll();
+        meeplePanelGrid[x][y].resetMeeples(); // the ingots of the tile stay
     }
 
     /**

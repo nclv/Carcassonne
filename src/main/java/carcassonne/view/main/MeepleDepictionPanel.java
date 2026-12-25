@@ -103,8 +103,15 @@ public class MeepleDepictionPanel extends JPanel {
      * Resets all meeples in this panel.
      */
     public void resetAll() {
-        labels.values().forEach(MeepleDepiction::reset);
+        resetMeeples();
         setGold(0);
+    }
+
+    /**
+     * Resets the meeples and the placement preview in this panel. The gold ingots of the tile stay.
+     */
+    public void resetMeeples() {
+        labels.values().forEach(MeepleDepiction::reset);
     }
 
     /**

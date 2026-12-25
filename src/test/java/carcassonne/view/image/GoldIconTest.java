@@ -97,4 +97,25 @@ class GoldIconTest {
         graphics.dispose();
         assertTrue(!hasGold(image));
     }
+
+    @Test
+    @DisplayName("The ingots stay on the tile when its meeples or its meeple preview are reset, and go with the round")
+    void resetMeeplesTest() {
+        MeepleDepictionPanel panel = new MeepleDepictionPanel(TILE, null);
+        panel.setBounds(0, 0, TILE, TILE);
+        panel.setGold(1);
+        panel.resetMeeples();
+        BufferedImage image = new BufferedImage(TILE, TILE, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+        panel.paint(graphics);
+        graphics.dispose();
+        assertTrue(hasGold(image));
+
+        panel.resetAll();
+        image = new BufferedImage(TILE, TILE, BufferedImage.TYPE_INT_ARGB);
+        graphics = image.createGraphics();
+        panel.paint(graphics);
+        graphics.dispose();
+        assertTrue(!hasGold(image));
+    }
 }
