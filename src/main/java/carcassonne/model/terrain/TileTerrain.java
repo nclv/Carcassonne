@@ -10,8 +10,10 @@ import static carcassonne.model.grid.GridDirection.SOUTH_EAST;
 import static carcassonne.model.grid.GridDirection.SOUTH_WEST;
 import static carcassonne.model.grid.GridDirection.WEST;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -20,6 +22,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import carcassonne.model.grid.GridDirection;
+import carcassonne.model.tile.TileLinks;
 import carcassonne.model.tile.TileMark;
 import carcassonne.model.tile.TileType;
 
@@ -34,6 +37,7 @@ public class TileTerrain {
     private final Map<GridDirection, TerrainType> terrain;
     private final Boolean[][] cachedConnections; // the AI checks connections very often, null until first checked!
     private final boolean castleEntries;
+    private final List<Set<GridDirection>> groups; // positions that belong together whatever the terrain says, see TileLinks
 
     /**
      * Creates a terrain instance with nine terrain types.
@@ -43,6 +47,8 @@ public class TileTerrain {
         terrain = new EnumMap<>(GridDirection.class);
         cachedConnections = new Boolean[GridDirection.values().length][GridDirection.values().length];
         castleEntries = type.hasMark(TileMark.CASTLE_ENTRIES);
+        groups = new ArrayList<>();
+        TileLinks.groupsOf(type).forEach(it -> groups.add(EnumSet.copyOf(it)));
         for (int i = 0; i < GridDirection.values().length; i++) {
             terrain.put(GridDirection.values()[i], type.getTerrain()[i]);
         }
@@ -107,6 +113,11 @@ public class TileTerrain {
      * @return true if connected, false if not.
      */
     private boolean computeConnection(GridDirection from, GridDirection towards) {
+        Set<GridDirection> fromGroup = groupOf(from);
+        Set<GridDirection> towardsGroup = groupOf(towards);
+        if (fromGroup != null && towardsGroup != null) {
+            return fromGroup == towardsGroup; // the groups of the tile type decide
+        }
         if (isDirectConnected(from, towards) || from != CENTER && towards != CENTER && isIndirectConnected(from, towards)) {
             return true; // is not from or to middle but indirectly connected (counter)clockwise
         }
@@ -126,6 +137,7 @@ public class TileTerrain {
                 createMeepleSpot(position);
             }
         }
+        keepOneSpotPerGroup();
         removeRedundantSpots(GridDirection.directNeighbors(), false); // merge to top, right, bottom, and left
         removeRedundantSpots(GridDirection.indirectNeighbors(), true); // merge to the corners and add already removed anchors
         removeRedundantSpots(GridDirection.directNeighbors(), true); // merge one more time
@@ -147,6 +159,35 @@ public class TileTerrain {
             meepleSpots.add(center); // add the geometrical pattern center
         } else {
             meepleSpots.add(position); // just add the original position
+        }
+    }
+
+    /**
+     * Returns the group of the tile type that has a position, or null if the position is in no group.
+     */
+    private Set<GridDirection> groupOf(GridDirection position) {
+        for (Set<GridDirection> group : groups) {
+            if (group.contains(position)) {
+                return group;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * A group is one feature, so only one of its positions needs a meeple spot, which is the first one.
+     */
+    private void keepOneSpotPerGroup() {
+        for (Set<GridDirection> group : groups) {
+            boolean found = false;
+            for (GridDirection position : group) { // the groups are enum sets, so this is in the order of the positions
+                if (meepleSpots.contains(position)) {
+                    if (found) {
+                        meepleSpots.remove(position);
+                    }
+                    found = true;
+                }
+            }
         }
     }
 
@@ -258,6 +299,17 @@ public class TileTerrain {
                 && (terrain.get(CENTER) == TerrainType.OTHER || hasPassingStreet());
     }
 
+    // moves the positions of a group like rotate(...) moves the terrain: each direction takes the place of the next one in
+    // the list.
+    private Set<GridDirection> rotated(Set<GridDirection> group, List<GridDirection> directions) {
+        Set<GridDirection> result = EnumSet.noneOf(GridDirection.class);
+        for (GridDirection position : group) {
+            int index = directions.indexOf(position);
+            result.add(index < 0 ? position : directions.get((index + 1) % directions.size()));
+        }
+        return result;
+    }
+
     /**
      * Rotates the terrain at the specified directions clockwise.
      * @param directions are the specified directions.
@@ -267,6 +319,7 @@ public class TileTerrain {
         for (GridDirection direction : directions) { // rotate terrain through temporary:
             temporary = terrain.put(direction, temporary);
         }
+        groups.replaceAll(group -> rotated(group, directions));
         for (Boolean[] row : cachedConnections) {
             Arrays.fill(row, null); // connections changed with the terrain!
         }

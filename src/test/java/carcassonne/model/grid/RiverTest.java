@@ -29,8 +29,8 @@ class RiverTest {
 
     @ParameterizedTest(name = "{0} has {1} fields, {2} cities and {3} roads")
     @CsvSource({"RiverSpring,1,0,0", "RiverLake,1,0,0", "RiverCastles,2,2,0", "RiverCastleRoad,4,1,1", "RiverMonasteryRoad,3,0,1",
-            "RiverRoadCross,4,0,1", "RiverStraight,2,0,0", "RiverCastleCurve,2,1,0", "RiverRoadCurve,4,0,1", "RiverCurve,2,0,0"})
-    @DisplayName("Terrain areas match the printed tile, the road curve has one field more because its bend and the river share the middle")
+            "RiverRoadCross,4,0,1", "RiverStraight,2,0,0", "RiverCastleCurve,2,1,0", "RiverRoadCurve,3,0,1", "RiverCurve,2,0,0"})
+    @DisplayName("Terrain areas match the printed tile, the field between the road curve and the river curve crosses the middle")
     void areasTest(String name, int fields, int cities, int roads) {
         Tile tile = new Tile(TileType.valueOf(name));
         assertEquals(fields, areas(tile, TerrainType.FIELDS), "fields");

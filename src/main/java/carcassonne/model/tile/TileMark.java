@@ -12,7 +12,7 @@ public enum TileMark {
     /** The tile image shows the emblem already, so it is not painted over the image. */
     PRINTED_EMBLEM,
     /**
-     * Every castle of the tile has a short road to the middle, so the fields next to it do not continue past the castle.
+     * Every castle of the tile has a gate or a short road, so the fields next to it do not continue past the castle.
      */
     CASTLE_ENTRIES,
     /** The tile has two emblems, so its castle is worth four points more instead of two. */

@@ -19,6 +19,7 @@ import carcassonne.model.terrain.RotationDirection;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
+import carcassonne.settings.RuleOption;
 import carcassonne.util.Messages;
 
 /**
@@ -86,21 +87,39 @@ public class StatePlacing extends AbstractGameState {
 
     @Override
     public void skip() {
-        if (!round.getActivePlayer().isComputerControlled() && !getTileSelection().getSelected().isAbbey()) {
-            skipPlacingTile();
+        if (round.getActivePlayer().isComputerControlled() || getTileSelection().getSelected().isAbbey()) {
+            return;
         }
+        if (discardsUnplaceableTiles() && grid.canPlace(getTileSelection().getSelected())) {
+            userInterface.showMessage(MessageType.WARNING, Messages.get("game.mustPlace"));
+            return;
+        }
+        skipPlacingTile();
+    }
+
+    // As in the board game a tile that fits nowhere is discarded and the player draws another one. With more tiles on the
+    // hand or
+    // in old replays a skipped tile goes under the stack and the turn passes.
+    private boolean discardsUnplaceableTiles() {
+        return settings.getTilesPerPlayer() == 1 && !settings.isEnabled(RuleOption.LEGACY_TILE_DROPPING);
     }
 
     private void skipPlacingTile() {
-        getTileToDrop().ifPresent(it -> {
-            tileStack.putBack(it);
+        Optional<Tile> dropped = getTileToDrop();
+        boolean discard = discardsUnplaceableTiles() && dropped.isPresent();
+        dropped.ifPresent(it -> {
+            if (!discard) {
+                tileStack.putBack(it);
+            }
             if (!round.getActivePlayer().dropTile(it)) {
                 throw new IllegalStateException("Cannot drop tile " + it + "from player " + round.getActivePlayer());
             }
             getRecorder().tileDropped(it);
         });
-        round.nextTurn();
-        userInterface.setActivePlayer(round.getActivePlayer());
+        if (!discard) {
+            round.nextTurn();
+            userInterface.setActivePlayer(round.getActivePlayer());
+        }
         changeState(StatePlacing.class);
     }
 

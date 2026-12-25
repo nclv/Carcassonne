@@ -244,6 +244,7 @@ public class TileDistributionView extends JDialog {
         for (Expansion expansion : Expansion.values()) {
             JCheckBox box = new JCheckBox(expansion.getName(), expansion.isIncludedIn(this::currentQuantity));
             box.setOpaque(false);
+            box.setToolTipText(expansion.getTip());
             box.addActionListener(_ -> toggleExpansion(expansion, box.isSelected()));
             expansionBoxes.put(expansion, box);
             panel.add(box);

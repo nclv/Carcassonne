@@ -48,7 +48,8 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
     /**
      * The first line of the text format, which includes the version of the format.
      */
-    public static final String FILE_HEADER = "carcassonne-replay 1";
+    public static final String FILE_HEADER = "carcassonne-replay 2";
+    private static final String FIRST_FILE_HEADER = "carcassonne-replay 1"; // its skipped tiles go under the stack and the turn passes
     private static final String NO_MEEPLE = "-";
 
     /**
@@ -248,9 +249,10 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
      */
     public static GameRecord parse(String text) {
         List<String> lines = text.lines().map(String::strip).filter(it -> !it.isEmpty() && !it.startsWith("#")).toList();
-        if (lines.isEmpty() || !lines.getFirst().equals(FILE_HEADER)) {
+        if (lines.isEmpty() || !lines.getFirst().equals(FILE_HEADER) && !lines.getFirst().equals(FIRST_FILE_HEADER)) {
             throw new IllegalArgumentException("Not a replay: the first line must be '" + FILE_HEADER + "'.");
         }
+        boolean firstFormat = lines.getFirst().equals(FIRST_FILE_HEADER);
         Map<String, String[]> fields = new HashMap<>();
         List<Decision> decisions = new ArrayList<>();
         List<Integer> scores = List.of();
@@ -280,11 +282,14 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
             }
             String[] grid = required(fields, "grid");
             String[] stack = required(fields, "stack");
+            Set<RuleOption> options = parseOptions(rules.get("options"));
+            if (firstFormat) {
+                options.add(RuleOption.LEGACY_TILE_DROPPING);
+            }
             return new GameRecord(Integer.parseInt(required(fields, "players")[1]), Integer.parseInt(grid[1]), Integer.parseInt(grid[2]),
                     Integer.parseInt(required(fields, "hand")[1]), Integer.parseInt(stack[1]), Long.parseLong(stack[2]),
                     Boolean.parseBoolean(rules.get("enclaves")), Boolean.parseBoolean(rules.get("fortifying")),
-                    Boolean.parseBoolean(rules.get("split")), parseOptions(rules.get("options")), meepleRules, tileQuantities, decisions, scores,
-                    aborted);
+                    Boolean.parseBoolean(rules.get("split")), options, meepleRules, tileQuantities, decisions, scores, aborted);
         } catch (RuntimeException exception) {
             throw new IllegalArgumentException("Invalid replay settings: " + exception.getMessage(), exception);
         }

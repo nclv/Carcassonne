@@ -12,7 +12,8 @@ import carcassonne.util.Messages;
  * @author Timur Saglam
  */
 public enum Expansion {
-    // All 18 printed tiles; two of them are approximated because nine terrain positions cannot express them exactly.
+    // All 18 printed tiles. The crossing with two castles leaves out the short roads to the castles, which do not score in
+    // the second edition.
     INNS_AND_CATHEDRALS(
             "expansion.innsAndCathedrals",
             Map.ofEntries(Map.entry(TileType.CathedralCenter, 2), Map.entry(TileType.MonasteryRoadPair, 1), Map.entry(TileType.CastleSidesQuad, 1),
@@ -66,6 +67,14 @@ public enum Expansion {
      */
     public String getName() {
         return Messages.get(nameKey);
+    }
+
+    /**
+     * Returns what a player should know about the rules and tiles of the expansion, such as the edition they follow.
+     * @return the description in the language of the user.
+     */
+    public String getTip() {
+        return Messages.get(nameKey + ".tip");
     }
 
     /**

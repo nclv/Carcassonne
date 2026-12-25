@@ -12,8 +12,8 @@ Package prefix `carcassonne`.
 | `control.replay` | `GameRecorder` (filled by the states), `GameRecord` (data and text format), `ReplayAI`, `GameReplay` and `GameAutoSave`: see [Game replay](game-replay.md) |
 | `model` | `Round`, `Player`, `Meeple`, `MeepleKind`, `KingAndRobber`, `WagonJump` |
 | `model.grid` | `Grid`, `GridSpot`, `GridDirection`, `WagonTarget` and the scoring patterns `GridPattern`, `CastleAndRoadPattern`, `FieldsPattern`, `MonasteryPattern` |
-| `model.terrain` | `TerrainType`, `TileTerrain` (connections and meeple spots), `RotationDirection` |
-| `model.tile` | `Tile`, `TileType`, `TileStack`, `TileDistribution`, `TileDistributionPreset`, `TileRotation`, `Expansion`, `TileMark`, `TileUtil` |
+| `model.terrain` | `TerrainType`, `TileTerrain` (connections and meeple spots; takes the groups of `TileLinks` into account), `RotationDirection` |
+| `model.tile` | `Tile`, `TileType`, `TileLinks`, `TileStack`, `TileDistribution`, `TileDistributionPreset`, `TileRotation`, `Expansion`, `TileMark`, `TileUtil` |
 | `model.ai` | `ArtificialIntelligence`, `RuleBasedAI`, `Difficulty`, moves (`AbstractCarcassonneMove`, `ZeroSumMove`), `PatternPotential` and `CompletionOdds` (estimate of the points that unfinished patterns still score), `RuleBasedComparator`, `TemporaryTile`, `TemporaryMeeple`, `SwitchingAI` |
 | `settings` | `GameSettings`, `PlayerColor` (plain RGB values), `RuleOption`, `SettingsListener` |
 | `util` | `Messages`, LRU map, distance measure, `ErrorReportingRunnable` |

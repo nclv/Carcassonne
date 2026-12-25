@@ -382,6 +382,27 @@ public class Grid {
         return spots[x][y].place(tile, allowEnclaves);
     }
 
+    /**
+     * Checks whether a tile fits somewhere on the grid in some rotation. The tile itself is not turned.
+     * @param tile is the tile.
+     * @return true if there is a free spot and a rotation where it can be placed.
+     */
+    public boolean canPlace(Tile tile) {
+        checkParameters(tile);
+        Tile probe = new Tile(tile.getType());
+        for (TileRotation rotation : probe.getPossibleRotations()) {
+            probe.rotateTo(rotation);
+            for (GridSpot[] column : spots) {
+                for (GridSpot spot : column) {
+                    if (spot.isPlaceable(probe, allowEnclaves)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     private void checkParameters(GridSpot spot) {
         if (spot == null) {
             throw new IllegalArgumentException("Spot can't be null!");

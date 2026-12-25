@@ -94,7 +94,8 @@ public final class RulesText {
         List<String> items = keys("rules.turn.tile", "rules.turn.meeple");
         items.add(Messages.get(settings.isAllowingFortifying() ? "rules.turn.fortifying" : "rules.turn.occupied"));
         items.add(Messages.get("rules.turn.score") + " " + Messages.get(settings.getSplitPatternScore() ? "rules.turn.split" : "rules.turn.tie"));
-        items.add(Messages.get("rules.turn.skip"));
+        boolean discarding = settings.getTilesPerPlayer() == 1 && !settings.isEnabled(RuleOption.LEGACY_TILE_DROPPING);
+        items.add(Messages.get(discarding ? "rules.turn.skip" : "rules.turn.skipHand"));
         return new Section(Messages.get("rules.heading.turn"), items);
     }
 

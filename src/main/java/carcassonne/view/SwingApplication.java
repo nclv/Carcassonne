@@ -17,6 +17,7 @@ import carcassonne.control.ControllerFacade;
 import carcassonne.control.MainController;
 import carcassonne.control.SeatRoutingUserInterface;
 import carcassonne.control.replay.GameAutoSave;
+import carcassonne.model.tile.TileDistributionPreset;
 import carcassonne.multiplayer.crypto.NoiseException;
 import carcassonne.multiplayer.relay.JoinedGame;
 import carcassonne.multiplayer.relay.RelayApi;
@@ -72,6 +73,8 @@ public final class SwingApplication {
         TextScale.apply(TextScale.load());
         ToolTipManager.sharedInstance().setDismissDelay(TOOL_TIP_DISMISS_DELAY_IN_MILLISECONDS);
         GameSettings settings = new GameSettings();
+        TileDistributionPreset.OFFICIAL.applyTo(settings.getTileDistribution()); // the board game is the default, the other presets are in the tile
+                                                                                 // dialog
         settings.addListener(PaintShop::clearCachedImages); // registered first, so views repaint with fresh images
         MainController controller = new MainController(settings);
         SwingMultiplayer multiplayer = new SwingMultiplayer(controller, settings);

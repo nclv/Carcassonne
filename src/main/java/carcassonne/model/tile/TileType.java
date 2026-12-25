@@ -89,18 +89,19 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     RoadInn(0, false, Set.of(INN), FIELDS, ROAD, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
     RoadCurveInn(0, false, Set.of(INN), FIELDS, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
     CastleCrossing(0, false, Set.of(CASTLE_ENTRIES), CASTLE, ROAD, CASTLE, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
-    RoadCurves(0, false, Set.of(), ROAD, ROAD, ROAD, ROAD, FIELDS, ROAD, FIELDS, ROAD, FIELDS),
+    RoadCurves(0, false, Set.of(), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
 
     // Tiles of Abbey and Mayor, with the art of the classic edition. The abbey is not part of the stack: every player has
-    // one, and its quantity only switches it on. The pockets of fields that the cities enclose are fields of their own.
+    // one, and its quantity only switches it on. The pockets of fields that the cities enclose are fields of their own, and
+    // TileLinks keeps apart the cities and roads that cross on a bridge.
     Abbey(0, false, Set.of(), OTHER, OTHER, OTHER, OTHER, OTHER, OTHER, OTHER, OTHER, MONASTERY),
     MonasteryCrossroads(0, false, Set.of(), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, MONASTERY),
     RoadFarmhouse(0, false, Set.of(), FIELDS, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
     CastleGateRoadLeft(0, false, Set.of(), CASTLE, FIELDS, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
-    CastleGateCurveLeft(0, false, Set.of(), CASTLE, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
-    CastleGateCurveRight(0, false, Set.of(), CASTLE, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    CastleGateCurveLeft(0, false, Set.of(CASTLE_ENTRIES), CASTLE, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    CastleGateCurveRight(0, false, Set.of(CASTLE_ENTRIES), CASTLE, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
     RoadRoundabout(0, false, Set.of(), ROAD, ROAD, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
-    CastleCornerRoadEnds(0, false, Set.of(), CASTLE, ROAD, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, OTHER),
+    CastleCornerRoadEnds(0, false, Set.of(CASTLE_ENTRIES), CASTLE, ROAD, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, OTHER, OTHER),
     CastleTubeGatesPennant(0, true, Set.of(PRINTED_EMBLEM), ROAD, CASTLE, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
     CastleArmsPennant(0, true, Set.of(PRINTED_EMBLEM), FIELDS, FIELDS, FIELDS, CASTLE, CASTLE, CASTLE, CASTLE, FIELDS, CASTLE),
     CastleDoublePennant(0, true, Set.of(PRINTED_EMBLEM, DOUBLE_EMBLEM), CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, CASTLE),
@@ -120,9 +121,8 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     RiverCurve(0, false, Set.of(), FIELDS, FIELDS, RIVER, RIVER, FIELDS, FIELDS, FIELDS, FIELDS, RIVER),
 
     // Tiles of Traders and Builders, with the art of the classic edition. The city that shows goods gives one token to the
-    // player who completes it. The position is a side of that city. A city that the tile shares with a second city (the
-    // tube with a small city) and the road crossing are approximated, because the nine terrain positions cannot keep
-    // them apart.
+    // player who completes it. The position is a side of that city. TileLinks keeps apart the city tube and the small city
+    // under it, and the roads that cross on a bridge.
     CastleEdgeGrain(0, Goods.GRAIN, GridDirection.NORTH, CASTLE, FIELDS, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, FIELDS),
     CastleEdgeWine(0, Goods.WINE, GridDirection.NORTH, CASTLE, FIELDS, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, FIELDS),
     CastleTubeBaseCloth(0, Goods.CLOTH, GridDirection.WEST, FIELDS, CASTLE, CASTLE, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),

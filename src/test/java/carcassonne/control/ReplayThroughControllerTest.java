@@ -38,7 +38,7 @@ class ReplayThroughControllerTest {
         Path file = folder.resolve("game.replay");
         controller.requestSaveGameRecord(file);
         String original = Files.readString(file);
-        assertTrue(original.startsWith("carcassonne-replay 1"));
+        assertTrue(original.startsWith("carcassonne-replay 2"));
 
         settings.setGridWidth(GRID + 2);
         settings.setGridHeight(GRID + 2);

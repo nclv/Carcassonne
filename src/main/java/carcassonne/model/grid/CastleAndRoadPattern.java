@@ -18,6 +18,7 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
     private static final int CATHEDRAL_MULTIPLIER = 3;
     private boolean inn;
     private boolean cathedral;
+    private int emblems;
     private final Map<Goods, Integer> goods = new EnumMap<>(Goods.class);
     private final boolean legacyScoring;
 
@@ -53,7 +54,7 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
      * @return the number of emblems.
      */
     public int getEmblemCount() {
-        return containedSpots.stream().mapToInt(it -> it.getTile().getEmblems()).sum();
+        return emblems;
     }
 
     /**
@@ -114,6 +115,9 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
     private boolean buildPattern(GridSpot spot, GridDirection startingPoint) {
         boolean isClosed = true;
         cathedral |= patternType == TerrainType.CASTLE && spot.getTile().getType().hasMark(TileMark.CATHEDRAL);
+        if (patternType == TerrainType.CASTLE) {
+            emblems += spot.getTile().getEmblems(startingPoint); // a tile with two cities can have the emblem on one of them
+        }
         if (patternType == TerrainType.CASTLE && spot.getTile().getGoods().isPresent()
                 && spot.getTile().hasConnection(startingPoint, spot.getTile().getGoodsPosition())) {
             goods.merge(spot.getTile().getGoods().get(), 1, Integer::sum); // the goods belong to the castle of the tile that shows them

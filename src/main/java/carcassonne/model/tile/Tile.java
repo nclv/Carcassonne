@@ -76,6 +76,20 @@ public class Tile {
     }
 
     /**
+     * Returns the number of emblems of the city that has a position of this tile. A tile with two cities and one emblem has
+     * it on one of them.
+     * @param position is a position of the city on the tile.
+     * @return the number of emblems of that city.
+     */
+    public final int getEmblems(GridDirection position) {
+        GridDirection emblemPosition = turned(TileLinks.emblemPositionOf(type));
+        if (emblemPosition != null && !hasConnection(position, emblemPosition)) {
+            return 0;
+        }
+        return getEmblems();
+    }
+
+    /**
      * Returns the goods that a city of this tile shows.
      * @return the goods, or empty if the tile shows none.
      */
@@ -88,11 +102,16 @@ public class Tile {
      * @return the side, or null if the tile shows no goods.
      */
     public final GridDirection getGoodsPosition() {
-        GridDirection position = type.getGoodsPosition();
-        for (int turn = 0; position != null && turn < rotation.ordinal(); turn++) {
-            position = position.nextDirectionTo(RotationDirection.RIGHT).nextDirectionTo(RotationDirection.RIGHT); // a quarter turn
+        return turned(type.getGoodsPosition());
+    }
+
+    // a position of the tile type as the tile is rotated now
+    private GridDirection turned(GridDirection position) {
+        GridDirection result = position;
+        for (int turn = 0; result != null && turn < rotation.ordinal(); turn++) {
+            result = result.nextDirectionTo(RotationDirection.RIGHT).nextDirectionTo(RotationDirection.RIGHT); // a quarter turn
         }
-        return position;
+        return result;
     }
 
     /**

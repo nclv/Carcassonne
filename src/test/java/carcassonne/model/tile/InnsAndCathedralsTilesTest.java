@@ -30,8 +30,8 @@ class InnsAndCathedralsTilesTest {
     @CsvSource({"CathedralCenter,0,1,0", "MonasteryRoadPair,2,0,2", "CastleTriple,1,3,0", "CastleEdgeAndSide,1,2,0", "CastleWedge,2,1,0",
             "CastleEdgeEntry,2,1,1", "CastleTubeEntriesPennant,4,1,2", "CastleEdgeEntryInn,2,1,1", "CastleWallCurveInn,2,1,1",
             "CastleEdgeRoadInnPennant,2,1,1", "RoadJunctionSmallInn,3,0,3", "RoadInn,2,0,1", "RoadCurveInn,2,0,1", "CastleSidesQuad,1,4,0",
-            "CastleWallEntry,2,1,1", "CastleCrossing,4,2,2", "RoadCurves,1,0,2"})
-    @DisplayName("Terrain areas match the printed tile, the road curves have no field inside the bends")
+            "CastleWallEntry,2,1,1", "CastleCrossing,4,2,2", "RoadCurves,3,0,2"})
+    @DisplayName("Terrain areas match the printed tile, the road curves have a small field inside each bend")
     void areasTest(String name, int fields, int cities, int roads) {
         Tile tile = new Tile(TileType.valueOf(name));
         assertEquals(fields, areas(tile, TerrainType.FIELDS), "fields");
