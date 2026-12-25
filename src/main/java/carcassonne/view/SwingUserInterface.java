@@ -91,6 +91,11 @@ public class SwingUserInterface implements GameUserInterface {
     }
 
     @Override
+    public void showGold(Tile tile, int ingots) {
+        schedule(() -> mainView.setGold(tile, ingots));
+    }
+
+    @Override
     public void showMeeplePreview(Tile tile, Player player) {
         schedule(() -> mainView.setMeeplePreview(tile, player));
     }

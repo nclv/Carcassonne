@@ -120,6 +120,12 @@ public final class SeatRoutingUserInterface implements GameUserInterface {
     }
 
     @Override
+    public void showGold(Tile tile, int ingots) {
+        local.showGold(tile, ingots);
+        remotes.values().forEach(it -> it.showGold(tile, ingots));
+    }
+
+    @Override
     public void showMeeplePreview(Tile tile, Player player) {
         privateSeat = player.getNumber();
         seatOf(player.getNumber()).showMeeplePreview(tile, player);

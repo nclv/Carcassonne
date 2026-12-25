@@ -27,7 +27,8 @@ class TileLinksTest {
     @ParameterizedTest(name = "{0} has {1} fields, {2} cities and {3} roads")
     @CsvSource({"CastleBridgeQuadPennant,4,2,0", "CastleBridgeSidePennant,3,2,0", "CastleTubeGatesPennant,3,1,1", "CastleTubeBaseCloth,2,2,0",
             "CastleTubeBaseWine,2,2,0", "RoadCrossing,4,0,2", "CastleCornerRoadEnds,3,2,2", "CastleGateCurveLeft,3,1,1", "CastleGateCurveRight,3,1,1",
-            "RoadCurves,3,0,2", "RiverRoadCurve,3,0,1"})
+            "RoadCurves,3,0,2", "RiverRoadCurve,3,0,1", "GoldMonasteryCurve,2,0,1", "GoldMonasteryCastle,1,1,0", "GoldMonasteryCastleRoad,2,1,1",
+            "GoldMonasteryRoads,3,0,2", "GoldRoadCurves,3,0,2", "GoldCastleEdgeRoad,2,1,1", "GoldCastleTubeRoads,4,1,1", "GoldRoadCrossing,4,0,2"})
     @DisplayName("Terrain areas match the printed tile")
     void areasTest(String name, int fields, int cities, int roads) {
         Tile tile = new Tile(TileType.valueOf(name));

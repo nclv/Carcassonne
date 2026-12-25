@@ -14,12 +14,12 @@ Every game played by a `StateMachine` is recorded and can be played again. In th
 `StateMachine.getRecorder()` returns the `GameRecorder` of the state machine. It holds the record of the current or the last round:
 
 - **Setup** (at the start of a round): player count, grid size, tiles per hand, stack multiplier, the seed of the tile stack, the enclave, fortifying and split-score rules, the rule options (King and Robber, Old Inns and Cathedrals scoring), the meeple rules and the tile amounts that differ from the default distribution. Names, colours, AI difficulties and delays are not part of it, because they do not change the game.
-- **Decisions**, in order: a `Move` (tile type, rotation, x, y, optional meeple position, the meeple kind: standard, large, mayor, wagon or barn, and the builder or pig next to it), a `Drop` (the tile that a turn skipped: with one tile in hand it is discarded and the same player draws again, otherwise it was put back under the stack) or a `Wagon` (where a returned wagon moved to, or that its owner left it; recorded after the move of the turn). A move is complete when the turn ends, so a tile placement that was aborted before its meeple decision is not recorded.
+- **Decisions**, in order: a `Move` (tile type, rotation, x, y, optional meeple position, the meeple kind: standard, large, mayor, wagon or barn, and the builder or pig next to it), a `Drop` (the tile that a turn skipped: with one tile in hand it is discarded and the same player draws again, otherwise it was put back under the stack), a `Wagon` (where a returned wagon moved to, or that its owner left it; recorded after the move of the turn) or a `Gold` (the tile that got the second gold ingot of a gold tile; recorded right after the move of the turn). A move is complete when the turn ends, so a tile placement that was aborted before its meeple decision is not recorded.
 - **Result**: the final scores of the players, and whether the game was aborted.
 
 The tile stack is always seeded for this: `AbstractGameState.startNewRound()` uses `GameSettings.getTileStackSeed()` if it is set and draws a random seed otherwise, and records it. The rotation of a tile is recorded as one of its distinct rotations (a tile with a symmetric terrain has one, two or four), so equal placements are equal records.
 
-Humans and computer players are recorded the same way, at the same places: `StatePlacing` (tile placed, tile dropped) and `StateManning` (meeple placed, turn ended) and `StateWagon` (wagon moved).
+Humans and computer players are recorded the same way, at the same places: `StatePlacing` (tile placed, tile dropped) and `StateGold` (second ingot) and `StateManning` (meeple placed, turn ended) and `StateWagon` (wagon moved).
 
 ## Text format
 
@@ -51,6 +51,7 @@ result 143 128
 | `move Tile Rotation x y Meeple [kind] [+companion]` | Tile type (`TileType` name), rotation (`TileRotation` name), grid position and the meeple position (`GridDirection` name) or `-` for none. A meeple that is not a standard one adds its kind in lower case: `large`, `mayor`, `wagon` or `barn`. A builder or pig placed next to the meeple adds `+builder` or `+pig` (with the kind `standard` in front of it if the meeple is a standard one) |
 | `drop Tile` | A skipped turn with the dropped tile type. From format 2 on, a tile that fits nowhere is discarded and the same player draws and plays again; before, the turn passed to the next player |
 | `wagon x y Position` or `wagon -` | A wagon that moved to the feature at that position of the tile on `x y`, or was left unplaced |
+| `gold x y` | The tile on `x y` got the second gold ingot of the gold tile of the move before. Not recorded when no ingot was left or no tile could get it |
 | `result s1 s2 ...` | Final scores, only for a game that ended |
 | `aborted` | The game was aborted |
 

@@ -162,6 +162,9 @@ public class Scoreboard implements NotifiableView {
                 goods.add(Messages.get("goods." + kind.name().toLowerCase(Locale.ROOT)) + " " + player.getGoodsCount(kind));
             }
         }
+        if (player.getGold() > 0) {
+            goods.add(Messages.get("scoreboard.gold") + " " + player.getGold());
+        }
         return text + goods.toString();
     }
 

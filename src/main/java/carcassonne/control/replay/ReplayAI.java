@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import carcassonne.control.replay.GameRecord.Decision;
 import carcassonne.control.replay.GameRecord.Drop;
+import carcassonne.control.replay.GameRecord.Gold;
 import carcassonne.control.replay.GameRecord.Move;
 import carcassonne.control.replay.GameRecord.Wagon;
 import carcassonne.model.Player;
@@ -87,6 +88,16 @@ public class ReplayAI implements ArtificialIntelligence {
             return Optional.ofNullable(wagon.target());
         }
         throw new IllegalStateException("A wagon moves but the record has " + peek().toLine());
+    }
+
+    @Override
+    public Tile chooseGoldTile(Player player, Grid grid, List<Tile> candidates) {
+        if (peek() instanceof Gold gold) {
+            next++;
+            return candidates.stream().filter(it -> it.getGridSpot().getX() == gold.x() && it.getGridSpot().getY() == gold.y()).findFirst()
+                    .orElseThrow(() -> new IllegalStateException("The recorded gold ingot cannot go on " + gold.toLine()));
+        }
+        throw new IllegalStateException("A gold ingot is placed but the record has " + peek().toLine());
     }
 
     private Decision peek() {

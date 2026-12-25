@@ -13,6 +13,7 @@ What the game does, compared with the official base game (72 tiles, rules "Part 
   - [Inns and Cathedrals](#inns-and-cathedrals)
   - [Abbey and Mayor](#abbey-and-mayor)
   - [Traders and Builders](#traders-and-builders)
+  - [The Gold Mines](#the-gold-mines)
   - [King and Robber](#king-and-robber)
   - [The River](#the-river)
 - [Deviations ranked](#deviations-ranked)
@@ -94,7 +95,7 @@ A round is over when the grid is full, or when the stack is empty, all hands are
 | Grid size | 45 x 27 | `GameSettings` |
 | Tiles in hand | 1 (1 to 5) | `GameSettings` |
 | Stack size multiplier | 1 (1 to 6) | `GameSettings`, tile distribution dialog |
-| Tile distribution | Official Base Game (72 tiles) when the application starts; presets Author's Choice (84 tiles with extra tiles), Original, Castle-Heavy, Land of Cathedrals, No Roads, No Monasteries, and the official base game with Inns & Cathedrals, with The River, with Abbey & Mayor, with Traders & Builders and with all expansions | `TileDistributionPreset` |
+| Tile distribution | Official Base Game (72 tiles) when the application starts; presets Author's Choice (84 tiles with extra tiles), Original, Castle-Heavy, Land of Cathedrals, No Roads, No Monasteries, and the official base game with Inns & Cathedrals, with The River, with Abbey & Mayor, with Traders & Builders, with The Gold Mines and with all expansions | `TileDistributionPreset` |
 | Split pattern score | off | `GameSettings` |
 | Allow fortifying | off | `GameSettings` |
 | Allow enclaves | on | `GameSettings` |
@@ -107,7 +108,7 @@ A round is over when the grid is full, or when the stack is empty, all hands are
 
 The game has extra tile types of its own (for example `CastleMini`, `CastleSidesQuad`, the `CastleWallEntry` family) and `MonasteryCastle`, a monastery inside a castle. The wiki says that tile is **not** the Inns and Cathedrals cathedral.
 
-The tile distribution dialog has a checkbox for each expansion that adds or removes its tiles, and the presets "Official Base Game with Inns & Cathedrals", "... with The River", "... with Abbey & Mayor", "... with Traders & Builders" and "... with all expansions". The tiles are listed in groups: the base game, one group per expansion and the custom tiles that no official set has. Custom tiles are hidden while their quantity is 0, unless "Show custom tiles" is ticked. Tiles with quantity 0 are greyed out. The tooltip of each expansion checkbox says which edition the rules follow and which edition the tiles and art come from (`Expansion.getTip()`, texts `expansion.*.tip`). In the player settings the tooltips of the options that the board game does not have (tiles in hand, meeple placement, fortifying, enclaves, split scoring) say that they are variants. The art of the expansion tiles comes from the jcz classic tile set and is converted with `tools/TileImport.java`, see [scripts](scripts.md#tileimportjava).
+The tile distribution dialog has a checkbox for each expansion that adds or removes its tiles, and the presets "Official Base Game with Inns & Cathedrals", "... with The River", "... with Abbey & Mayor", "... with Traders & Builders", "... with The Gold Mines" and "... with all expansions". The tiles are listed in groups: the base game, one group per expansion and the custom tiles that no official set has. Custom tiles are hidden while their quantity is 0, unless "Show custom tiles" is ticked. Tiles with quantity 0 are greyed out. The tooltip of each expansion checkbox says which edition the rules follow and which edition the tiles and art come from (`Expansion.getTip()`, texts `expansion.*.tip`). In the player settings the tooltips of the options that the board game does not have (tiles in hand, meeple placement, fortifying, enclaves, split scoring) say that they are variants. The art of the expansion tiles comes from the jcz classic tile set and is converted with `tools/TileImport.java`, see [scripts](scripts.md#tileimportjava).
 
 ### Inns and Cathedrals
 
@@ -145,6 +146,17 @@ The rules follow the third edition (WikiCarpedia page "Traders and Builders (3rd
 - Computer players put the builder or the pig next to their meeple whenever it fits.
 - The builder and the pig are part of the game record (`+builder`, `+pig`) and of the multiplayer protocol, which also sends the goods of each player.
 
+### The Gold Mines
+
+The rules follow the third edition (WikiCarpedia page "The Gold Mines (3rd edition)"). The art is the classic tile set of the jcz client, which has the eight tiles; the jcz new art set has no pictures of them, so the new art setting shows the same pictures. The jcz pictures of the tiles carry a small dark marker at an edge, which `tools/TileImport.java` removes.
+
+- Tiles: the eight land tiles are added to the stack, one each. Each one shows a gold ingot. Four of them have a monastery with roads or castles around it, the others have road curves, a castle edge with a road, a castle tube with a road over it and a road crossing on a bridge. The roads that bend past the monastery, the road over the city tube and the roads of the crossing are connected as printed (`TileLinks`).
+- Ingots: there are 16 of them. A player who places a gold tile puts an ingot on it and a second ingot on a tile of the player's choice that touches the placed tile at a side or a corner. The tile list shows the candidates and a click on a candidate tile on the grid works as well. When the supply is empty no ingot is placed. The computer players choose the tile where the ingot is most likely to come back to them: next to features where they have the majority and away from the features of the opponents. The first time in a session a human player places a gold tile, a message explains the choice.
+- Collecting: when a feature is completed, the players who have the majority on it take all ingots that lie on its tiles, also those that were put there by other players. A monastery counts its own tile and the eight tiles around it. The ingots are given one by one, clockwise starting with the active player, so tied players share them and the rest goes to the first of them. A completed feature without a meeple leaves its ingots where they are.
+- Scoring at the end: every collected ingot is worth 1 point if the player has up to 3 ingots, 2 points for 4 to 6, 3 points for 7 to 9 and 4 points for 10 or more. The ingots that still lie on tiles are lost. The points count in the castle column of the statistics, like the points for goods. The scoreboard shows the ingots of a player in parentheses, for example `(gold 3)`, and the ingots on the board are drawn in the upper left corner of the tile with a number if there are several.
+- The second ingot is part of the game record (`gold x y`) and of the multiplayer protocol (`showGold`, and a gold count in `updateScore`).
+- A turn state of its own, `StateGold`, sits between the placement of the tile and the meeple: a human can only place the meeple after the second ingot.
+
 ### King and Robber
 
 Option in the player settings. The player who completes a castle bigger than every castle completed before takes the king, the same for roads and the robber. At the end of the game the king scores 1 point per completed castle and the robber 1 point per completed road. The scoreboard shows `K` and `R` after the plus for the players who hold the tokens; as in the board game, the tokens belong to the players and are not placed on the grid.
@@ -169,9 +181,10 @@ Option in the player settings. The player who completes a castle bigger than eve
 | 7 | Hands of 1 to 5 tiles, stack multiplier | Deliberate variants | Less luck, longer games |
 | 8 | Enclave prohibition (option) | Deliberate variant | Restricts placement |
 | 9 | Wiki wording on halved points and "per element" scoring | Documentation | Misleads readers |
+| 10 | Gold ingots of features that are completed by the same tile go to the features in a fixed order (those of the active player first, then the larger ones) where the rules let the active player choose; ingots are shared piece by piece, clockwise from the active player | Deliberate (digital) | Rarely matters, the result is the same in a replay |
 
 ## Test coverage of the rules
 
 Covered: city, road and monastery scoring including unfinished features and emblems, majority and split scoring, field scoring for completed cities, placement and enclave rules, move generation values, hands of tiles, state transitions, full AI games with a rule checker.
 
-The expansions and the official preset have test classes of their own under `src/test/java/carcassonne/model`: `OfficialPresetTest` (72 tiles, 10 emblems, the count per type), `InnsAndCathedralsTilesTest`, `InnsAndCathedralsScoringTest`, `LargeMeepleTest`, `AbbeyAndMayorTest`, `BarnTest`, `WagonTest`, `TradersTest`, `KingAndRobberTest` and `RiverTest`.
+The expansions and the official preset have test classes of their own under `src/test/java/carcassonne/model`: `OfficialPresetTest` (72 tiles, 10 emblems, the count per type), `InnsAndCathedralsTilesTest`, `InnsAndCathedralsScoringTest`, `LargeMeepleTest`, `AbbeyAndMayorTest`, `BarnTest`, `WagonTest`, `TradersTest`, `GoldMinesTest` (supply, placement, collecting, end scoring, replay of AI games), `RemoteGoldTest` (a game over the multiplayer protocol), `KingAndRobberTest` and `RiverTest`.

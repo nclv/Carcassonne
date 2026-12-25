@@ -327,6 +327,20 @@ public class MainView extends JFrame implements NotifiableView {
     }
 
     /**
+     * Draws the gold ingots of a tile on the grid.
+     * @param tile is the tile with the ingots.
+     * @param ingots is the number of ingots, 0 to show none.
+     */
+    public void setGold(Tile tile, int ingots) {
+        checkParameters(tile);
+        int x = tile.getGridSpot().getX();
+        int y = tile.getGridSpot().getY();
+        checkCoordinates(x, y);
+        meepleLayer.setGold(x, y, ingots);
+        scrollPane.repaintLayers();
+    }
+
+    /**
      * Enables the meeple preview on one specific {@link Tile}.
      * @param tile is the specific {@link Tile}.
      * @param currentPlayer determines the color of the preview.

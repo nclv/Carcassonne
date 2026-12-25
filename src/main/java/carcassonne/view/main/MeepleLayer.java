@@ -117,6 +117,17 @@ public class MeepleLayer extends JPanel {
     }
 
     /**
+     * Shows the gold ingots on a panel correlating to a tile.
+     * @param x is the x-coordinate of that panel.
+     * @param y is the y-coordinate of that panel.
+     * @param ingots is the number of ingots on the tile.
+     */
+    public void setGold(int x, int y, int ingots) {
+        initializeLazily(x, y);
+        meeplePanelGrid[x][y].setGold(ingots);
+    }
+
+    /**
      * Refreshes all meeple labels in this layer. This updates the images to color changes.
      */
     public void refreshLayer() {

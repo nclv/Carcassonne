@@ -24,6 +24,7 @@ final class Commands {
     static final String RESET_PLACEMENT_HIGHLIGHTS = "resetPlacementHighlights";
     static final String SHOW_MEEPLE = "showMeeple";
     static final String REMOVE_MEEPLE = "removeMeeple";
+    static final String SHOW_GOLD = "showGold";
     static final String SHOW_MEEPLE_PREVIEW = "showMeeplePreview";
     static final String RESET_MEEPLE_PREVIEW = "resetMeeplePreview";
     static final String SET_ACTIVE_PLAYER = "setActivePlayer";

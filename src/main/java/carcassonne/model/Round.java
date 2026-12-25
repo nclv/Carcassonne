@@ -1,7 +1,10 @@
 package carcassonne.model;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
@@ -9,6 +12,7 @@ import java.util.Map;
 
 import carcassonne.model.grid.Grid;
 import carcassonne.model.terrain.TerrainType;
+import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileStack;
 import carcassonne.settings.GameSettings;
 
@@ -21,6 +25,11 @@ public class Round {
 
     private static final String NOTHING = "";
     private static final int GOODS_POINTS = 10;
+    /** The number of gold ingots of The Gold Mines. */
+    public static final int GOLD_SUPPLY = 16;
+    private static final int GOLD_FEW = 3; // up to this many ingots, each one scores one point
+    private static final int GOLD_SOME = 6;
+    private static final int GOLD_MANY = 9;
     private static final String SQUARE_BRACKETS = "[\\[\\]]";
 
     private int activePlayerIndex;
@@ -31,6 +40,7 @@ public class Round {
     private final boolean[] handBackAtNextTurn = new boolean[GameSettings.MAXIMAL_PLAYERS];
     private final KingAndRobber kingAndRobber = new KingAndRobber();
     private final Deque<WagonJump> wagonJumps = new ArrayDeque<>();
+    private int goldOnBoard;
 
     /**
      * Simple constructor that creates the grid, the tile stack and the players.
@@ -163,6 +173,83 @@ public class Round {
                     player.addPoints(GOODS_POINTS, TerrainType.CASTLE);
                 }
             }
+        }
+    }
+
+    /**
+     * Returns how many gold ingots are left in the supply.
+     * @return the number of ingots that neither lie on a tile nor belong to a player.
+     */
+    public int goldLeft() {
+        return GOLD_SUPPLY - goldOnBoard - Arrays.stream(players).mapToInt(Player::getGold).sum();
+    }
+
+    /**
+     * Puts a gold ingot from the supply on a tile, if the supply has one.
+     * @param tile is the tile.
+     * @return true if an ingot was placed.
+     */
+    public boolean placeGold(Tile tile) {
+        if (goldLeft() <= 0) {
+            return false;
+        }
+        tile.addGoldIngot();
+        goldOnBoard++;
+        return true;
+    }
+
+    /**
+     * Gives the gold ingots on the tiles of a completed feature to the owners of the feature. The ingots go piece by piece
+     * to the owners, clockwise and starting with the active player.
+     * @param tiles are the tiles of the feature.
+     * @param owners are the players with the majority on the feature.
+     * @return the tiles that had ingots, which have none now.
+     */
+    public List<Tile> awardGold(Collection<Tile> tiles, Collection<Player> owners) {
+        List<Tile> changed = new ArrayList<>();
+        if (owners.isEmpty()) {
+            return changed;
+        }
+        int first = getActivePlayer().getNumber();
+        List<Player> order = owners.stream().sorted(Comparator.comparingInt(it -> (it.getNumber() - first + playerCount) % playerCount)).toList();
+        int total = 0;
+        for (Tile tile : tiles) {
+            int taken = tile.takeGoldIngots();
+            if (taken > 0) {
+                changed.add(tile);
+                total += taken;
+            }
+        }
+        goldOnBoard -= total;
+        for (int piece = 0; piece < total; piece++) {
+            order.get(piece % order.size()).addGold(1);
+        }
+        return changed;
+    }
+
+    /**
+     * Returns the points that each gold ingot is worth for a player who has a number of them.
+     * @param ingots is the number of gold ingots of the player.
+     * @return 1 for up to 3 ingots, 2 for 4 to 6, 3 for 7 to 9 and 4 for more.
+     */
+    public static int pointsPerGoldIngot(int ingots) {
+        if (ingots <= GOLD_FEW) {
+            return 1;
+        }
+        if (ingots <= GOLD_SOME) {
+            return 2;
+        }
+        return ingots <= GOLD_MANY ? 3 : 4;
+    }
+
+    /**
+     * Scores the gold at the end of the game: the ingots that still lie on tiles are discarded, and every player scores for
+     * each collected ingot as many points as {@link #pointsPerGoldIngot(int)} gives for the number of collected ingots.
+     */
+    public void scoreGold() {
+        for (Player player : players) {
+            player.addPoints(player.getGold() * pointsPerGoldIngot(player.getGold()), TerrainType.CASTLE); // like the goods, in the castle column of
+                                                                                                           // the statistics
         }
     }
 

@@ -60,6 +60,11 @@ public enum TileDistributionPreset {
         Expansion.TRADERS_AND_BUILDERS.addTo(it);
     }),
 
+    OFFICIAL_GOLD_MINES("preset.officialGoldMines", it -> {
+        OFFICIAL.applyTo(it);
+        Expansion.GOLD_MINES.addTo(it);
+    }),
+
     OFFICIAL_ALL("preset.officialAll", it -> {
         OFFICIAL.applyTo(it);
         for (Expansion expansion : Expansion.values()) {

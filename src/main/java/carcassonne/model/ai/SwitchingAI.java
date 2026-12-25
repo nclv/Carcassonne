@@ -61,4 +61,9 @@ public class SwitchingAI implements ArtificialIntelligence {
     public Optional<WagonTarget> chooseWagonTarget(Player player, Grid grid, List<WagonTarget> targets) {
         return current.chooseWagonTarget(player, grid, targets);
     }
+
+    @Override
+    public Tile chooseGoldTile(Player player, Grid grid, List<Tile> candidates) {
+        return current.chooseGoldTile(player, grid, candidates);
+    }
 }

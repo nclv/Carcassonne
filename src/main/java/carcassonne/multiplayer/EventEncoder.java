@@ -92,6 +92,11 @@ public final class EventEncoder implements GameUserInterface {
     }
 
     @Override
+    public void showGold(Tile tile, int ingots) {
+        send(Commands.SHOW_GOLD, tile.getGridSpot().getX(), tile.getGridSpot().getY(), ingots);
+    }
+
+    @Override
     public void showMeeplePreview(Tile tile, Player player) {
         send(Commands.SHOW_MEEPLE_PREVIEW, tile.getGridSpot().getX(), tile.getGridSpot().getY(), player.getNumber());
     }
@@ -123,14 +128,18 @@ public final class EventEncoder implements GameUserInterface {
     public void updateScore(Player player) {
         List<Object> tokens = new ArrayList<>(List.of(Commands.UPDATE_SCORE, player.getNumber(), player.getScore(), player.getFreeMeeples()));
         addPlayerLook(tokens, player.getName(), player.getColor());
-        if (player.hasKing() || player.hasRobber() || Arrays.stream(Goods.values()).anyMatch(it -> player.getGoodsCount(it) > 0)) {
+        if (player.hasKing() || player.hasRobber() || player.getGold() > 0
+                || Arrays.stream(Goods.values()).anyMatch(it -> player.getGoodsCount(it) > 0)) {
             for (Goods kind : Goods.values()) {
                 tokens.add(player.getGoodsCount(kind));
             }
         }
-        if (player.hasKing() || player.hasRobber()) {
+        if (player.hasKing() || player.hasRobber() || player.getGold() > 0) {
             tokens.add(player.hasKing());
             tokens.add(player.hasRobber());
+        }
+        if (player.getGold() > 0) {
+            tokens.add(player.getGold());
         }
         send(tokens);
     }

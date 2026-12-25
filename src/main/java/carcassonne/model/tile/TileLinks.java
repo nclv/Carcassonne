@@ -49,6 +49,15 @@ public final class TileLinks {
 
         // The River: the field between the road curve and the river curve runs across the middle of the tile.
         GROUPS.put(TileType.RiverRoadCurve, List.of(Set.of(NORTH_WEST, SOUTH_EAST)));
+
+        // The Gold Mines: roads that bend or cross by the monastery, a road over a city tube, and the road curves of Inns and
+        // Cathedrals again.
+        GROUPS.put(TileType.GoldMonasteryCurve, List.of(Set.of(EAST, SOUTH)));
+        GROUPS.put(TileType.GoldMonasteryCastleRoad, List.of(Set.of(EAST, SOUTH), Set.of(NORTH_EAST, SOUTH_WEST)));
+        GROUPS.put(TileType.GoldMonasteryRoads, List.of(Set.of(NORTH, EAST), Set.of(SOUTH, WEST), Set.of(NORTH_WEST, SOUTH_EAST)));
+        GROUPS.put(TileType.GoldRoadCurves, GROUPS.get(TileType.RoadCurves));
+        GROUPS.put(TileType.GoldCastleTubeRoads, List.of(Set.of(NORTH, SOUTH)));
+        GROUPS.put(TileType.GoldRoadCrossing, GROUPS.get(TileType.RoadCrossing));
     }
 
     private TileLinks() {
