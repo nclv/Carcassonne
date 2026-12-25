@@ -3,6 +3,8 @@ package carcassonne.view.menubar;
 import java.awt.event.KeyEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -21,6 +23,8 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 
 import carcassonne.control.ControllerFacade;
 import carcassonne.control.replay.GameAutoSave;
+import carcassonne.model.Player;
+import carcassonne.model.Tower;
 import carcassonne.settings.GameSettings;
 import carcassonne.util.Messages;
 import carcassonne.view.image.TileArt;
@@ -45,6 +49,7 @@ public class MainMenuBar extends JMenuBar {
     private static final String DISTRIBUTION = Messages.get("menu.distribution");
     private static final String GRID_SIZE = Messages.get("menu.gridSize");
     private static final String ABORT = Messages.get("menu.abort");
+    private static final String BUY_BACK = Messages.get("menu.buyBack");
     private static final String GAME = Messages.get("menu.game");
     private static final String LARGE_SPACE = "          ";
     private static final String NEW_ROUND = Messages.get("menu.newRound");
@@ -74,6 +79,7 @@ public class MainMenuBar extends JMenuBar {
     private final ControllerFacade controller;
     private final MultiplayerActions multiplayer;
     private JMenuItem itemAbortRound;
+    private JMenuItem itemBuyBack;
     private JMenuItem itemNewRound;
     private final MainView mainView;
     private final Scoreboard scoreboard;
@@ -178,6 +184,13 @@ public class MainMenuBar extends JMenuBar {
         itemAutoSave.setToolTipText(Messages.format("menu.autoSaveTip", GameAutoSave.defaultDirectory(), GameAutoSave.KEEP));
         itemAutoSave.addActionListener(_ -> GameAutoSave.setEnabled(itemAutoSave.isSelected()));
         menuGame.add(itemAutoSave);
+        itemBuyBack = new JMenuItem(BUY_BACK);
+        itemBuyBack.setToolTipText(Messages.format("tower.buyBack.tip", Tower.RANSOM));
+        itemBuyBack.setVisible(false); // only games with towers have prisoners
+        itemBuyBack.addActionListener(_ -> buyBack());
+        scoreboard.setTowerListener(itemBuyBack::setVisible);
+        menuGame.addSeparator();
+        menuGame.add(itemBuyBack);
         if (multiplayer.isRemotePlayer()) { // the host manages the game
             itemNewRound.setEnabled(false);
             itemSaveRecord.setEnabled(false);
@@ -196,6 +209,24 @@ public class MainMenuBar extends JMenuBar {
         menuHelp.add(itemRules);
         menuHelp.add(itemAbout);
         add(menuHelp);
+    }
+
+    // the active player picks one of the own meeples that others hold, for the ransom
+    private void buyBack() {
+        Player payer = mainView.getCurrentPlayer();
+        List<Tower.Ransom> ransoms = payer == null ? List.of() : scoreboard.ransomsOf(payer);
+        if (ransoms.isEmpty()) {
+            GameMessage.showMessage(Messages.get("tower.buyBack.none"));
+            return;
+        }
+        String[] options = ransoms.stream().map(it -> Messages.format("tower.buyBack.option",
+                Messages.get("piece." + it.kind().name().toLowerCase(Locale.ROOT)), it.jailer().getName())).toArray(String[]::new);
+        Object choice = JOptionPane.showInputDialog(this, Messages.format("tower.buyBack.message", payer.getName(), Tower.RANSOM), BUY_BACK,
+                JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+        int index = Arrays.asList(options).indexOf(choice);
+        if (index >= 0) {
+            controller.requestBuyBack(ransoms.get(index).jailer().getNumber(), ransoms.get(index).kind());
+        }
     }
 
     private void showRules() {

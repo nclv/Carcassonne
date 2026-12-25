@@ -54,6 +54,16 @@ public final class RequestEncoder implements ControllerFacade {
     }
 
     @Override
+    public void requestTowerAction(int x, int y, boolean meeple) {
+        send(Commands.PLACE_TOWER, x, y, meeple);
+    }
+
+    @Override
+    public void requestBuyBack(int jailer, MeepleKind kind) {
+        send(Commands.BUY_BACK, jailer, kind);
+    }
+
+    @Override
     public void requestSkip() {
         send(Commands.SKIP);
     }

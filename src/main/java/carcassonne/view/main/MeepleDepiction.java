@@ -25,6 +25,7 @@ import carcassonne.view.image.PieceIcons;
 import carcassonne.view.secondary.PlacementButtonMouseAdapter;
 import carcassonne.view.util.PieceChoice;
 import carcassonne.view.util.SwingColors;
+import carcassonne.view.util.TowerChoice;
 
 /**
  * Special {@link JLabel} for showing meeples.
@@ -57,6 +58,19 @@ public class MeepleDepiction {
      * @param direction is the {@link GridDirection} where the meeple label sits on the tile.
      */
     public MeepleDepiction(int scalingFactor, ControllerFacade controller, GridDirection direction) {
+        this(scalingFactor, controller, direction, 0, 0);
+    }
+
+    /**
+     * Creates a blank meeple label on the tile at a position of the grid, whose clicks build a tower floor or put a meeple
+     * on the tower of that tile while the player chose such an action.
+     * @param scalingFactor is the initial scaling factor.
+     * @param controller is the {@link MainController} of the game.
+     * @param direction is the {@link GridDirection} where the meeple label sits on the tile.
+     * @param x is the x coordinate of the tile on the grid.
+     * @param y is the y coordinate of the tile on the grid.
+     */
+    public MeepleDepiction(int scalingFactor, ControllerFacade controller, GridDirection direction, int x, int y) {
         this.direction = direction;
         updateMeepleSize(scalingFactor);
         terrain = TerrainType.OTHER;
@@ -68,6 +82,12 @@ public class MeepleDepiction {
             @Override
             public void mouseReleased(MouseEvent event) {
                 if (SwingUtilities.isLeftMouseButton(event) && label.contains(event.getPoint())) {
+                    TowerChoice.Action action = TowerChoice.get();
+                    if (action != TowerChoice.Action.NONE) {
+                        TowerChoice.set(TowerChoice.Action.NONE); // a tower action is one click
+                        controller.requestTowerAction(x, y, action == TowerChoice.Action.MEEPLE);
+                        return;
+                    }
                     MeepleKind clicked = PlacementButtonMouseAdapter.kindOf(event);
                     controller.requestMeeplePlacement(direction, clicked, PieceChoice.companionFor(terrain, player, clicked));
                 }

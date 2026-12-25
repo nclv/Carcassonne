@@ -54,6 +54,27 @@ public interface ControllerFacade {
     void requestMeeplePlacement(GridDirection position, MeepleKind kind, MeepleKind companion);
 
     /**
+     * Requests to build a floor on a tower or to put a meeple on it, instead of placing a meeple on the current tile. Only
+     * The Tower has towers, so the default does nothing.
+     * @param x is the x coordinate of the tile with the tower.
+     * @param y is the y coordinate of the tile with the tower.
+     * @param meeple is true to put a meeple on the tower, false to build a floor.
+     */
+    default void requestTowerAction(int x, int y, boolean meeple) {
+        // nothing without The Tower
+    }
+
+    /**
+     * Requests to buy back a meeple that another player captured, for the ransom, once per turn. Only The Tower has
+     * prisoners, so the default does nothing.
+     * @param jailer is the number of the player who holds the meeple.
+     * @param kind is the kind of the meeple.
+     */
+    default void requestBuyBack(int jailer, MeepleKind kind) {
+        // nothing without The Tower
+    }
+
+    /**
      * Requests to start a new round.
      */
     void requestNewRound();

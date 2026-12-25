@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentSkipListMap;
 
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
+import carcassonne.model.Prisoner;
 import carcassonne.model.Round;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
@@ -123,6 +125,30 @@ public final class SeatRoutingUserInterface implements GameUserInterface {
     public void showGold(Tile tile, int ingots) {
         local.showGold(tile, ingots);
         remotes.values().forEach(it -> it.showGold(tile, ingots));
+    }
+
+    @Override
+    public void showTower(Tile tile) {
+        local.showTower(tile);
+        remotes.values().forEach(it -> it.showTower(tile));
+    }
+
+    @Override
+    public void showCapture(Tile tile, boolean onTower, Player jailer) {
+        local.showCapture(tile, onTower, jailer);
+        remotes.values().forEach(it -> it.showCapture(tile, onTower, jailer));
+    }
+
+    @Override
+    public void showRansom(Player payer, Player jailer, MeepleKind kind) {
+        local.showRansom(payer, jailer, kind);
+        remotes.values().forEach(it -> it.showRansom(payer, jailer, kind));
+    }
+
+    @Override
+    public void showPrisoner(Player jailer, Prisoner prisoner) {
+        local.showPrisoner(jailer, prisoner);
+        remotes.values().forEach(it -> it.showPrisoner(jailer, prisoner));
     }
 
     @Override

@@ -25,6 +25,10 @@ final class Commands {
     static final String SHOW_MEEPLE = "showMeeple";
     static final String REMOVE_MEEPLE = "removeMeeple";
     static final String SHOW_GOLD = "showGold";
+    static final String SHOW_TOWER = "showTower";
+    static final String SHOW_CAPTURE = "showCapture";
+    static final String SHOW_RANSOM = "showRansom";
+    static final String SHOW_PRISONER = "showPrisoner";
     static final String SHOW_MEEPLE_PREVIEW = "showMeeplePreview";
     static final String RESET_MEEPLE_PREVIEW = "resetMeeplePreview";
     static final String SET_ACTIVE_PLAYER = "setActivePlayer";
@@ -49,6 +53,8 @@ final class Commands {
     static final String SELECT_TILE = "selectTile";
     static final String ROTATE_TILE = "rotateTile";
     static final String PLACE_MEEPLE = "placeMeeple";
+    static final String PLACE_TOWER = "placeTower";
+    static final String BUY_BACK = "buyBack";
     static final String SKIP = "skip";
 
     // chat: a request from a seat, and the event that the host sends to every seat

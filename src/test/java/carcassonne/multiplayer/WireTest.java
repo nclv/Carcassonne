@@ -27,11 +27,12 @@ class WireTest {
             Commands.SHOW_MEEPLE_PREVIEW, Commands.RESET_MEEPLE_PREVIEW, Commands.SET_ACTIVE_PLAYER, Commands.REBUILD_SCOREBOARD,
             Commands.UPDATE_SCORE, Commands.UPDATE_STACK_SIZE, Commands.DISABLE_SCOREBOARD, Commands.SHOW_TILE_SELECTION,
             Commands.UPDATE_TILE_SELECTION, Commands.HIDE_TILE_SELECTION, Commands.SHOW_MEEPLE_SELECTION, Commands.HIDE_MEEPLE_SELECTION,
-            Commands.SHOW_GAME_OVER, Commands.CLOSE_GAME_OVER, Commands.SHOW_MESSAGE, Commands.SHOW_GOLD, Commands.PLACE_TILE, Commands.SELECT_TILE,
-            Commands.ROTATE_TILE, Commands.PLACE_MEEPLE, Commands.SKIP, Commands.BATCH);
+            Commands.SHOW_GAME_OVER, Commands.CLOSE_GAME_OVER, Commands.SHOW_MESSAGE, Commands.SHOW_GOLD, Commands.SHOW_TOWER, Commands.SHOW_CAPTURE,
+            Commands.SHOW_RANSOM, Commands.SHOW_PRISONER, Commands.PLACE_TILE, Commands.SELECT_TILE, Commands.ROTATE_TILE, Commands.PLACE_MEEPLE,
+            Commands.PLACE_TOWER, Commands.BUY_BACK, Commands.SKIP, Commands.BATCH);
     private static final List<String> WORDS = List.of("0", "1", "2", "3", "4", "5", "9", "98", "99", "100", "-1", "2147483648", "true", "false", "UP",
             "TILTED_RIGHT", "UPSIDE_DOWN", "TILTED_LEFT", "Null", "Road", "CastleCenter", "RoadCurve", "NORTH", "CENTER", "LEFT", "RIGHT", "INFO",
-            "WARNING", "ERROR", "~", "x", "%41", "%", "%G0", "255", "256", "1000000", "1000001");
+            "WARNING", "ERROR", "STANDARD", "LARGE", "WAGON", "~", "x", "%41", "%", "%G0", "255", "256", "1000000", "1000001");
 
     @Test
     @DisplayName("Any text survives the round trip through a line")
@@ -180,6 +181,8 @@ class WireTest {
                         case "requestTileSelection" -> Commands.SELECT_TILE;
                         case "requestTileRotation" -> Commands.ROTATE_TILE;
                         case "requestMeeplePlacement" -> Commands.PLACE_MEEPLE;
+                        case "requestTowerAction" -> Commands.PLACE_TOWER;
+                        case "requestBuyBack" -> Commands.BUY_BACK;
                         case "requestSkip" -> Commands.SKIP;
                         default -> throw new IllegalStateException("The decoder called " + method.getName());
                     });

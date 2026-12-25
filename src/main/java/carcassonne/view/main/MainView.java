@@ -23,6 +23,7 @@ import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
 import carcassonne.model.tile.Tile;
+import carcassonne.model.tile.TowerFoundation;
 import carcassonne.view.GlobalKeyBindingManager;
 import carcassonne.view.NotifiableView;
 import carcassonne.view.PaintShop;
@@ -280,6 +281,14 @@ public class MainView extends JFrame implements NotifiableView {
     }
 
     /**
+     * Returns the player whose turn it is.
+     * @return the active player, or null before the first turn.
+     */
+    public Player getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    /**
      * Highlights a position on the grid to indicate that the tile is a possible placement spot.
      * @param x is the x coordinate.
      * @param y is the y coordinate.
@@ -337,6 +346,21 @@ public class MainView extends JFrame implements NotifiableView {
         int y = tile.getGridSpot().getY();
         checkCoordinates(x, y);
         meepleLayer.setGold(x, y, ingots);
+        scrollPane.repaintLayers();
+    }
+
+    /**
+     * Draws the tower of a tile on the grid: its floors and the meeple that closes it.
+     * @param tile is the tile with the tower.
+     */
+    public void setTower(Tile tile) {
+        checkParameters(tile);
+        int x = tile.getGridSpot().getX();
+        int y = tile.getGridSpot().getY();
+        checkCoordinates(x, y);
+        Meeple closer = tile.getTowerMeeple();
+        meepleLayer.setTower(x, y, tile.getTowerFloors(), TowerFoundation.of(tile.getType(), tile.getRotation()),
+                closer == null ? null : closer.getOwner(), closer != null && closer.getKind() == MeepleKind.LARGE);
         scrollPane.repaintLayers();
     }
 

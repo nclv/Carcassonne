@@ -41,6 +41,7 @@ public class Round {
     private final KingAndRobber kingAndRobber = new KingAndRobber();
     private final Deque<WagonJump> wagonJumps = new ArrayDeque<>();
     private int goldOnBoard;
+    private boolean boughtBack;
 
     /**
      * Simple constructor that creates the grid, the tile stack and the players.
@@ -278,6 +279,28 @@ public class Round {
     }
 
     /**
+     * Checks whether the active player already bought back a meeple in this turn, which is allowed once.
+     * @return true if a meeple was bought back.
+     */
+    public boolean hasBoughtBack() {
+        return boughtBack;
+    }
+
+    /**
+     * Lets the active player buy back a meeple, if the turn has no ransom yet and the points and the prisoner are there.
+     * @param jailer is the player who holds the meeple.
+     * @param kind is the kind of the meeple.
+     * @return true if the meeple was bought back.
+     */
+    public boolean buyBack(Player jailer, MeepleKind kind) {
+        if (boughtBack || !Tower.buyBack(getActivePlayer(), jailer, kind)) {
+            return false;
+        }
+        boughtBack = true;
+        return true;
+    }
+
+    /**
      * Method the starts the turn of the next players a draws a tile from the stack. A player whose builder waits next to
      * the stacks has a second turn instead, and gets the builder back.
      */
@@ -286,6 +309,7 @@ public class Round {
             return;
         }
         activePlayerIndex = ++activePlayerIndex % players.length;
+        boughtBack = false; // a second turn of the builder is still the same turn
         for (int i = 0; i < players.length; i++) {
             if (handBackAtNextTurn[i]) {
                 handBackAtNextTurn[i] = false;
@@ -323,6 +347,9 @@ public class Round {
         players = new Player[playerCount]; // initialize the players array.
         for (int i = 0; i < players.length; i++) {
             players[i] = new Player(i, settings); // create the players.
+            if (settings.isTowerEnabled()) {
+                players[i].setTowerFloors(Tower.floorsPerPlayer(playerCount));
+            }
         }
     }
 }

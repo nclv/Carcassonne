@@ -214,6 +214,9 @@ public class StatePlacing extends AbstractGameState {
     @Override
     protected void entry() {
         Player player = round.getActivePlayer();
+        if (player.isComputerControlled()) {
+            buyBackWithAI(player);
+        }
         if (player.hasSpaceInHand() && !tileStack.isEmpty()) {
             player.addTile(tileStack.drawTile());
         }
@@ -231,6 +234,11 @@ public class StatePlacing extends AbstractGameState {
             getTileSelection().reset(tiles);
             userInterface.showTileSelection(player, getTileSelection().getTiles(), getTileSelection().getSelectedIndex());
         }
+    }
+
+    @Override
+    protected boolean buyBackAllowed() {
+        return settings.isTowerEnabled() && !round.getActivePlayer().isComputerControlled();
     }
 
     @Override

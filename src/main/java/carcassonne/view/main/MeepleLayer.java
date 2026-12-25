@@ -15,7 +15,9 @@ import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
+import carcassonne.model.tile.TowerFoundation;
 import carcassonne.view.util.RigidRectangle;
+import carcassonne.view.util.SwingColors;
 
 /**
  * A UI component that contains multiple meeple depiction panels.
@@ -72,7 +74,7 @@ public class MeepleLayer extends JPanel {
             constraints.fill = GridBagConstraints.BOTH;
             constraints.gridx = x;
             constraints.gridy = y;
-            meeplePanelGrid[x][y] = new MeepleDepictionPanel(zoomLevel, controller);
+            meeplePanelGrid[x][y] = new MeepleDepictionPanel(zoomLevel, controller, x, y);
             meeplePanels.add(meeplePanelGrid[x][y]);
             add(meeplePanelGrid[x][y], constraints); // add label with constraints
             validate();
@@ -147,7 +149,21 @@ public class MeepleLayer extends JPanel {
      * @param y is the y-coordinate of that panel.
      */
     public void resetPanel(int x, int y) {
-        meeplePanelGrid[x][y].resetAll();
+        meeplePanelGrid[x][y].resetMeeples(); // the ingots and the tower of the tile stay
+    }
+
+    /**
+     * Shows the tower on a panel correlating to a tile.
+     * @param x is the x-coordinate of that panel.
+     * @param y is the y-coordinate of that panel.
+     * @param floors is the number of floors of the tower.
+     * @param foundation is the place of the foundation on the tile.
+     * @param closedBy is the player whose meeple stands on the tower, or null for an open tower.
+     * @param large tells whether the meeple on the tower is a large one.
+     */
+    public void setTower(int x, int y, int floors, TowerFoundation.Share foundation, Player closedBy, boolean large) {
+        initializeLazily(x, y);
+        meeplePanelGrid[x][y].setTower(floors, foundation.x(), foundation.y(), closedBy == null ? null : SwingColors.of(closedBy.getColor()), large);
     }
 
     /**

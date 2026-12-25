@@ -133,6 +133,16 @@ public class MainController implements ControllerFacade {
         stateMachine().getCurrentState().placeMeeple(position, kind, companion);
     }
 
+    @Override
+    public void requestTowerAction(int x, int y, boolean meeple) {
+        stateMachine().getCurrentState().placeTower(x, y, meeple);
+    }
+
+    @Override
+    public void requestBuyBack(int jailer, MeepleKind kind) {
+        stateMachine().getCurrentState().buyBack(jailer, kind);
+    }
+
     /**
      * Requests to start a new round with a specific amount of players.
      */

@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 import carcassonne.model.Player;
+import carcassonne.model.Round;
+import carcassonne.model.Tower;
 import carcassonne.model.grid.Grid;
 import carcassonne.model.grid.WagonTarget;
 import carcassonne.model.tile.Tile;
@@ -56,6 +58,39 @@ public interface ArtificialIntelligence {
      */
     default Tile chooseGoldTile(Player player, Grid grid, List<Tile> candidates) {
         return candidates.stream().max(Comparator.comparingInt(it -> GoldValue.of(it, player, grid))).orElseThrow();
+    }
+
+    /**
+     * Chooses whether to build a tower floor instead of placing a meeple on the tile of this turn. The default builds a
+     * floor that captures a meeple of an opponent, if the meeple is worth more than the meeple that the AI planned.
+     * @param player is the active player.
+     * @param grid is the grid.
+     * @return the action, or empty to place the planned meeple as usual.
+     */
+    default Optional<Tower.Action> chooseTowerAction(Player player, Grid grid) {
+        return TowerValue.chooseAction(this, player, grid);
+    }
+
+    /**
+     * Chooses which meeple the new floor of a tower captures.
+     * @param player is the player who built the floor.
+     * @param grid is the grid.
+     * @param options are the meeples within reach, at least one.
+     * @return the chosen meeple, or empty to capture none.
+     */
+    default Optional<Tower.Capture> chooseCapture(Player player, Grid grid, List<Tower.Capture> options) {
+        return TowerValue.chooseCapture(player, grid, options);
+    }
+
+    /**
+     * Chooses whether to buy back a captured meeple at the start of the turn. The default does it when the player is short
+     * of meeples or a large meeple is held, and keeps some points.
+     * @param player is the active player.
+     * @param round is the round.
+     * @return the meeple to buy back, or empty for none.
+     */
+    default Optional<Tower.Ransom> chooseBuyBack(Player player, Round round) {
+        return TowerValue.chooseRansom(player, round);
     }
 
 }

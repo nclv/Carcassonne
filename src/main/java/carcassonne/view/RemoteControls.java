@@ -40,6 +40,16 @@ final class RemoteControls implements ControllerFacade {
     }
 
     @Override
+    public void requestTowerAction(int x, int y, boolean meeple) {
+        forward(it -> it.requestTowerAction(x, y, meeple));
+    }
+
+    @Override
+    public void requestBuyBack(int jailer, MeepleKind kind) {
+        forward(it -> it.requestBuyBack(jailer, kind));
+    }
+
+    @Override
     public void requestNewRound() {
         forward(ControllerFacade::requestNewRound);
     }

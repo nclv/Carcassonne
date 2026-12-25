@@ -256,6 +256,14 @@ public class GameSettings {
     }
 
     /**
+     * Checks whether tower floors and prisoners are part of the game, which belong to The Tower.
+     * @return true if the tile distribution contains the expansion.
+     */
+    public boolean isTowerEnabled() {
+        return Expansion.TOWER.isIncludedIn(tileDistribution::getQuantity);
+    }
+
+    /**
      * Determines if the King and Robber tokens are in the game.
      * @return true if they are.
      */

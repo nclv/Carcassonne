@@ -5,12 +5,17 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import carcassonne.control.replay.GameRecord.BuyBack;
 import carcassonne.control.replay.GameRecord.Decision;
 import carcassonne.control.replay.GameRecord.Drop;
 import carcassonne.control.replay.GameRecord.Gold;
 import carcassonne.control.replay.GameRecord.Move;
+import carcassonne.control.replay.GameRecord.TowerFloor;
+import carcassonne.control.replay.GameRecord.TowerMeeple;
 import carcassonne.control.replay.GameRecord.Wagon;
 import carcassonne.model.Player;
+import carcassonne.model.Round;
+import carcassonne.model.Tower;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.Grid;
@@ -28,6 +33,7 @@ public class ReplayAI implements ArtificialIntelligence {
     private final GameSettings settings;
     private final List<Decision> decisions;
     private int next;
+    private Optional<Tower.Capture> recordedCapture = Optional.empty();
     private Optional<AbstractCarcassonneMove> currentMove = Optional.empty();
 
     /**
@@ -105,6 +111,41 @@ public class ReplayAI implements ArtificialIntelligence {
             throw new ReplayFinishedException();
         }
         return decisions.get(next);
+    }
+
+    // the tower actions are optional, so a record can end without one, and the last turn of a game must not run out of
+    // decisions
+    private Decision peekOrNull() {
+        return next < decisions.size() ? decisions.get(next) : null;
+    }
+
+    @Override
+    public Optional<Tower.Action> chooseTowerAction(Player player, Grid grid) {
+        recordedCapture = Optional.empty();
+        if (peekOrNull() instanceof TowerFloor floor) {
+            next++;
+            recordedCapture = Optional.ofNullable(floor.capture());
+            return Optional.of(new Tower.Action(floor.x(), floor.y(), false));
+        }
+        if (peekOrNull() instanceof TowerMeeple meeple) {
+            next++;
+            return Optional.of(new Tower.Action(meeple.x(), meeple.y(), true));
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<Tower.Capture> chooseCapture(Player player, Grid grid, List<Tower.Capture> options) {
+        return recordedCapture;
+    }
+
+    @Override
+    public Optional<Tower.Ransom> chooseBuyBack(Player player, Round round) {
+        if (peekOrNull() instanceof BuyBack buyBack) {
+            next++;
+            return Optional.of(new Tower.Ransom(round.getPlayer(buyBack.jailer()), buyBack.kind()));
+        }
+        return Optional.empty();
     }
 
     private AbstractCarcassonneMove find(Move move, Collection<Tile> tiles, Player player, Grid grid) {

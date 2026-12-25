@@ -81,6 +81,16 @@ public class ControllerAdapter implements ControllerFacade {
     }
 
     @Override
+    public void requestTowerAction(int x, int y, boolean meeple) {
+        runInBackground(() -> controller.requestTowerAction(x, y, meeple));
+    }
+
+    @Override
+    public void requestBuyBack(int jailer, MeepleKind kind) {
+        runInBackground(() -> controller.requestBuyBack(jailer, kind));
+    }
+
+    @Override
     public void requestNewRound() {
         runInBackground(controller::requestNewRound);
     }
@@ -192,6 +202,16 @@ public class ControllerAdapter implements ControllerFacade {
         @Override
         public void requestMeeplePlacement(GridDirection position, MeepleKind kind, MeepleKind companion) {
             runForSeat(allowedSeat, management, () -> controller.requestMeeplePlacement(position, kind, companion));
+        }
+
+        @Override
+        public void requestTowerAction(int x, int y, boolean meeple) {
+            runForSeat(allowedSeat, management, () -> controller.requestTowerAction(x, y, meeple));
+        }
+
+        @Override
+        public void requestBuyBack(int jailer, MeepleKind kind) {
+            runForSeat(allowedSeat, management, () -> controller.requestBuyBack(jailer, kind));
         }
 
         @Override

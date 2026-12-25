@@ -9,7 +9,9 @@ import carcassonne.model.Goods;
 import carcassonne.model.Meeple;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
+import carcassonne.model.Prisoner;
 import carcassonne.model.Round;
+import carcassonne.model.Tower;
 import carcassonne.model.grid.Grid;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
@@ -36,6 +38,7 @@ public final class EventDecoder {
     private static final int MAX_MESSAGE_LENGTH = EventEncoder.MAX_MESSAGE_LENGTH;
     private static final int MAX_SCORE = 1_000_000;
     private static final int MAX_STACK_SIZE = 10_000;
+    private static final int MAX_FLOORS = 60;
     private static final int COLOR_LIMIT = 255;
 
     private final GameUserInterface target;
@@ -109,6 +112,10 @@ public final class EventDecoder {
             case Commands.SHOW_MEEPLE -> showMeeple(fields);
             case Commands.REMOVE_MEEPLE -> removeMeeple(fields);
             case Commands.SHOW_GOLD -> showGold(fields);
+            case Commands.SHOW_TOWER -> showTower(fields);
+            case Commands.SHOW_CAPTURE -> showCapture(fields);
+            case Commands.SHOW_RANSOM -> showRansom(fields);
+            case Commands.SHOW_PRISONER -> showPrisoner(fields);
             case Commands.SHOW_MEEPLE_PREVIEW -> {
                 Tile tile = placedTile(fields);
                 Player player = player(fields);
@@ -271,6 +278,66 @@ public final class EventDecoder {
         target.showGold(tile, ingots);
     }
 
+    // the floors and the meeple of a tower; floors are only added, and a meeple only closes a tower with floors
+    private void showTower(Fields fields) {
+        Tile tile = placedTile(fields);
+        int floors = fields.integer(0, MAX_FLOORS);
+        Player owner = fields.remaining() > 0 ? player(fields) : null;
+        MeepleKind kind = owner != null ? fields.enumeration(MeepleKind.class) : null;
+        fields.finish();
+        if (!tile.hasTowerFoundation()) {
+            throw new ProtocolException("There is no tower on " + tile.getType() + ".");
+        }
+        if (floors < tile.getTowerFloors()) {
+            throw new ProtocolException("A tower does not lose floors.");
+        }
+        while (tile.getTowerFloors() < floors) {
+            tile.addTowerFloor();
+        }
+        if (kind != null && tile.getTowerMeeple() == null) {
+            owner.grantSpecialMeeple(kind); // the guest has not seen the tile distribution of the host
+            tile.placeTowerMeeple(owner.getMeeple(kind));
+        }
+        target.showTower(tile);
+    }
+
+    // the host captured a meeple: the mirror follows the same rules, so the exchange of prisoners is the same
+    private void showCapture(Fields fields) {
+        Tile tile = placedTile(fields);
+        boolean onTower = fields.bool();
+        Player jailer = player(fields);
+        fields.finish();
+        Tower.capture(requireGrid(), new Tower.Capture(tile.getGridSpot().getX(), tile.getGridSpot().getY(), onTower), jailer);
+        target.showCapture(tile, onTower, jailer);
+    }
+
+    private void showRansom(Fields fields) {
+        Player payer = player(fields);
+        Player jailer = player(fields);
+        MeepleKind kind = fields.enumeration(MeepleKind.class);
+        fields.finish();
+        if (!Tower.buyBack(payer, jailer, kind)) {
+            throw new ProtocolException("Seat " + payer.getNumber() + " cannot buy back a " + kind + " from seat " + jailer.getNumber() + ".");
+        }
+        target.showRansom(payer, jailer, kind);
+    }
+
+    // a prisoner that was captured before the mirror joined the game
+    private void showPrisoner(Fields fields) {
+        Player jailer = player(fields);
+        Player owner = player(fields);
+        MeepleKind kind = fields.enumeration(MeepleKind.class);
+        fields.finish();
+        if (!Tower.isCapturable(kind) || owner == jailer) {
+            throw new ProtocolException(
+                    "A " + kind + " of seat " + owner.getNumber() + " cannot be the prisoner of seat " + jailer.getNumber() + ".");
+        }
+        Prisoner prisoner = new Prisoner(owner, kind);
+        owner.giveUpToCaptivity(kind);
+        jailer.addPrisoner(prisoner);
+        target.showPrisoner(jailer, prisoner);
+    }
+
     private void rebuildScoreboard(Fields fields) {
         int playerCount = fields.integer(2, GameSettings.MAXIMAL_PLAYERS);
         int width = fields.integer(MIN_GRID_SIZE, MAX_GRID_SIZE);
@@ -329,6 +396,7 @@ public final class EventDecoder {
             holds[1] = fields.bool();
         }
         int gold = fields.remaining() > 0 ? fields.integer(0, Round.GOLD_SUPPLY) : 0;
+        int floors = fields.remaining() > 0 ? fields.integer(0, MAX_FLOORS) : -1; // -1: the game has no towers
         fields.finish();
         if (player.getFreeMeeples() != freeMeeples) {
             throw new ProtocolException("The mirror has " + player.getFreeMeeples() + " free meeples for seat " + player.getNumber()
@@ -336,6 +404,9 @@ public final class EventDecoder {
         }
         player.setKing(holds[0]);
         player.setRobber(holds[1]);
+        if (floors >= 0) {
+            player.setTowerFloors(floors);
+        }
         player.addGold(gold - player.getGold());
         for (Goods kind : Goods.values()) {
             player.addGoods(kind, (goods == null ? 0 : goods[kind.ordinal()]) - player.getGoodsCount(kind));

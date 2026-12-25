@@ -5,7 +5,9 @@ import java.util.List;
 
 import carcassonne.control.GameUserInterface;
 import carcassonne.control.MessageType;
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
+import carcassonne.model.Prisoner;
 import carcassonne.model.Round;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
@@ -93,6 +95,34 @@ public class SwingUserInterface implements GameUserInterface {
     @Override
     public void showGold(Tile tile, int ingots) {
         schedule(() -> mainView.setGold(tile, ingots));
+    }
+
+    @Override
+    public void showTower(Tile tile) {
+        schedule(() -> mainView.setTower(tile));
+    }
+
+    @Override
+    public void showCapture(Tile tile, boolean onTower, Player jailer) {
+        int x = tile.getGridSpot().getX();
+        int y = tile.getGridSpot().getY();
+        schedule(() -> {
+            if (onTower) {
+                mainView.setTower(tile);
+            } else {
+                mainView.removeMeeple(x, y);
+            }
+        });
+    }
+
+    @Override
+    public void showRansom(Player payer, Player jailer, MeepleKind kind) {
+        // the scoreboard shows the points and the prisoners
+    }
+
+    @Override
+    public void showPrisoner(Player jailer, Prisoner prisoner) {
+        // the scoreboard shows the prisoners
     }
 
     @Override

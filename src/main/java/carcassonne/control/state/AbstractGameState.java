@@ -9,9 +9,11 @@ import java.util.Random;
 import java.util.Set;
 
 import carcassonne.control.GameUserInterface;
+import carcassonne.control.MessageType;
 import carcassonne.control.replay.GameRecorder;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
+import carcassonne.model.Prisoner;
 import carcassonne.model.Round;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.Grid;
@@ -22,6 +24,7 @@ import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileStack;
 import carcassonne.settings.GameSettings;
 import carcassonne.settings.RuleOption;
+import carcassonne.util.Messages;
 
 /**
  * Is the abstract state of the state machine.
@@ -104,6 +107,66 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
      * @param y is the y coordinate.
      */
     public abstract void placeTile(int x, int y);
+
+    /**
+     * Method for the view to call if a human player builds a floor on a tower or puts a meeple on it. Ignored by default.
+     * @param x is the x coordinate of the tile with the tower or the foundation.
+     * @param y is the y coordinate of the tile.
+     * @param meeple is true to put a meeple on the tower, false to build a floor.
+     */
+    public void placeTower(int x, int y, boolean meeple) {
+        // ignored unless the player may place a meeple
+    }
+
+    /**
+     * Method for the view to call if the active human player wants to buy back a captured meeple. Ignored unless the player
+     * is placing a tile or a meeple.
+     * @param jailerNumber is the number of the player who holds the meeple.
+     * @param kind is the kind of the meeple.
+     */
+    public void buyBack(int jailerNumber, MeepleKind kind) {
+        if (!buyBackAllowed() || jailerNumber < 0 || jailerNumber >= round.getPlayerCount()) {
+            return;
+        }
+        if (!buyBackNow(round.getPlayer(jailerNumber), kind)) {
+            userInterface.showMessage(MessageType.WARNING, Messages.get("game.noRansom"));
+        }
+    }
+
+    /**
+     * Tells whether the active human player may buy back a meeple in this state.
+     * @return false unless the state lets a player place a tile or a meeple.
+     */
+    protected boolean buyBackAllowed() {
+        return false;
+    }
+
+    /**
+     * Lets the active player pay the ransom for a meeple, once per turn, and reports it.
+     * @param jailer is the player who holds the meeple.
+     * @param kind is the kind of the meeple.
+     * @return true if the meeple was bought back.
+     */
+    protected boolean buyBackNow(Player jailer, MeepleKind kind) {
+        Player payer = round.getActivePlayer();
+        if (!round.buyBack(jailer, kind)) {
+            return false;
+        }
+        getRecorder().boughtBack(jailer.getNumber(), kind);
+        userInterface.showRansom(payer, jailer, kind);
+        updateScores();
+        return true;
+    }
+
+    /**
+     * Lets the AI buy back a meeple at the start of the turn of a computer player.
+     * @param player is the active computer player.
+     */
+    protected void buyBackWithAI(Player player) {
+        if (settings.isTowerEnabled()) {
+            playerAI.chooseBuyBack(player, round).ifPresent(it -> buyBackNow(it.jailer(), it.kind()));
+        }
+    }
 
     /**
      * Method for the view to call if the user wants to skip a round.
@@ -191,6 +254,14 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
             }
             if (spot.getTile().getGoldIngots() > 0) {
                 target.showGold(spot.getTile(), spot.getTile().getGoldIngots());
+            }
+            if (spot.getTile().getTowerFloors() > 0) {
+                target.showTower(spot.getTile());
+            }
+        }
+        for (int seat = 0; seat < round.getPlayerCount(); seat++) {
+            for (Prisoner prisoner : round.getPlayer(seat).getPrisoners()) {
+                target.showPrisoner(round.getPlayer(seat), prisoner); // before the scores, which the receiver checks against its supply
             }
         }
         for (int seat = 0; seat < round.getPlayerCount(); seat++) {

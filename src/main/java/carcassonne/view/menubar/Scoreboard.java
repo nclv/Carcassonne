@@ -7,12 +7,15 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.StringJoiner;
+import java.util.function.Consumer;
 
 import javax.swing.JLabel;
 
 import carcassonne.model.Goods;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
+import carcassonne.model.Prisoner;
+import carcassonne.model.Tower;
 import carcassonne.settings.GameSettings;
 import carcassonne.util.Messages;
 import carcassonne.view.NotifiableView;
@@ -44,6 +47,9 @@ public class Scoreboard implements NotifiableView {
     private final int[] freeMeeples;
     private final String[] specials;
     private final JLabel stackSizeLabel;
+    private final Player[] players = new Player[GameSettings.MAXIMAL_PLAYERS];
+    private Consumer<Boolean> towerListener = _ -> {
+    };
     private final List<JLabel> allLabels;
     private final List<ActionListener> settingsListeners;
     private final GameSettings settings;
@@ -97,6 +103,8 @@ public class Scoreboard implements NotifiableView {
      * @param playerCount is the amount of players to show labels for.
      */
     public void rebuild(int playerCount) {
+        Arrays.fill(players, null);
+        towerListener.accept(false);
         for (int i = 0; i < playerCount; i++) {
             scoreLabels[i].setVisible(true);
         }
@@ -109,6 +117,10 @@ public class Scoreboard implements NotifiableView {
      */
     public void update(Player player) {
         int number = player.getNumber();
+        players[number] = player;
+        if (player.isTowerGame()) {
+            towerListener.accept(true);
+        }
         scores[number] = player.getScore();
         freeMeeples[number] = player.getFreeMeeples();
         specials[number] = describeSpecials(player);
@@ -122,6 +134,35 @@ public class Scoreboard implements NotifiableView {
      */
     public void updateStackSize(int stackSize) {
         stackSizeLabel.setText(STACK_SPACE + Messages.format("scoreboard.stack", stackSize));
+    }
+
+    /**
+     * Sets what happens when the scoreboard learns that the game has towers, or that the game is a new one.
+     * @param listener receives true if the game has towers.
+     */
+    public void setTowerListener(Consumer<Boolean> listener) {
+        towerListener = listener;
+    }
+
+    /**
+     * Lists the meeples of a player that other players hold as prisoners, which the player can buy back.
+     * @param payer is the player who owns the meeples.
+     * @return one entry for each jailer and kind of meeple.
+     */
+    public List<Tower.Ransom> ransomsOf(Player payer) {
+        List<Tower.Ransom> found = new ArrayList<>();
+        for (Player jailer : players) {
+            if (jailer == null || jailer == payer) {
+                continue;
+            }
+            for (Prisoner prisoner : jailer.getPrisoners()) {
+                Tower.Ransom ransom = new Tower.Ransom(jailer, prisoner.kind());
+                if (prisoner.owner() == payer && !found.contains(ransom)) {
+                    found.add(ransom);
+                }
+            }
+        }
+        return found;
     }
 
     /**
@@ -164,6 +205,18 @@ public class Scoreboard implements NotifiableView {
         }
         if (player.getGold() > 0) {
             goods.add(Messages.get("scoreboard.gold") + " " + player.getGold());
+        }
+        if (player.isTowerGame()) {
+            goods.add(Messages.get("scoreboard.tower") + " " + player.getTowerFloors());
+        }
+        if (!player.getPrisoners().isEmpty()) {
+            StringJoiner prisoners = new StringJoiner(", ");
+            for (Prisoner prisoner : player.getPrisoners()) {
+                String kind = prisoner.kind() == MeepleKind.STANDARD ? ""
+                        : " " + Messages.get("piece." + prisoner.kind().name().toLowerCase(Locale.ROOT));
+                prisoners.add(prisoner.owner().getName() + kind);
+            }
+            goods.add(Messages.format("scoreboard.prisoners", prisoners.toString()));
         }
         return text + goods.toString();
     }

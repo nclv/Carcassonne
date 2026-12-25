@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import carcassonne.model.MeepleKind;
+import carcassonne.model.Tower;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.WagonTarget;
 import carcassonne.model.terrain.TerrainType;
@@ -66,7 +67,7 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
     /**
      * A decision of a player in a turn.
      */
-    public sealed interface Decision permits Move, Drop, Wagon, Gold {
+    public sealed interface Decision permits Move, Drop, Wagon, Gold, TowerFloor, TowerMeeple, BuyBack {
 
         /**
          * Returns the line of the text format.
@@ -166,6 +167,52 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
         @Override
         public String toLine() {
             return "gold %d %d".formatted(x, y);
+        }
+    }
+
+    /**
+     * A floor that the player built on a tower instead of placing a meeple, with the meeple that it captured, which follows
+     * the move of the turn.
+     * @param x is the x coordinate of the tile with the tower.
+     * @param y is the y coordinate of the tile with the tower.
+     * @param capture is the captured meeple, or null if none was captured.
+     */
+    public record TowerFloor(int x, int y, Tower.Capture capture) implements Decision {
+
+        @Override
+        public String toLine() {
+            if (capture == null) {
+                return "floor %d %d %s".formatted(x, y, NO_MEEPLE);
+            }
+            return "floor %d %d %d %d %s".formatted(x, y, capture.x(), capture.y(), capture.onTower() ? "tower" : "feature");
+        }
+    }
+
+    /**
+     * A meeple that the player put on a tower instead of a feature, which follows the move of the turn.
+     * @param x is the x coordinate of the tile with the tower.
+     * @param y is the y coordinate of the tile with the tower.
+     * @param kind is the kind of the meeple.
+     */
+    public record TowerMeeple(int x, int y, MeepleKind kind) implements Decision {
+
+        @Override
+        public String toLine() {
+            return "towermeeple %d %d %s".formatted(x, y, kind);
+        }
+    }
+
+    /**
+     * A captured meeple that the active player bought back, which is recorded when it happens and is replayed at the start
+     * of the turn.
+     * @param jailer is the number of the player who held the meeple.
+     * @param kind is the kind of the meeple.
+     */
+    public record BuyBack(int jailer, MeepleKind kind) implements Decision {
+
+        @Override
+        public String toLine() {
+            return "buyback %d %s".formatted(jailer, kind);
         }
     }
 
@@ -279,6 +326,10 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
                     case "drop" -> decisions.add(new Drop(TileType.valueOf(parts[1])));
                     case "wagon" -> decisions.add(parseWagon(parts));
                     case "gold" -> decisions.add(new Gold(Integer.parseInt(parts[1]), Integer.parseInt(parts[2])));
+                    case "floor" -> decisions.add(parseFloor(parts));
+                    case "towermeeple" -> decisions
+                            .add(new TowerMeeple(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), MeepleKind.valueOf(parts[3])));
+                    case "buyback" -> decisions.add(new BuyBack(Integer.parseInt(parts[1]), MeepleKind.valueOf(parts[2])));
                     case "result" -> scores = Arrays.stream(parts).skip(1).map(Integer::valueOf).toList();
                     case "aborted" -> aborted = true;
                     default -> fields.put(parts[0], parts);
@@ -308,6 +359,15 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
         } catch (RuntimeException exception) {
             throw new IllegalArgumentException("Invalid replay settings: " + exception.getMessage(), exception);
         }
+    }
+
+    private static TowerFloor parseFloor(String[] parts) {
+        int x = Integer.parseInt(parts[1]);
+        int y = Integer.parseInt(parts[2]);
+        if (parts[3].equals(NO_MEEPLE)) {
+            return new TowerFloor(x, y, null);
+        }
+        return new TowerFloor(x, y, new Tower.Capture(Integer.parseInt(parts[3]), Integer.parseInt(parts[4]), parts[5].equals("tower")));
     }
 
     private static Set<RuleOption> parseOptions(String text) {

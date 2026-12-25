@@ -56,6 +56,19 @@ public final class RequestDecoder {
                 fields.finish();
                 seat.requestMeeplePlacement(position, kind, companion);
             }
+            case Commands.PLACE_TOWER -> {
+                int x = fields.integer(0, MAX_COORDINATE);
+                int y = fields.integer(0, MAX_COORDINATE);
+                boolean meeple = fields.bool();
+                fields.finish();
+                seat.requestTowerAction(x, y, meeple);
+            }
+            case Commands.BUY_BACK -> {
+                int jailer = fields.integer(0, GameSettings.MAXIMAL_PLAYERS - 1);
+                MeepleKind kind = fields.enumeration(MeepleKind.class);
+                fields.finish();
+                seat.requestBuyBack(jailer, kind);
+            }
             case Commands.SKIP -> {
                 fields.finish();
                 seat.requestSkip();

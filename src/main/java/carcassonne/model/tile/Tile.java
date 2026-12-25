@@ -30,6 +30,8 @@ public class Tile {
     private TileRotation rotation;
     private final int rotationLimit;
     private int goldIngots;
+    private int towerFloors;
+    private Meeple towerMeeple;
 
     /**
      * Simple constructor.
@@ -426,6 +428,91 @@ public class Tile {
         }
         meeple.removePlacement();
         meeple = null;
+    }
+
+    /**
+     * Checks whether the tile has a foundation where a tower can be built.
+     * @return true for the tiles of The Tower.
+     */
+    public final boolean hasTowerFoundation() {
+        return type.hasMark(TileMark.TOWER);
+    }
+
+    /**
+     * Returns the number of floors of the tower on this tile.
+     * @return the number of floors, 0 if no tower was started.
+     */
+    public int getTowerFloors() {
+        return towerFloors;
+    }
+
+    /**
+     * Returns the meeple that stands on the tower of this tile and closes it.
+     * @return the meeple, or null if the tower is open.
+     */
+    public Meeple getTowerMeeple() {
+        return towerMeeple;
+    }
+
+    /**
+     * Checks whether more floors can be built on this tile or a meeple can close its tower.
+     * @return true if the tile has a foundation and no meeple stands on its tower.
+     */
+    public boolean isTowerOpen() {
+        return hasTowerFoundation() && towerMeeple == null;
+    }
+
+    /**
+     * Builds one more floor on the tower of this tile.
+     */
+    public void addTowerFloor() {
+        if (!isTowerOpen()) {
+            throw new IllegalStateException("No floor can be built on " + this);
+        }
+        towerFloors++;
+    }
+
+    /**
+     * Puts a meeple on the tower of this tile, which closes the tower.
+     * @param tower is the meeple.
+     */
+    public void placeTowerMeeple(Meeple tower) {
+        if (!isTowerOpen() || towerFloors == 0) {
+            throw new IllegalStateException("No meeple can stand on the tower of " + this);
+        }
+        towerMeeple = tower;
+        tower.setLocation(gridSpot);
+        tower.setPosition(GridDirection.CENTER);
+        tower.setOnTower(true);
+    }
+
+    /**
+     * Takes the meeple of this tile off the board for good, because a tower captured it. The owner does not get it back.
+     * @return the meeple.
+     */
+    public Meeple captureMeeple() {
+        if (meeple == null) {
+            throw new IllegalStateException("There is no meeple to capture on " + this);
+        }
+        Meeple captured = meeple;
+        meeple = null;
+        captured.leaveBoard();
+        return captured;
+    }
+
+    /**
+     * Takes the meeple from the tower of this tile off the board for good, because a tower captured it. The tower is open
+     * again.
+     * @return the meeple.
+     */
+    public Meeple captureTowerMeeple() {
+        if (towerMeeple == null) {
+            throw new IllegalStateException("There is no meeple on the tower of " + this);
+        }
+        Meeple captured = towerMeeple;
+        towerMeeple = null;
+        captured.leaveBoard();
+        return captured;
     }
 
     /**

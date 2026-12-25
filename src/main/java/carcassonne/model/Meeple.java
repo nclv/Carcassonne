@@ -14,6 +14,7 @@ public class Meeple {
     private final MeepleKind kind;
     private GridDirection position;
     private Meeple companion;
+    private boolean onTower;
 
     /**
      * Basic constructor for a standard meeple.
@@ -134,10 +135,42 @@ public class Meeple {
      * @return the terrain or OTHER if it is not placed.
      */
     public TerrainType getType() {
-        if (isPlaced()) {
+        if (isPlaced() && !onTower) {
             return location.getTile().getTerrain(position);
         }
         return TerrainType.OTHER;
+    }
+
+    /**
+     * Checks whether the meeple stands on the tower of its tile instead of on a feature.
+     * @return true if it is on a tower.
+     */
+    public boolean isOnTower() {
+        return onTower;
+    }
+
+    /**
+     * Marks the meeple as standing on the tower of its tile.
+     * @param value is true if it stands on a tower.
+     */
+    public void setOnTower(boolean value) {
+        onTower = value;
+    }
+
+    /**
+     * Takes the meeple off the board without giving it back to its owner, because a tower captured it. The builder or pig
+     * next to it returns to its owner.
+     */
+    public void leaveBoard() {
+        if (location != null) {
+            location = null;
+            onTower = false;
+            owner.dropFromBoard(this);
+            if (companion != null) {
+                companion.getOwner().returnMeeple(companion);
+                companion = null;
+            }
+        }
     }
 
     /**
@@ -155,6 +188,7 @@ public class Meeple {
         if (location != null) {
             owner.returnMeeple(this); // return me.
             location = null; // mark as unplaced.
+            onTower = false;
             if (companion != null) {
                 companion.getOwner().returnMeeple(companion); // a builder or pig never stays alone
                 companion = null;

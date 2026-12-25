@@ -57,7 +57,18 @@ public enum Expansion {
             "expansion.goldMines",
             Map.ofEntries(Map.entry(TileType.GoldMonasteryCurve, 1), Map.entry(TileType.GoldMonasteryCastle, 1),
                     Map.entry(TileType.GoldMonasteryCastleRoad, 1), Map.entry(TileType.GoldMonasteryRoads, 1), Map.entry(TileType.GoldRoadCurves, 1),
-                    Map.entry(TileType.GoldCastleEdgeRoad, 1), Map.entry(TileType.GoldCastleTubeRoads, 1), Map.entry(TileType.GoldRoadCrossing, 1)));
+                    Map.entry(TileType.GoldCastleEdgeRoad, 1), Map.entry(TileType.GoldCastleTubeRoads, 1), Map.entry(TileType.GoldRoadCrossing, 1))),
+    // The 18 tiles with a tower foundation. The tower floors are not tiles: every player gets some, by the number of
+    // players.
+    TOWER(
+            "expansion.tower",
+            Map.ofEntries(Map.entry(TileType.TowerCastleWall, 2), Map.entry(TileType.TowerCastleSides, 1), Map.entry(TileType.TowerCastleEdge, 1),
+                    Map.entry(TileType.TowerCastleTwoCities, 1), Map.entry(TileType.TowerCastleCenterEntry, 1),
+                    Map.entry(TileType.TowerCastleEdgeRoad, 1), Map.entry(TileType.TowerCastleWallEntry, 1),
+                    Map.entry(TileType.TowerCastleSidesRoad, 1), Map.entry(TileType.TowerCastleTubeRoad, 1), Map.entry(TileType.TowerField, 1),
+                    Map.entry(TileType.TowerMonastery, 1), Map.entry(TileType.TowerCastleWallRoad, 1), Map.entry(TileType.TowerRoadCurve, 1),
+                    Map.entry(TileType.TowerCastleWallCurve, 1), Map.entry(TileType.TowerRoadJunctionSmall, 1),
+                    Map.entry(TileType.TowerRoadJunctionLarge, 1), Map.entry(TileType.TowerRoadCurves, 1)));
 
     private final String nameKey;
     private final Map<TileType, Integer> tiles;

@@ -76,7 +76,9 @@ class TileArtTest {
                     for (int side = 0; side < 4; side++) {
                         TerrainType terrain = tile.getTerrain(SIDES[side]);
                         boolean green = greenShare(picture, side) > 0.6;
-                        boolean buildingAtSide = type == TileType.GoldMonasteryCastle; // the monastery of this picture stands at the east side
+                        boolean buildingAtSide = type == TileType.GoldMonasteryCastle // the monastery of this picture stands at the east side
+                                || type == TileType.TowerCastleEdge && side == (1 + rotation.ordinal()) % 4; // the picture prints a small object next
+                                                                                                             // to its east edge, on fields
                         if (terrain == TerrainType.FIELDS && !green && !buildingAtSide || terrain == TerrainType.CASTLE && green) {
                             wrong.add(art + " " + type + " " + rotation + " side " + side + " " + terrain);
                         }

@@ -12,6 +12,7 @@ import static carcassonne.model.tile.TileMark.DOUBLE_EMBLEM;
 import static carcassonne.model.tile.TileMark.GOLD;
 import static carcassonne.model.tile.TileMark.INN;
 import static carcassonne.model.tile.TileMark.PRINTED_EMBLEM;
+import static carcassonne.model.tile.TileMark.TOWER;
 
 import java.util.Arrays;
 import java.util.List;
@@ -183,7 +184,27 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     GoldRoadCurves(0, false, Set.of(GOLD), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
     GoldCastleEdgeRoad(0, false, Set.of(GOLD), CASTLE, ROAD, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
     GoldCastleTubeRoads(0, false, Set.of(GOLD), ROAD, CASTLE, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
-    GoldRoadCrossing(0, false, Set.of(GOLD), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER);
+    GoldRoadCrossing(0, false, Set.of(GOLD), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
+
+    // Tiles of The Tower, with the art of the classic edition. Each has a tower foundation, where players build the tower.
+    // TileLinks keeps apart the two cities of the tile with the small city and the road over the city tube.
+    TowerCastleWall(0, false, Set.of(TOWER), CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS),
+    TowerCastleSides(0, false, Set.of(TOWER), CASTLE, FIELDS, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, OTHER, FIELDS),
+    TowerCastleEdge(0, false, Set.of(TOWER), CASTLE, FIELDS, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, FIELDS),
+    TowerCastleTwoCities(0, true, Set.of(TOWER, PRINTED_EMBLEM), CASTLE, CASTLE, CASTLE, CASTLE, CASTLE, FIELDS, FIELDS, CASTLE, CASTLE),
+    TowerCastleCenterEntry(0, false, Set.of(TOWER), CASTLE, CASTLE, ROAD, CASTLE, CASTLE, FIELDS, FIELDS, CASTLE, CASTLE),
+    TowerCastleEdgeRoad(0, false, Set.of(TOWER), CASTLE, ROAD, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
+    TowerCastleWallEntry(0, false, Set.of(TOWER), CASTLE, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    TowerCastleSidesRoad(0, false, Set.of(TOWER), CASTLE, ROAD, CASTLE, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    TowerCastleTubeRoad(0, false, Set.of(TOWER), ROAD, CASTLE, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
+    TowerField(0, false, Set.of(TOWER), FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS),
+    TowerMonastery(0, false, Set.of(TOWER), FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, MONASTERY),
+    TowerCastleWallRoad(0, false, Set.of(TOWER), CASTLE, ROAD, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    TowerRoadCurve(0, false, Set.of(TOWER), FIELDS, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    TowerCastleWallCurve(0, false, Set.of(TOWER), CASTLE, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, ROAD),
+    TowerRoadJunctionSmall(0, false, Set.of(TOWER), ROAD, ROAD, FIELDS, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
+    TowerRoadJunctionLarge(0, false, Set.of(TOWER), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
+    TowerRoadCurves(0, false, Set.of(TOWER), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER);
 
     private final TerrainType[] terrain;
     private final int amount;

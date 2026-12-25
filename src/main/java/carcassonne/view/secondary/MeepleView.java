@@ -29,6 +29,7 @@ import carcassonne.view.util.MouseClickListener;
 import carcassonne.view.util.PieceChoice;
 import carcassonne.view.util.SwingColors;
 import carcassonne.view.util.TextScale;
+import carcassonne.view.util.TowerChoice;
 
 /**
  * A view for the placement of Meeples on the Tile that was placed previously.
@@ -45,6 +46,9 @@ public class MeepleView extends SecondaryView {
     private Map<MeepleKind, JToggleButton> pieceButtons;
     private JPanel piecePanel;
     private JCheckBox companionBox;
+    private JPanel towerPanel;
+    private JToggleButton floorButton;
+    private JToggleButton towerMeepleButton;
     private final Map<TerrainType, ImageIcon> meepleIcons;
     private Color defaultButtonColor;
     private Tile tile;
@@ -60,6 +64,7 @@ public class MeepleView extends SecondaryView {
         buildButtonSkip();
         buildButtonGrid();
         buildPieceSelector();
+        buildTowerSelector();
         pack();
     }
 
@@ -166,7 +171,60 @@ public class MeepleView extends SecondaryView {
         PieceChoice.setWithCompanion(false); // every placement starts without builder or pig
         companionBox.setSelected(false);
         companionBox.setVisible(currentPlayer.hasSpecialMeeple(MeepleKind.BUILDER) || currentPlayer.hasSpecialMeeple(MeepleKind.PIG));
+        updateTowerSelector();
         pack();
+    }
+
+    // offers to build a floor or to put a meeple on a tower instead of placing a meeple, in games with towers
+    private void buildTowerSelector() {
+        towerPanel = new JPanel(new GridLayout(1, 2, PIECE_GAP, PIECE_GAP));
+        towerPanel.setOpaque(false);
+        floorButton = new JToggleButton();
+        towerMeepleButton = new JToggleButton();
+        connectTowerButton(floorButton, TowerChoice.Action.FLOOR, towerMeepleButton);
+        connectTowerButton(towerMeepleButton, TowerChoice.Action.MEEPLE, floorButton);
+        towerPanel.add(floorButton);
+        towerPanel.add(towerMeepleButton);
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.fill = GridBagConstraints.BOTH;
+        constraints.gridwidth = 3;
+        constraints.gridx = 0;
+        constraints.gridy = 6;
+        dialogPanel.add(towerPanel, constraints);
+    }
+
+    // the buttons exclude each other, and a second click on the selected one takes the choice back
+    private static void connectTowerButton(JToggleButton button, TowerChoice.Action action, JToggleButton other) {
+        button.setFocusable(false);
+        button.addActionListener(_ -> {
+            if (button.isSelected()) {
+                other.setSelected(false);
+                TowerChoice.set(action);
+            } else {
+                TowerChoice.set(TowerChoice.Action.NONE);
+            }
+        });
+    }
+
+    private void updateTowerSelector() {
+        TowerChoice.set(TowerChoice.Action.NONE);
+        floorButton.setSelected(false);
+        towerMeepleButton.setSelected(false);
+        towerPanel.setVisible(currentPlayer.isTowerGame());
+        floorButton.setText(Messages.format("tower.floor", currentPlayer.getTowerFloors()));
+        floorButton.setToolTipText(Messages.get("tower.floor.tip"));
+        floorButton.setEnabled(currentPlayer.getTowerFloors() > 0);
+        towerMeepleButton.setText(Messages.get("tower.meeple"));
+        towerMeepleButton.setToolTipText(Messages.get("tower.meeple.tip"));
+        towerMeepleButton.setEnabled(currentPlayer.hasMeeple(MeepleKind.STANDARD) || currentPlayer.hasMeeple(MeepleKind.LARGE));
+    }
+
+    @Override
+    public void setVisible(boolean visible) {
+        if (!visible) {
+            TowerChoice.set(TowerChoice.Action.NONE); // the click on the board places a tile again
+        }
+        super.setVisible(visible);
     }
 
     private void buildButtonSkip() {

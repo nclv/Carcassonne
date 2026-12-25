@@ -33,6 +33,9 @@ public class Player {
     private volatile MeepleKind onlyKind;
     private final Map<Goods, Integer> goods = new EnumMap<>(Goods.class);
     private int gold;
+    private int towerFloors;
+    private boolean towerGame;
+    private final List<Prisoner> prisoners = new ArrayList<>();
     private Meeple builderAside;
     private volatile boolean king;
     private volatile boolean robber;
@@ -62,8 +65,104 @@ public class Player {
             freeSpecialMeeples.add(MeepleKind.BUILDER);
             freeSpecialMeeples.add(MeepleKind.PIG);
         }
+        if (settings.isTowerEnabled()) {
+            towerFloors = Tower.floorsPerPlayer(settings.getNumberOfPlayers()); // a round sets the floors for its players
+            towerGame = true;
+        }
         computerControlled = settings.isPlayerComputerControlled(number);
         initializeScores();
+    }
+
+    /**
+     * Returns the number of tower floors the player has left.
+     * @return the number of floors.
+     */
+    public int getTowerFloors() {
+        return towerFloors;
+    }
+
+    /**
+     * Takes a tower floor from the supply of the player to build a tower.
+     */
+    public void takeTowerFloor() {
+        if (towerFloors <= 0) {
+            throw new IllegalStateException("No tower floor is left.");
+        }
+        towerFloors--;
+    }
+
+    /**
+     * Sets the number of tower floors, for mirrors of a game whose host has counted them.
+     * @param count is the number of floors.
+     */
+    public void setTowerFloors(int count) {
+        towerFloors = count;
+        towerGame = true;
+    }
+
+    /**
+     * Tells whether the game has towers, so a view shows the floors and the prisoners.
+     * @return true if the game has The Tower, or a host told a mirror about the floors.
+     */
+    public boolean isTowerGame() {
+        return towerGame;
+    }
+
+    /**
+     * Returns the meeples of other players or of this player that this player holds as prisoners.
+     * @return a copy of the list, in the order they were captured.
+     */
+    public List<Prisoner> getPrisoners() {
+        return new ArrayList<>(prisoners);
+    }
+
+    /**
+     * Takes a captured meeple as a prisoner.
+     * @param prisoner is the meeple.
+     */
+    public void addPrisoner(Prisoner prisoner) {
+        prisoners.add(prisoner);
+    }
+
+    /**
+     * Lets a prisoner go back to its owner's supply.
+     * @param prisoner is the prisoner, which this player holds.
+     */
+    public void releasePrisoner(Prisoner prisoner) {
+        if (!prisoners.remove(prisoner)) {
+            throw new IllegalStateException("Player " + number + " holds no " + prisoner);
+        }
+        prisoner.owner().giveBack(prisoner.kind());
+    }
+
+    /**
+     * Removes a meeple from the placed meeples of the player without giving it back to the supply.
+     * @param meeple is the meeple that a tower captured.
+     */
+    void dropFromBoard(Meeple meeple) {
+        placedMeeples.remove(meeple);
+    }
+
+    // a meeple that was a prisoner is in the supply again
+    private void giveBack(MeepleKind kind) {
+        if (kind == MeepleKind.STANDARD) {
+            freeMeeples++;
+        } else {
+            freeSpecialMeeples.add(kind);
+        }
+    }
+
+    /**
+     * Takes a meeple out of the supply because another player holds it as a prisoner, for a mirror of a game that is going
+     * on.
+     * @param kind is the kind of the meeple.
+     */
+    public void giveUpToCaptivity(MeepleKind kind) {
+        if (kind == MeepleKind.STANDARD) {
+            freeMeeples--;
+        } else {
+            freeSpecialMeeples.remove(kind);
+        }
     }
 
     /**

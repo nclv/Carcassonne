@@ -1,5 +1,6 @@
 package carcassonne.view.main;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -18,6 +19,7 @@ import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
 import carcassonne.view.image.GoldIcon;
+import carcassonne.view.image.TowerIcon;
 
 /**
  * {@link JPanel} encapsulates the nine {@link MeepleDepiction}s of a specific {@link Tile}.
@@ -31,6 +33,11 @@ public class MeepleDepictionPanel extends JPanel {
     private final Map<GridDirection, MeepleDepiction> labels;
     private Dimension size;
     private int gold;
+    private int floors;
+    private double towerX;
+    private double towerY;
+    private Color towerColor;
+    private boolean towerLarge;
 
     /**
      * Creates the meeple panel.
@@ -38,6 +45,17 @@ public class MeepleDepictionPanel extends JPanel {
      * @param controller is the responsible {@link MainController}.
      */
     public MeepleDepictionPanel(int scalingFactor, ControllerFacade controller) {
+        this(scalingFactor, controller, 0, 0);
+    }
+
+    /**
+     * Creates the meeple panel of the tile at a position of the grid.
+     * @param scalingFactor is the initial scaling factor.
+     * @param controller is the responsible {@link MainController}.
+     * @param x is the x coordinate of the tile on the grid.
+     * @param y is the y coordinate of the tile on the grid.
+     */
+    public MeepleDepictionPanel(int scalingFactor, ControllerFacade controller, int x, int y) {
         this.controller = controller;
         labels = new EnumMap<>(GridDirection.class);
         setOpaque(false);
@@ -48,7 +66,7 @@ public class MeepleDepictionPanel extends JPanel {
         constraints.weighty = 1;
         constraints.fill = GridBagConstraints.BOTH;
         for (GridDirection direction : GridDirection.values()) {
-            MeepleDepiction meepleLabel = new MeepleDepiction(scalingFactor, controller, direction);
+            MeepleDepiction meepleLabel = new MeepleDepiction(scalingFactor, controller, direction, x, y);
             constraints.gridx = direction.getX() + GRID_INDEX_OFFSET;
             constraints.gridy = direction.getY() + GRID_INDEX_OFFSET;
             labels.put(direction, meepleLabel);
@@ -103,8 +121,33 @@ public class MeepleDepictionPanel extends JPanel {
      * Resets all meeples in this panel.
      */
     public void resetAll() {
-        labels.values().forEach(MeepleDepiction::reset);
+        resetMeeples();
         setGold(0);
+        setTower(0, 0, 0, null, false);
+    }
+
+    /**
+     * Resets the meeples and the placement preview in this panel. The gold ingots and the tower of the tile stay.
+     */
+    public void resetMeeples() {
+        labels.values().forEach(MeepleDepiction::reset);
+    }
+
+    /**
+     * Sets the tower that is drawn over the tile.
+     * @param floorCount is the number of floors, 0 for no tower.
+     * @param x is the place of the foundation as a share of the tile width.
+     * @param y is the place of the foundation as a share of the tile height.
+     * @param closedBy is the color of the player whose meeple stands on the tower, or null for an open tower.
+     * @param large tells whether the meeple on the tower is a large one.
+     */
+    public void setTower(int floorCount, double x, double y, Color closedBy, boolean large) {
+        floors = floorCount;
+        towerX = x;
+        towerY = y;
+        towerColor = closedBy;
+        towerLarge = large;
+        repaint();
     }
 
     /**
@@ -122,6 +165,7 @@ public class MeepleDepictionPanel extends JPanel {
         Graphics2D copy = (Graphics2D) graphics.create();
         try {
             GoldIcon.paint(copy, size.width, gold);
+            TowerIcon.paint(copy, size.width, towerX, towerY, floors, towerColor, towerLarge);
         } finally {
             copy.dispose();
         }

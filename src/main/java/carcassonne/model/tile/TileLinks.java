@@ -58,6 +58,14 @@ public final class TileLinks {
         GROUPS.put(TileType.GoldRoadCurves, GROUPS.get(TileType.RoadCurves));
         GROUPS.put(TileType.GoldCastleTubeRoads, List.of(Set.of(NORTH, SOUTH)));
         GROUPS.put(TileType.GoldRoadCrossing, GROUPS.get(TileType.RoadCrossing));
+
+        // The Tower: the city with the pennant and the small city share no side, the field between them is one field, and the
+        // road runs over the city tube.
+        GROUPS.put(TileType.TowerCastleTwoCities,
+                List.of(Set.of(NORTH, EAST, WEST, NORTH_EAST, NORTH_WEST, CENTER), Set.of(SOUTH), Set.of(SOUTH_EAST, SOUTH_WEST)));
+        EMBLEMS.put(TileType.TowerCastleTwoCities, NORTH);
+        GROUPS.put(TileType.TowerCastleTubeRoad, List.of(Set.of(NORTH, SOUTH)));
+        GROUPS.put(TileType.TowerRoadCurves, GROUPS.get(TileType.RoadCurves));
     }
 
     private TileLinks() {

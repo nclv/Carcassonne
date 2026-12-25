@@ -49,7 +49,13 @@ public class TileImport {
             { "TB", "RCc!.g", "CastleEdgeRoadGrainAlt" }, { "TB", "RRC", "CastleWallRoadsEnd" }, { "TB", "RRrr", "RoadCrossing" },
             { "GO", "LRr", "GoldMonasteryCurve" }, { "GO", "LCc", "GoldMonasteryCastle" }, { "GO", "LCcRr", "GoldMonasteryCastleRoad" },
             { "GO", "LRrRr", "GoldMonasteryRoads" }, { "GO", "RrRr", "GoldRoadCurves" }, { "GO", "CcRr", "GoldCastleEdgeRoad" },
-            { "GO", "CRcr", "GoldCastleTubeRoads" }, { "GO", "RRrr.X", "GoldRoadCrossing" } };
+            { "GO", "CRcr", "GoldCastleTubeRoads" }, { "GO", "RRrr.X", "GoldRoadCrossing" },
+            { "TO", "C", "TowerCastleWall" }, { "TO", "CC.2", "TowerCastleSides" }, { "TO", "Cc", "TowerCastleEdge" },
+            { "TO", "CccC+", "TowerCastleTwoCities" }, { "TO", "CccR", "TowerCastleCenterEntry" }, { "TO", "CcR!", "TowerCastleEdgeRoad" },
+            { "TO", "CFR", "TowerCastleWallEntry" }, { "TO", "CRCr.2", "TowerCastleSidesRoad" }, { "TO", "CRcr", "TowerCastleTubeRoad" },
+            { "TO", "F", "TowerField" }, { "TO", "L", "TowerMonastery" }, { "TO", "RCr", "TowerCastleWallRoad" },
+            { "TO", "RR", "TowerRoadCurve" }, { "TO", "RrC", "TowerCastleWallCurve" }, { "TO", "RRR", "TowerRoadJunctionSmall" },
+            { "TO", "RRRR.1", "TowerRoadJunctionLarge" }, { "TO", "RrRr.2", "TowerRoadCurves" } };
     // jcz id of the base game (folder BA) and the type of the game with the same design (plain variants only)
     private static final String[][] BASE = { { "L", "Monastery" }, { "LR", "MonasteryRoad" }, { "RCr", "CastleWallRoad" }, { "Cccc+", "CastleCenter" },
             { "CccR", "CastleCenterEntry" }, { "CFc.1", "CastleTube" }, { "Cc.1", "CastleEdge" }, { "CcRr", "CastleEdgeRoad" },
@@ -171,7 +177,7 @@ public class TileImport {
             writeJpeg(small, new File(output, entry[2] + ".jpg"));
             System.out.printf(java.util.Locale.ROOT, "%s/%s -> %s rotation %d correlation %.3f %s%n", entry[0], entry[1], entry[2], bestRotation, bestScore, meeples);
         }
-        for (String folder : new String[] { "BA", "IC", "AM", "TB", "R1", "GO" }) {
+        for (String folder : new String[] { "BA", "IC", "AM", "TB", "R1", "GO", "TO" }) {
             if (!only.isEmpty() && !only.contains(folder)) {
                 continue;
             }

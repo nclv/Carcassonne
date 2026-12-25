@@ -56,6 +56,10 @@ public final class RulesText {
         if (settings.isGoldMinesEnabled()) {
             sections.add(new Section(Expansion.GOLD_MINES.getName(), keys("rules.gold.place", "rules.gold.collect", "rules.gold.end")));
         }
+        if (settings.isTowerEnabled()) {
+            sections.add(new Section(Expansion.TOWER.getName(),
+                    keys("rules.tower.build", "rules.tower.capture", "rules.tower.meeple", "rules.tower.ransom")));
+        }
         if (settings.isKingAndRobber()) {
             sections.add(new Section(Messages.get("rules.heading.king"), keys("rules.king")));
         }
@@ -117,7 +121,7 @@ public final class RulesText {
     private static Section scoreboard(GameSettings settings) {
         String text = Messages.get("rules.scoreboard");
         if (settings.isLargeMeepleEnabled() || settings.isAbbeyAndMayorEnabled() || settings.isTradersAndBuildersEnabled()
-                || settings.isGoldMinesEnabled() || settings.isKingAndRobber()) {
+                || settings.isGoldMinesEnabled() || settings.isTowerEnabled() || settings.isKingAndRobber()) {
             text += " " + Messages.get("scoreboard.specialsTip");
         }
         return new Section(Messages.get("rules.heading.scoreboard"), List.of(text));

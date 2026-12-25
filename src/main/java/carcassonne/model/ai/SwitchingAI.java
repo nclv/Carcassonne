@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 
 import carcassonne.model.Player;
+import carcassonne.model.Round;
+import carcassonne.model.Tower;
 import carcassonne.model.grid.Grid;
 import carcassonne.model.grid.WagonTarget;
 import carcassonne.model.tile.Tile;
@@ -65,5 +67,20 @@ public class SwitchingAI implements ArtificialIntelligence {
     @Override
     public Tile chooseGoldTile(Player player, Grid grid, List<Tile> candidates) {
         return current.chooseGoldTile(player, grid, candidates);
+    }
+
+    @Override
+    public Optional<Tower.Action> chooseTowerAction(Player player, Grid grid) {
+        return current.chooseTowerAction(player, grid);
+    }
+
+    @Override
+    public Optional<Tower.Capture> chooseCapture(Player player, Grid grid, List<Tower.Capture> options) {
+        return current.chooseCapture(player, grid, options);
+    }
+
+    @Override
+    public Optional<Tower.Ransom> chooseBuyBack(Player player, Round round) {
+        return current.chooseBuyBack(player, round);
     }
 }

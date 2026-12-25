@@ -8,12 +8,12 @@ Package prefix `carcassonne`.
 |---|---|
 | (root) | `Carcassonne`: Swing entry point |
 | `control` | `MainController` runs the game; `ControllerFacade` is the API a user interface calls; `ControllerAdapter` queues requests on a single-thread executor; `GameUserInterface` (and `MessageType`) is everything the game logic tells a user interface; `SeatRoutingUserInterface` sends the private events of a seat to the user interface of that seat |
-| `control.state` | `StateMachine` plus the states `StateIdle`, `StatePlacing`, `StateGold` (the second gold ingot), `StateManning`, `StateWagon` (moving returned wagons), `StateGameOver` (and `AbstractGameState`); `TileSelection` holds the tile a human chose and its rotation |
+| `control.state` | `StateMachine` plus the states `StateIdle`, `StatePlacing`, `StateGold` (the second gold ingot), `StateManning` (the meeple, or the tower actions and the choice of the meeple that a floor captures), `StateWagon` (moving returned wagons), `StateGameOver` (and `AbstractGameState`); `TileSelection` holds the tile a human chose and its rotation |
 | `control.replay` | `GameRecorder` (filled by the states), `GameRecord` (data and text format), `ReplayAI`, `GameReplay` and `GameAutoSave`: see [Game replay](game-replay.md) |
-| `model` | `Round`, `Player`, `Meeple`, `MeepleKind`, `KingAndRobber`, `WagonJump` |
+| `model` | `Round`, `Player`, `Meeple`, `MeepleKind`, `KingAndRobber`, `WagonJump`, `Tower` (the rules of The Tower: floors, reach, capture, exchange, ransom), `Prisoner` |
 | `model.grid` | `Grid`, `GridSpot`, `GridDirection`, `WagonTarget` and the scoring patterns `GridPattern`, `CastleAndRoadPattern`, `FieldsPattern`, `MonasteryPattern` |
 | `model.terrain` | `TerrainType`, `TileTerrain` (connections and meeple spots; takes the groups of `TileLinks` into account), `RotationDirection` |
-| `model.tile` | `Tile`, `TileType`, `TileLinks`, `TileStack`, `TileDistribution`, `TileDistributionPreset`, `TileRotation`, `Expansion`, `TileMark`, `TileUtil` |
+| `model.tile` | `Tile`, `TileType`, `TileLinks`, `TileStack`, `TileDistribution`, `TileDistributionPreset`, `TileRotation`, `Expansion`, `TileMark`, `TowerFoundation` (where the foundation is printed on a tile), `TileUtil` |
 | `model.ai` | `ArtificialIntelligence`, `RuleBasedAI`, `Difficulty`, moves (`AbstractCarcassonneMove`, `ZeroSumMove`), `PatternPotential` and `CompletionOdds` (estimate of the points that unfinished patterns still score), `RuleBasedComparator`, `TemporaryTile`, `TemporaryMeeple`, `SwitchingAI` |
 | `settings` | `GameSettings`, `PlayerColor` (plain RGB values), `RuleOption`, `SettingsListener` |
 | `util` | `Messages`, LRU map, distance measure, `ErrorReportingRunnable` |

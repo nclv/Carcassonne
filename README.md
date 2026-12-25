@@ -21,7 +21,7 @@ This project was started in 2016 by [Timur Saglam](https://github.com/tsaglam) a
 The fork adds to the game of the upstream project:
  - online play through an end-to-end encrypted relay, with chat ([how to play](docs/how-to/play-online.md), [how it is secured](docs/explanation/multiplayer-security.md));
  - recording, saving and replaying games ([game replay](docs/reference/game-replay.md));
- - the official 72-tile set as a preset and the expansions Inns & Cathedrals, The River, King & Robber, Abbey & Mayor with its wagon, Traders & Builders and The Gold Mines ([rules compared with the official game](docs/reference/rules-vs-official-game.md));
+ - the official 72-tile set as a preset and the expansions Inns & Cathedrals, The River, King & Robber, Abbey & Mayor with its wagon, Traders & Builders, The Gold Mines and The Tower ([rules compared with the official game](docs/reference/rules-vs-official-game.md));
  - a French translation and a text size setting;
  - a benchmark for the computer players ([benchmark](docs/reference/benchmark.md));
  - scripts for a hardened Maven build and for packaging ([scripts](docs/reference/scripts.md)), and a release workflow with provenance attestations ([make a release](docs/how-to/make-a-release.md)).

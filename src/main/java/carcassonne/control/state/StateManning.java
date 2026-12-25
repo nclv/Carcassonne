@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import carcassonne.control.GameUserInterface;
@@ -11,6 +12,8 @@ import carcassonne.control.MessageType;
 import carcassonne.model.Meeple;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
+import carcassonne.model.Prisoner;
+import carcassonne.model.Tower;
 import carcassonne.model.WagonJump;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.ai.ArtificialIntelligence;
@@ -34,6 +37,11 @@ public class StateManning extends AbstractGameState {
     private static final int PIG_POINTS_PER_CASTLE = 3;
     private final boolean[] noMeeplesNotification;
     private Tile takenOverTile; // the tile of a human whose turn the computer finishes, which the computer has no move for
+    private boolean capturing; // a floor was built and the player chooses the meeple it captures
+    private List<Tower.Capture> captures = List.of();
+    private Tile placedTile; // the tile of the turn while the player chooses a capture
+    private List<Tile> previousTiles = List.of();
+    private int previousIndex;
 
     /**
      * Constructor of the state.
@@ -70,7 +78,7 @@ public class StateManning extends AbstractGameState {
 
     @Override
     public void placeMeeple(GridDirection position, MeepleKind kind, MeepleKind companion) {
-        if (!round.getActivePlayer().isComputerControlled()) {
+        if (!round.getActivePlayer().isComputerControlled() && !capturing) {
             Tile tile = getTileSelection().getSelected();
             userInterface.resetMeeplePreview(tile.getGridSpot());
             placeMeeple(position, tile, kind, companion);
@@ -79,17 +87,63 @@ public class StateManning extends AbstractGameState {
 
     @Override
     public void placeTile(int x, int y) {
-        // do nothing.
+        if (capturing && !round.getActivePlayer().isComputerControlled()) {
+            Tower.Capture chosen = bestCaptureAt(x, y);
+            if (chosen != null) {
+                finishCapture(chosen);
+            }
+        }
+    }
+
+    @Override
+    public void selectTile(int index) {
+        if (capturing && !round.getActivePlayer().isComputerControlled() && index >= 0 && index < getTileSelection().getTiles().size()) {
+            GridSpot spot = getTileSelection().getTiles().get(index).getGridSpot();
+            finishCapture(bestCaptureAt(spot.getX(), spot.getY()));
+        }
+    }
+
+    @Override
+    public void placeTower(int x, int y, boolean meeple) {
+        Player player = round.getActivePlayer();
+        if (capturing || player.isComputerControlled() || !settings.isTowerEnabled()) {
+            return;
+        }
+        Tile tile = x >= 0 && y >= 0 && x < grid.getWidth() && y < grid.getHeight() && grid.getSpot(x, y).isOccupied() ? grid.getSpot(x, y).getTile()
+                : null;
+        if (meeple) {
+            MeepleKind kind = towerMeepleKind(player);
+            if (tile == null || !tile.isTowerOpen() || tile.getTowerFloors() == 0) {
+                userInterface.showMessage(MessageType.WARNING, Messages.get("game.towerMeepleInvalid"));
+            } else if (kind == null) {
+                userInterface.showMessage(MessageType.WARNING, Messages.get("game.noTowerMeeple"));
+            } else {
+                closeTower(tile, kind);
+            }
+        } else if (tile == null || !tile.isTowerOpen()) {
+            userInterface.showMessage(MessageType.WARNING, Messages.get("game.towerFloorInvalid"));
+        } else if (player.getTowerFloors() == 0) {
+            userInterface.showMessage(MessageType.WARNING, Messages.get("game.noTowerFloor"));
+        } else {
+            buildFloor(tile);
+        }
+    }
+
+    @Override
+    protected boolean buyBackAllowed() {
+        return settings.isTowerEnabled() && !capturing && !round.getActivePlayer().isComputerControlled();
     }
 
     @Override
     public void takeOverWithComputer(int playerNumber) {
         boolean waiting = isTurnOf(playerNumber) && !round.getActivePlayer().isComputerControlled();
         if (waiting) {
-            takenOverTile = getTileSelection().getSelected();
+            takenOverTile = capturing ? placedTile : getTileSelection().getSelected();
         }
         super.takeOverWithComputer(playerNumber);
-        if (waiting) {
+        if (waiting && capturing) {
+            finishCapture(playerAI.chooseCapture(round.getActivePlayer(), grid, captures).orElse(null)); // the human who captures is gone
+        } else if (waiting) {
             skipPlacingMeeple(); // the human who was asked for a meeple is gone: the turn ends without one
         }
     }
@@ -101,7 +155,9 @@ public class StateManning extends AbstractGameState {
 
     @Override
     public void skip() {
-        if (!round.getActivePlayer().isComputerControlled()) {
+        if (capturing && !round.getActivePlayer().isComputerControlled()) {
+            finishCapture(null);
+        } else if (!round.getActivePlayer().isComputerControlled()) {
             skipPlacingMeeple();
         }
     }
@@ -135,6 +191,126 @@ public class StateManning extends AbstractGameState {
             userInterface.resetMeeplePreview(tile.getGridSpot());
         }
         startNextTurn();
+    }
+
+    // a tower action is possible if a floor can be built and the player has one left, or a meeple can close a tower
+    private boolean towerActionPossible(Player player) {
+        if (!settings.isTowerEnabled()) {
+            return false;
+        }
+        boolean canBuild = player.getTowerFloors() > 0 && !Tower.floorTargets(grid).isEmpty();
+        return canBuild || towerMeepleKind(player) != null && !Tower.meepleTargets(grid).isEmpty();
+    }
+
+    // only followers stand on towers: the standard one, and the large one when no standard one is left
+    private static MeepleKind towerMeepleKind(Player player) {
+        if (player.hasMeeple(MeepleKind.STANDARD)) {
+            return MeepleKind.STANDARD;
+        }
+        return player.hasMeeple(MeepleKind.LARGE) ? MeepleKind.LARGE : null;
+    }
+
+    private void resetPreview() {
+        if (!round.getActivePlayer().isComputerControlled()) {
+            userInterface.resetMeeplePreview(getTileSelection().getSelected().getGridSpot());
+        }
+    }
+
+    // the computer plays the tower action of its AI, if it has one, instead of placing a meeple
+    private boolean towerWithAI(Player player) {
+        Optional<Tower.Action> action = playerAI.chooseTowerAction(player, grid);
+        if (action.isEmpty()) {
+            return false;
+        }
+        Tile tile = grid.getSpot(action.get().x(), action.get().y()).getTile();
+        if (action.get().meeple()) {
+            MeepleKind kind = towerMeepleKind(player);
+            if (tile == null || kind == null || !tile.isTowerOpen() || tile.getTowerFloors() == 0) {
+                throw new IllegalStateException("No meeple can stand on the tower at " + action.get());
+            }
+            closeTower(tile, kind);
+        } else {
+            if (tile == null || !tile.isTowerOpen() || player.getTowerFloors() == 0) {
+                throw new IllegalStateException("No floor can be built at " + action.get());
+            }
+            buildFloor(tile);
+        }
+        return true;
+    }
+
+    // puts a meeple on a tower instead of a feature, which ends the turn
+    private void closeTower(Tile tile, MeepleKind kind) {
+        Player player = round.getActivePlayer();
+        tile.placeTowerMeeple(player.getMeeple(kind));
+        getRecorder().towerMeeplePlaced(tile.getGridSpot().getX(), tile.getGridSpot().getY(), kind);
+        resetPreview();
+        userInterface.showTower(tile);
+        updateScores();
+        startNextTurn();
+    }
+
+    // builds a floor instead of placing a meeple, then the player may capture a meeple in reach, which ends the turn
+    private void buildFloor(Tile tile) {
+        Player player = round.getActivePlayer();
+        player.takeTowerFloor();
+        tile.addTowerFloor();
+        getRecorder().towerFloorBuilt(tile.getGridSpot().getX(), tile.getGridSpot().getY());
+        resetPreview();
+        userInterface.showTower(tile);
+        updateScores();
+        captures = Tower.captureTargets(grid, tile);
+        if (captures.isEmpty()) {
+            startNextTurn();
+        } else if (player.isComputerControlled()) {
+            finishCapture(playerAI.chooseCapture(player, grid, captures).orElse(null));
+        } else {
+            askCapture(player);
+        }
+    }
+
+    // a human clicks the tile with the meeple on the grid or in the tile selection, or skips the capture
+    private void askCapture(Player player) {
+        List<Tile> tiles = captures.stream().map(it -> grid.getSpot(it.x(), it.y()).getTile()).distinct().toList();
+        placedTile = getTileSelection().getSelected();
+        previousTiles = getTileSelection().getTiles();
+        previousIndex = getTileSelection().getSelectedIndex();
+        capturing = true;
+        userInterface.hideMeepleSelection();
+        userInterface.showMessage(MessageType.INFO, Messages.get("game.captureTarget"));
+        getTileSelection().reset(tiles.subList(0, Math.min(tiles.size(), GameSettings.MAXIMAL_TILES_ON_HAND)));
+        userInterface.showTileSelection(player, getTileSelection().getTiles(), 0);
+    }
+
+    private void finishCapture(Tower.Capture chosen) {
+        if (chosen != null && !captures.contains(chosen)) {
+            throw new IllegalStateException("The tower cannot capture " + chosen);
+        }
+        if (capturing) {
+            capturing = false;
+            userInterface.hideTileSelection();
+            getTileSelection().reset(previousTiles);
+            getTileSelection().select(previousIndex);
+        }
+        getRecorder().towerCaptured(chosen);
+        if (chosen != null) {
+            Tile tile = grid.getSpot(chosen.x(), chosen.y()).getTile();
+            Tower.capture(grid, chosen, round.getActivePlayer());
+            userInterface.showCapture(tile, chosen.onTower(), round.getActivePlayer());
+            updateScores();
+        }
+        startNextTurn();
+    }
+
+    // the tile of a click can hold two meeples, the one on the tower and the one on a feature: the stronger opponent goes
+    // first
+    private Tower.Capture bestCaptureAt(int x, int y) {
+        return captures.stream().filter(it -> it.x() == x && it.y() == y).max(Comparator.comparingInt(this::captureWorth)).orElse(null);
+    }
+
+    private int captureWorth(Tower.Capture capture) {
+        Tile tile = grid.getSpot(capture.x(), capture.y()).getTile();
+        Meeple meeple = capture.onTower() ? tile.getTowerMeeple() : tile.getMeeple();
+        return (meeple.getOwner() == round.getActivePlayer() ? 0 : 10) + new Prisoner(meeple.getOwner(), meeple.getKind()).value();
     }
 
     // gives the players the points they earned.
@@ -251,6 +427,7 @@ public class StateManning extends AbstractGameState {
 
     // starts the next turn and changes the state to state placing.
     private void startNextTurn() {
+        capturing = false;
         getRecorder().turnEnded();
         processGridPatterns();
         takenOverTile = null;
@@ -266,6 +443,10 @@ public class StateManning extends AbstractGameState {
     }
 
     private void placeMeepleWithAI() {
+        Player active = round.getActivePlayer();
+        if (settings.isTowerEnabled() && towerWithAI(active)) {
+            return;
+        }
         AbstractCarcassonneMove move = playerAI.getCurrentMove().orElseThrow(() -> new IllegalStateException(NO_MOVE));
         if (move.involvesMeeplePlacement()) {
             Player player = move.getActingPlayer();
@@ -290,7 +471,7 @@ public class StateManning extends AbstractGameState {
     protected void entry() {
         Player player = round.getActivePlayer();
         Tile selectedTile = getSelectedTile();
-        if (player.canPlaceMeeple()) {
+        if (player.canPlaceMeeple() || towerActionPossible(player)) {
             noMeeplesNotification[player.getNumber()] = false; // resets out of meeple message!
             if (player.isComputerControlled()) {
                 placeMeepleWithAI();

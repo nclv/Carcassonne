@@ -65,6 +65,11 @@ public enum TileDistributionPreset {
         Expansion.GOLD_MINES.addTo(it);
     }),
 
+    OFFICIAL_TOWER("preset.officialTower", it -> {
+        OFFICIAL.applyTo(it);
+        Expansion.TOWER.addTo(it);
+    }),
+
     OFFICIAL_ALL("preset.officialAll", it -> {
         OFFICIAL.applyTo(it);
         for (Expansion expansion : Expansion.values()) {

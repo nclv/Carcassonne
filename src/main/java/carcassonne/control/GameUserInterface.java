@@ -2,7 +2,9 @@ package carcassonne.control;
 
 import java.util.List;
 
+import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
+import carcassonne.model.Prisoner;
 import carcassonne.model.Round;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
@@ -76,6 +78,36 @@ public interface GameUserInterface {
      * @param ingots is the number of ingots on the tile, 0 after they were collected.
      */
     void showGold(Tile tile, int ingots);
+
+    /**
+     * Shows the tower of The Tower on a tile: its floors and the meeple that closes it.
+     * @param tile is the placed tile with the foundation.
+     */
+    void showTower(Tile tile);
+
+    /**
+     * Shows that a tower captured a meeple, which was already taken off the tile and, if its owner held a meeple of the
+     * jailer, exchanged.
+     * @param tile is the tile where the meeple stood.
+     * @param onTower is true if the meeple stood on the tower of the tile, false if it stood on a feature.
+     * @param jailer is the player who captured it.
+     */
+    void showCapture(Tile tile, boolean onTower, Player jailer);
+
+    /**
+     * Shows that a player bought back a captured meeple, which the scores and the supplies already tell.
+     * @param payer is the player who owns the meeple and paid.
+     * @param jailer is the player who held it.
+     * @param kind is the kind of the meeple.
+     */
+    void showRansom(Player payer, Player jailer, MeepleKind kind);
+
+    /**
+     * Shows a prisoner that a player holds when the user interface joins a game that is going on.
+     * @param jailer is the player who holds the prisoner.
+     * @param prisoner is the captured meeple.
+     */
+    void showPrisoner(Player jailer, Prisoner prisoner);
 
     /**
      * Shows where a player may place a meeple on the placed tile, directly on the grid.

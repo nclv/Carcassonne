@@ -12,6 +12,7 @@ import carcassonne.model.Player;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileType;
 import carcassonne.view.PaintShop;
+import carcassonne.view.util.TowerChoice;
 
 /**
  * Is a simple class derived form JLabel, which stores (additionally to the JLabel functions) the coordinates of the
@@ -54,7 +55,13 @@ public class TileDepiction {
             @Override
             public void mouseReleased(MouseEvent event) {
                 if (SwingUtilities.isLeftMouseButton(event) && label.contains(event.getPoint())) {
-                    controller.requestTilePlacement(x, y);
+                    TowerChoice.Action action = TowerChoice.get();
+                    if (action == TowerChoice.Action.NONE) {
+                        controller.requestTilePlacement(x, y);
+                    } else {
+                        TowerChoice.set(TowerChoice.Action.NONE); // a tower action is one click
+                        controller.requestTowerAction(x, y, action == TowerChoice.Action.MEEPLE);
+                    }
                 }
             }
 

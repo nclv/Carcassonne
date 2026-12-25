@@ -18,5 +18,7 @@ public enum TileMark {
     /** The tile has two emblems, so its castle is worth four points more instead of two. */
     DOUBLE_EMBLEM,
     /** The tile of The Gold Mines: the player who places it puts two gold ingots on tiles. */
-    GOLD
+    GOLD,
+    /** The tile of The Tower: it has a foundation where players build a tower. */
+    TOWER
 }

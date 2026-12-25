@@ -11,6 +11,7 @@ import carcassonne.model.Goods;
 import carcassonne.model.Meeple;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
+import carcassonne.model.Prisoner;
 import carcassonne.model.Round;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
@@ -97,6 +98,32 @@ public final class EventEncoder implements GameUserInterface {
     }
 
     @Override
+    public void showTower(Tile tile) {
+        List<Object> tokens = new ArrayList<>(
+                List.of(Commands.SHOW_TOWER, tile.getGridSpot().getX(), tile.getGridSpot().getY(), tile.getTowerFloors()));
+        if (tile.getTowerMeeple() != null) {
+            tokens.add(tile.getTowerMeeple().getOwner().getNumber());
+            tokens.add(tile.getTowerMeeple().getKind());
+        }
+        send(tokens);
+    }
+
+    @Override
+    public void showCapture(Tile tile, boolean onTower, Player jailer) {
+        send(Commands.SHOW_CAPTURE, tile.getGridSpot().getX(), tile.getGridSpot().getY(), onTower, jailer.getNumber());
+    }
+
+    @Override
+    public void showRansom(Player payer, Player jailer, MeepleKind kind) {
+        send(Commands.SHOW_RANSOM, payer.getNumber(), jailer.getNumber(), kind);
+    }
+
+    @Override
+    public void showPrisoner(Player jailer, Prisoner prisoner) {
+        send(Commands.SHOW_PRISONER, jailer.getNumber(), prisoner.owner().getNumber(), prisoner.kind());
+    }
+
+    @Override
     public void showMeeplePreview(Tile tile, Player player) {
         send(Commands.SHOW_MEEPLE_PREVIEW, tile.getGridSpot().getX(), tile.getGridSpot().getY(), player.getNumber());
     }
@@ -128,18 +155,24 @@ public final class EventEncoder implements GameUserInterface {
     public void updateScore(Player player) {
         List<Object> tokens = new ArrayList<>(List.of(Commands.UPDATE_SCORE, player.getNumber(), player.getScore(), player.getFreeMeeples()));
         addPlayerLook(tokens, player.getName(), player.getColor());
-        if (player.hasKing() || player.hasRobber() || player.getGold() > 0
-                || Arrays.stream(Goods.values()).anyMatch(it -> player.getGoodsCount(it) > 0)) {
+        // the optional parts follow each other, so a part is sent whenever a later one is
+        boolean floors = settings.isTowerEnabled();
+        boolean gold = floors || player.getGold() > 0;
+        boolean holds = gold || player.hasKing() || player.hasRobber();
+        if (holds || Arrays.stream(Goods.values()).anyMatch(it -> player.getGoodsCount(it) > 0)) {
             for (Goods kind : Goods.values()) {
                 tokens.add(player.getGoodsCount(kind));
             }
         }
-        if (player.hasKing() || player.hasRobber() || player.getGold() > 0) {
+        if (holds) {
             tokens.add(player.hasKing());
             tokens.add(player.hasRobber());
         }
-        if (player.getGold() > 0) {
+        if (gold) {
             tokens.add(player.getGold());
+        }
+        if (floors) {
+            tokens.add(player.getTowerFloors());
         }
         send(tokens);
     }
