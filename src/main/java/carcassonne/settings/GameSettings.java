@@ -248,6 +248,14 @@ public class GameSettings {
     }
 
     /**
+     * Checks whether gold ingots are part of the game, which belong to the Gold Mines expansion.
+     * @return true if the tile distribution contains the expansion.
+     */
+    public boolean isGoldMinesEnabled() {
+        return Expansion.GOLD_MINES.isIncludedIn(tileDistribution::getQuantity);
+    }
+
+    /**
      * Determines if the King and Robber tokens are in the game.
      * @return true if they are.
      */

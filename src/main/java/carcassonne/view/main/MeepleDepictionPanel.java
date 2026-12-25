@@ -1,6 +1,8 @@
 package carcassonne.view.main;
 
 import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.util.EnumMap;
@@ -15,6 +17,7 @@ import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
+import carcassonne.view.image.GoldIcon;
 
 /**
  * {@link JPanel} encapsulates the nine {@link MeepleDepiction}s of a specific {@link Tile}.
@@ -27,6 +30,7 @@ public class MeepleDepictionPanel extends JPanel {
     private final ControllerFacade controller;
     private final Map<GridDirection, MeepleDepiction> labels;
     private Dimension size;
+    private int gold;
 
     /**
      * Creates the meeple panel.
@@ -100,6 +104,27 @@ public class MeepleDepictionPanel extends JPanel {
      */
     public void resetAll() {
         labels.values().forEach(MeepleDepiction::reset);
+        setGold(0);
+    }
+
+    /**
+     * Sets the number of gold ingots that are drawn over the tile.
+     * @param ingots is the number of ingots.
+     */
+    public void setGold(int ingots) {
+        gold = ingots;
+        repaint();
+    }
+
+    @Override
+    public void paint(Graphics graphics) {
+        super.paint(graphics);
+        Graphics2D copy = (Graphics2D) graphics.create();
+        try {
+            GoldIcon.paint(copy, size.width, gold);
+        } finally {
+            copy.dispose();
+        }
     }
 
     @Override

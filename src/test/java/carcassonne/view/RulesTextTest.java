@@ -58,6 +58,22 @@ class RulesTextTest {
     }
 
     @Test
+    @DisplayName("The section of The Gold Mines explains the ingots, taking them and the scoring, in both languages")
+    void goldMinesTest() {
+        GameSettings settings = new GameSettings();
+        assertFalse(text(settings).contains(Messages.get("rules.gold.place")));
+        Expansion.GOLD_MINES.addTo(settings.getTileDistribution());
+        for (Locale locale : List.of(Locale.ROOT, Locale.FRENCH)) {
+            Messages.use(locale);
+            String page = text(settings);
+            assertTrue(page.contains(Messages.get("rules.gold.place")), locale.toString());
+            assertTrue(page.contains(Messages.get("rules.gold.collect")), locale.toString());
+            assertTrue(page.contains(Messages.get("rules.gold.end")), locale.toString());
+            assertTrue(page.contains(Messages.get("scoreboard.specialsTip")), "The scoreboard shows the gold, locale " + locale);
+        }
+    }
+
+    @Test
     @DisplayName("The options change the text of the rules they change")
     void optionTest() {
         GameSettings settings = new GameSettings();

@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 import carcassonne.control.replay.GameRecord.Drop;
+import carcassonne.control.replay.GameRecord.Gold;
 import carcassonne.control.replay.GameRecord.Move;
 import carcassonne.control.replay.GameRecord.Wagon;
 import carcassonne.model.MeepleKind;
@@ -23,6 +24,7 @@ public class GameRecorder {
     private GameRecord start;
     private final List<GameRecord.Decision> decisions = new ArrayList<>();
     private Move pendingMove;
+    private Gold pendingGold;
     private List<Integer> scores = List.of();
     private boolean aborted;
     private Consumer<GameRecord> finishListener;
@@ -49,6 +51,7 @@ public class GameRecorder {
      */
     public synchronized void tilePlaced(Tile tile, int x, int y) {
         pendingMove = new Move(tile.getType(), TileRotation.values()[tile.getImageIndex()], x, y, null, false);
+        pendingGold = null;
     }
 
     /**
@@ -70,7 +73,19 @@ public class GameRecorder {
         if (pendingMove != null) {
             decisions.add(pendingMove);
             pendingMove = null;
+            if (pendingGold != null) {
+                decisions.add(pendingGold); // the choice follows the move, as the replay asks for it after the move
+            }
         }
+        pendingGold = null;
+    }
+
+    /**
+     * Reports the tile that got the second gold ingot for the tile of the current move.
+     * @param target is the tile with the ingot.
+     */
+    public synchronized void goldPlaced(Tile target) {
+        pendingGold = new Gold(target.getGridSpot().getX(), target.getGridSpot().getY());
     }
 
     /**
@@ -96,6 +111,7 @@ public class GameRecorder {
      */
     public synchronized void finishRound(List<Integer> finalScores, boolean wasAborted) {
         pendingMove = null;
+        pendingGold = null;
         scores = List.copyOf(finalScores);
         aborted = wasAborted;
         if (finishListener != null) {

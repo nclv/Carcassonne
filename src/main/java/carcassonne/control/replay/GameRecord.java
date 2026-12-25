@@ -65,7 +65,7 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
     /**
      * A decision of a player in a turn.
      */
-    public sealed interface Decision permits Move, Drop, Wagon {
+    public sealed interface Decision permits Move, Drop, Wagon, Gold {
 
         /**
          * Returns the line of the text format.
@@ -151,6 +151,20 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
         @Override
         public String toLine() {
             return target == null ? "wagon " + NO_MEEPLE : "wagon %d %d %s".formatted(target.x(), target.y(), target.position());
+        }
+    }
+
+    /**
+     * The tile that got the second gold ingot after a tile with a gold symbol was placed, which follows the move of the
+     * turn.
+     * @param x is the x coordinate of the tile.
+     * @param y is the y coordinate of the tile.
+     */
+    public record Gold(int x, int y) implements Decision {
+
+        @Override
+        public String toLine() {
+            return "gold %d %d".formatted(x, y);
         }
     }
 
@@ -262,6 +276,7 @@ public record GameRecord(int playerCount, int gridWidth, int gridHeight, int til
                     case "move" -> decisions.add(parseMove(parts));
                     case "drop" -> decisions.add(new Drop(TileType.valueOf(parts[1])));
                     case "wagon" -> decisions.add(parseWagon(parts));
+                    case "gold" -> decisions.add(new Gold(Integer.parseInt(parts[1]), Integer.parseInt(parts[2])));
                     case "result" -> scores = Arrays.stream(parts).skip(1).map(Integer::valueOf).toList();
                     case "aborted" -> aborted = true;
                     default -> fields.put(parts[0], parts);

@@ -115,7 +115,7 @@ public class StatePlacing extends AbstractGameState {
             }
             GridSpot spot = grid.getSpot(x, y);
             highlightSurroundings(spot);
-            changeState(StateManning.class);
+            changeState(settings.isGoldMinesEnabled() && tile.isGoldMine() ? StateGold.class : StateManning.class);
         }
     }
 

@@ -27,8 +27,8 @@ class WireTest {
             Commands.SHOW_MEEPLE_PREVIEW, Commands.RESET_MEEPLE_PREVIEW, Commands.SET_ACTIVE_PLAYER, Commands.REBUILD_SCOREBOARD,
             Commands.UPDATE_SCORE, Commands.UPDATE_STACK_SIZE, Commands.DISABLE_SCOREBOARD, Commands.SHOW_TILE_SELECTION,
             Commands.UPDATE_TILE_SELECTION, Commands.HIDE_TILE_SELECTION, Commands.SHOW_MEEPLE_SELECTION, Commands.HIDE_MEEPLE_SELECTION,
-            Commands.SHOW_GAME_OVER, Commands.CLOSE_GAME_OVER, Commands.SHOW_MESSAGE, Commands.PLACE_TILE, Commands.SELECT_TILE, Commands.ROTATE_TILE,
-            Commands.PLACE_MEEPLE, Commands.SKIP, Commands.BATCH);
+            Commands.SHOW_GAME_OVER, Commands.CLOSE_GAME_OVER, Commands.SHOW_MESSAGE, Commands.SHOW_GOLD, Commands.PLACE_TILE, Commands.SELECT_TILE,
+            Commands.ROTATE_TILE, Commands.PLACE_MEEPLE, Commands.SKIP, Commands.BATCH);
     private static final List<String> WORDS = List.of("0", "1", "2", "3", "4", "5", "9", "98", "99", "100", "-1", "2147483648", "true", "false", "UP",
             "TILTED_RIGHT", "UPSIDE_DOWN", "TILTED_LEFT", "Null", "Road", "CastleCenter", "RoadCurve", "NORTH", "CENTER", "LEFT", "RIGHT", "INFO",
             "WARNING", "ERROR", "~", "x", "%41", "%", "%G0", "255", "256", "1000000", "1000001");

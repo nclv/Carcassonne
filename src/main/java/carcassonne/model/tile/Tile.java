@@ -29,6 +29,7 @@ public class Tile {
     private final TileType type;
     private TileRotation rotation;
     private final int rotationLimit;
+    private int goldIngots;
 
     /**
      * Simple constructor.
@@ -62,6 +63,39 @@ public class Tile {
      */
     public final boolean isAbbey() {
         return type == TileType.Abbey;
+    }
+
+    /**
+     * Checks whether this is a tile of The Gold Mines, which makes its player place two gold ingots.
+     * @return true if the tile shows a gold symbol.
+     */
+    public final boolean isGoldMine() {
+        return type.hasMark(TileMark.GOLD);
+    }
+
+    /**
+     * Returns the number of gold ingots that lie on this tile.
+     * @return the number of ingots.
+     */
+    public int getGoldIngots() {
+        return goldIngots;
+    }
+
+    /**
+     * Puts one more gold ingot on this tile.
+     */
+    public void addGoldIngot() {
+        goldIngots++;
+    }
+
+    /**
+     * Takes all gold ingots from this tile.
+     * @return the number of ingots that lay on it.
+     */
+    public int takeGoldIngots() {
+        int taken = goldIngots;
+        goldIngots = 0;
+        return taken;
     }
 
     /**

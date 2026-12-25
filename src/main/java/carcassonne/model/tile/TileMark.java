@@ -16,5 +16,7 @@ public enum TileMark {
      */
     CASTLE_ENTRIES,
     /** The tile has two emblems, so its castle is worth four points more instead of two. */
-    DOUBLE_EMBLEM
+    DOUBLE_EMBLEM,
+    /** The tile of The Gold Mines: the player who places it puts two gold ingots on tiles. */
+    GOLD
 }

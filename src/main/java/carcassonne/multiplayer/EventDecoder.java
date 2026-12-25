@@ -108,6 +108,7 @@ public final class EventDecoder {
             }
             case Commands.SHOW_MEEPLE -> showMeeple(fields);
             case Commands.REMOVE_MEEPLE -> removeMeeple(fields);
+            case Commands.SHOW_GOLD -> showGold(fields);
             case Commands.SHOW_MEEPLE_PREVIEW -> {
                 Tile tile = placedTile(fields);
                 Player player = player(fields);
@@ -259,6 +260,17 @@ public final class EventDecoder {
         target.removeMeeple(spot.getX(), spot.getY());
     }
 
+    private void showGold(Fields fields) {
+        Tile tile = placedTile(fields);
+        int ingots = fields.integer(0, Round.GOLD_SUPPLY);
+        fields.finish();
+        tile.takeGoldIngots();
+        for (int ingot = 0; ingot < ingots; ingot++) {
+            tile.addGoldIngot();
+        }
+        target.showGold(tile, ingots);
+    }
+
     private void rebuildScoreboard(Fields fields) {
         int playerCount = fields.integer(2, GameSettings.MAXIMAL_PLAYERS);
         int width = fields.integer(MIN_GRID_SIZE, MAX_GRID_SIZE);
@@ -316,6 +328,7 @@ public final class EventDecoder {
             holds[0] = fields.bool();
             holds[1] = fields.bool();
         }
+        int gold = fields.remaining() > 0 ? fields.integer(0, Round.GOLD_SUPPLY) : 0;
         fields.finish();
         if (player.getFreeMeeples() != freeMeeples) {
             throw new ProtocolException("The mirror has " + player.getFreeMeeples() + " free meeples for seat " + player.getNumber()
@@ -323,6 +336,7 @@ public final class EventDecoder {
         }
         player.setKing(holds[0]);
         player.setRobber(holds[1]);
+        player.addGold(gold - player.getGold());
         for (Goods kind : Goods.values()) {
             player.addGoods(kind, (goods == null ? 0 : goods[kind.ordinal()]) - player.getGoodsCount(kind));
         }

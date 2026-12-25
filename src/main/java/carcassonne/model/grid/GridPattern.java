@@ -13,6 +13,7 @@ import carcassonne.model.Meeple;
 import carcassonne.model.MeepleKind;
 import carcassonne.model.Player;
 import carcassonne.model.terrain.TerrainType;
+import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
 
 /**
@@ -91,6 +92,14 @@ public class GridPattern {
      */
     public List<Meeple> getMeepleList() {
         return meepleList;
+    }
+
+    /**
+     * Returns the tiles of the pattern, each one once. A monastery has its own tile and the tiles around it.
+     * @return the tiles.
+     */
+    public List<Tile> getTiles() {
+        return containedSpots.stream().map(GridSpot::getTile).distinct().toList();
     }
 
     /**

@@ -71,6 +71,13 @@ public interface GameUserInterface {
     void removeMeeple(int x, int y);
 
     /**
+     * Shows how many gold ingots of The Gold Mines lie on a tile.
+     * @param tile is the placed tile.
+     * @param ingots is the number of ingots on the tile, 0 after they were collected.
+     */
+    void showGold(Tile tile, int ingots);
+
+    /**
      * Shows where a player may place a meeple on the placed tile, directly on the grid.
      * @param tile is the placed tile.
      * @param player is the active player.

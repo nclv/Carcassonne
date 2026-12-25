@@ -32,6 +32,7 @@ public class Player {
     private Tile abbey;
     private volatile MeepleKind onlyKind;
     private final Map<Goods, Integer> goods = new EnumMap<>(Goods.class);
+    private int gold;
     private Meeple builderAside;
     private volatile boolean king;
     private volatile boolean robber;
@@ -137,6 +138,22 @@ public class Player {
      */
     public void addGoods(Goods kind, int count) {
         goods.merge(kind, count, Integer::sum);
+    }
+
+    /**
+     * Returns the number of gold ingots that the player has collected.
+     * @return the number of ingots.
+     */
+    public int getGold() {
+        return gold;
+    }
+
+    /**
+     * Adds gold ingots to the ingots of the player.
+     * @param count is the number of ingots.
+     */
+    public void addGold(int count) {
+        gold += count;
     }
 
     /**

@@ -12,7 +12,8 @@ import javax.imageio.ImageIO;
  * Usage: java tools/TileImport.java fit JCZ_CLASSIC_DIR TILES_DIR REPORT_FILE
  * java tools/TileImport.java sheet EXPANSION_DIR SHEET_PNG
  * java tools/TileImport.java import EXPANSION_DIR TILES_DIR JCZ_ID=TileTypeName:IMAGE_COUNT...
- * java tools/TileImport.java art JCZ_PLUGIN_TILES_DIR TILES_DIR OUTPUT_DIR JCZ_BASIC_XML (needs -cp target/classes)
+ * java tools/TileImport.java art JCZ_PLUGIN_TILES_DIR TILES_DIR OUTPUT_DIR JCZ_BASIC_XML [JCZ_FOLDER...] (needs -cp target/classes)
+ * With folders (for example GO) only the entries of these jcz folders are written.
  */
 public class TileImport {
     private static final int SIZE = 500;
@@ -45,7 +46,10 @@ public class TileImport {
             { "TB", "CccR.w", "CastleCenterEntryWine" }, { "TB", "CcCc.w", "CastleCornersWine" }, { "TB", "CFc.w", "CastleTubeWine" },
             { "TB", "CR", "CastleWallRoadEnd" }, { "TB", "CRc.g", "CastleTubeEntryGrain" }, { "TB", "CRc.w", "CastleTubeEntryWine" },
             { "TB", "CRcR.w", "CastleTubeRoadsWine" }, { "TB", "LRRR", "MonasteryRoadsThree" }, { "TB", "RCc.g", "CastleEdgeRoadGrain" },
-            { "TB", "RCc!.g", "CastleEdgeRoadGrainAlt" }, { "TB", "RRC", "CastleWallRoadsEnd" }, { "TB", "RRrr", "RoadCrossing" } };
+            { "TB", "RCc!.g", "CastleEdgeRoadGrainAlt" }, { "TB", "RRC", "CastleWallRoadsEnd" }, { "TB", "RRrr", "RoadCrossing" },
+            { "GO", "LRr", "GoldMonasteryCurve" }, { "GO", "LCc", "GoldMonasteryCastle" }, { "GO", "LCcRr", "GoldMonasteryCastleRoad" },
+            { "GO", "LRrRr", "GoldMonasteryRoads" }, { "GO", "RrRr", "GoldRoadCurves" }, { "GO", "CcRr", "GoldCastleEdgeRoad" },
+            { "GO", "CRcr", "GoldCastleTubeRoads" }, { "GO", "RRrr.X", "GoldRoadCrossing" } };
     // jcz id of the base game (folder BA) and the type of the game with the same design (plain variants only)
     private static final String[][] BASE = { { "L", "Monastery" }, { "LR", "MonasteryRoad" }, { "RCr", "CastleWallRoad" }, { "Cccc+", "CastleCenter" },
             { "CccR", "CastleCenterEntry" }, { "CFc.1", "CastleTube" }, { "Cc.1", "CastleEdge" }, { "CcRr", "CastleEdgeRoad" },
@@ -63,7 +67,8 @@ public class TileImport {
             return;
         }
         if (args[0].equals("art")) {
-            art(new File(args[1]), new File(args[2]), new File(args[3]), new File(args[4]));
+            art(new File(args[1]), new File(args[2]), new File(args[3]), new File(args[4]),
+                    java.util.Set.copyOf(java.util.Arrays.asList(java.util.Arrays.copyOfRange(args, 5, args.length))));
             return;
         }
         File jcz = new File(args[1], "BA");
@@ -114,11 +119,14 @@ public class TileImport {
 
     // Writes the jcz pictures of a set unchanged in colour but turned like the tiles of the game, without the meeple icon,
     // as 300 px JPEG files named by tile type. Pictures that no entry names are matched to the tiles of the game for a hint.
-    private static void art(File plugin, File tiles, File output, File definitionFile) throws IOException {
+    private static void art(File plugin, File tiles, File output, File definitionFile, java.util.Set<String> only) throws IOException {
         String definitions = new String(java.nio.file.Files.readAllBytes(definitionFile.toPath()), java.nio.charset.StandardCharsets.UTF_8);
         output.mkdirs();
         java.util.Set<String> mapped = new java.util.HashSet<>();
         for (String[] entry : ART) {
+            if (!only.isEmpty() && !only.contains(entry[0])) {
+                continue; // only the jcz folders that were named
+            }
             File file = new File(new File(plugin, entry[0]), entry[1] + ".jpg");
             if (!file.exists()) {
                 System.out.println("missing " + entry[0] + "/" + entry[1]);
@@ -163,7 +171,10 @@ public class TileImport {
             writeJpeg(small, new File(output, entry[2] + ".jpg"));
             System.out.printf(java.util.Locale.ROOT, "%s/%s -> %s rotation %d correlation %.3f %s%n", entry[0], entry[1], entry[2], bestRotation, bestScore, meeples);
         }
-        for (String folder : new String[] { "BA", "IC", "AM", "TB", "R1" }) {
+        for (String folder : new String[] { "BA", "IC", "AM", "TB", "R1", "GO" }) {
+            if (!only.isEmpty() && !only.contains(folder)) {
+                continue;
+            }
             File[] files = new File(plugin, folder).listFiles((dir, name) -> name.endsWith(".jpg"));
             if (files == null) {
                 continue;
@@ -269,8 +280,17 @@ public class TileImport {
     }
 
     // The jcz images show a green meeple icon on a field. It is found by its dark olive fill, grown to cover its light
-    // outline and painted over with a patch of the same image whose surroundings match best.
+    // outline and painted over with a patch of the same image whose surroundings match best. The Gold Mines pictures also
+    // carry a dark green bar at an edge, it is removed the same way.
     private static String removeMeeples(BufferedImage image) {
+        StringBuilder report = new StringBuilder();
+        java.util.List<int[]> found = new java.util.ArrayList<>();
+        findMarks(image, false, found, report);
+        findMarks(image, true, found, report);
+        return found.size() + " meeple(s) " + report;
+    }
+
+    private static void findMarks(BufferedImage image, boolean bar, java.util.List<int[]> found, StringBuilder report) {
         boolean[][] seed = new boolean[SIZE][SIZE];
         for (int y = 0; y < SIZE; y++) {
             for (int x = 0; x < SIZE; x++) {
@@ -278,12 +298,11 @@ public class TileImport {
                 int r = (rgb >> 16) & 0xFF;
                 int g = (rgb >> 8) & 0xFF;
                 int b = rgb & 0xFF;
-                seed[y][x] = r < 150 && g > 135 && g < 180 && b < 105 && g - r > 20 && g - r < 55;
+                seed[y][x] = bar ? r < 165 && g > 90 && g < 185 && b < 110 && g - r > 8 && g - r < 60
+                        : r < 150 && g > 135 && g < 180 && b < 105 && g - r > 20 && g - r < 55;
             }
         }
-        StringBuilder report = new StringBuilder();
         boolean[][] seen = new boolean[SIZE][SIZE];
-        java.util.List<int[]> found = new java.util.ArrayList<>();
         for (int y = 0; y < SIZE; y++) {
             for (int x = 0; x < SIZE; x++) {
                 if (!seed[y][x] || seen[y][x]) {
@@ -314,7 +333,15 @@ public class TileImport {
                 int width = maxX - minX + 1;
                 int height = maxY - minY + 1;
                 double fill = component.size() / (double) (width * height);
-                if (component.size() >= 300 && width >= 40 && width <= 62 && height >= 40 && height <= 64 && fill > 0.3) {
+                boolean thin = bar && component.size() >= 400 && fill > 0.35 && Math.min(width, height) >= 20 && Math.min(width, height) <= 55
+                        && Math.max(width, height) >= 60 && Math.max(width, height) <= 110;
+                if (thin) {
+                    report.append(String.format("(bar %d,%d size %dx%d) ", minX, minY, width, height));
+                    found.add(new int[] { minX, minY, maxX, maxY });
+                    paintOver(image, component, minX, minY, maxX, maxY, report);
+                    continue;
+                }
+                if (!bar && component.size() >= 300 && width >= 40 && width <= 62 && height >= 40 && height <= 64 && fill > 0.3) {
                     double outline = outlineShare(image, component, minX, minY, maxX, maxY);
                     report.append(String.format("(candidate %d,%d outline %.2f) ", minX, minY, outline));
                     if (outline < 0.2) {
@@ -325,7 +352,6 @@ public class TileImport {
                 }
             }
         }
-        return found.size() + " meeple(s) " + report;
     }
 
     private static double outlineShare(BufferedImage image, java.util.List<int[]> component, int minX, int minY, int maxX, int maxY) {

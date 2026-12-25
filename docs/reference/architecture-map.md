@@ -8,7 +8,7 @@ Package prefix `carcassonne`.
 |---|---|
 | (root) | `Carcassonne`: Swing entry point |
 | `control` | `MainController` runs the game; `ControllerFacade` is the API a user interface calls; `ControllerAdapter` queues requests on a single-thread executor; `GameUserInterface` (and `MessageType`) is everything the game logic tells a user interface; `SeatRoutingUserInterface` sends the private events of a seat to the user interface of that seat |
-| `control.state` | `StateMachine` plus the states `StateIdle`, `StatePlacing`, `StateManning`, `StateWagon` (moving returned wagons), `StateGameOver` (and `AbstractGameState`); `TileSelection` holds the tile a human chose and its rotation |
+| `control.state` | `StateMachine` plus the states `StateIdle`, `StatePlacing`, `StateGold` (the second gold ingot), `StateManning`, `StateWagon` (moving returned wagons), `StateGameOver` (and `AbstractGameState`); `TileSelection` holds the tile a human chose and its rotation |
 | `control.replay` | `GameRecorder` (filled by the states), `GameRecord` (data and text format), `ReplayAI`, `GameReplay` and `GameAutoSave`: see [Game replay](game-replay.md) |
 | `model` | `Round`, `Player`, `Meeple`, `MeepleKind`, `KingAndRobber`, `WagonJump` |
 | `model.grid` | `Grid`, `GridSpot`, `GridDirection`, `WagonTarget` and the scoring patterns `GridPattern`, `CastleAndRoadPattern`, `FieldsPattern`, `MonasteryPattern` |
@@ -31,6 +31,8 @@ stateDiagram-v2
     [*] --> Idle
     Idle --> Placing: new round
     Placing --> Manning: tile placed
+    Placing --> Gold: gold tile placed
+    Gold --> Manning: second ingot placed
     Placing --> Placing: tile skipped
     Manning --> Placing: meeple placed or skipped, next player
     Manning --> Wagon: a wagon was returned
@@ -38,6 +40,7 @@ stateDiagram-v2
     Wagon --> GameOver: round over
     Placing --> GameOver: round over
     Manning --> GameOver: round over
+    Gold --> GameOver: round aborted
     GameOver --> Idle: statistics closed
 ```
 

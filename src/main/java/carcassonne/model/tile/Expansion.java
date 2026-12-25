@@ -50,7 +50,13 @@ public enum Expansion {
                     Map.entry(TileType.CastleWallRoadEnd, 1), Map.entry(TileType.CastleTubeEntryGrain, 1), Map.entry(TileType.CastleTubeEntryWine, 1),
                     Map.entry(TileType.CastleTubeRoadsWine, 1), Map.entry(TileType.MonasteryRoadsThree, 1),
                     Map.entry(TileType.CastleEdgeRoadGrain, 1), Map.entry(TileType.CastleEdgeRoadGrainAlt, 1),
-                    Map.entry(TileType.CastleWallRoadsEnd, 1), Map.entry(TileType.RoadCrossing, 1)));
+                    Map.entry(TileType.CastleWallRoadsEnd, 1), Map.entry(TileType.RoadCrossing, 1))),
+    // The eight tiles with a gold symbol. The gold ingots are not tiles: every gold tile makes the player place two.
+    GOLD_MINES(
+            "expansion.goldMines",
+            Map.ofEntries(Map.entry(TileType.GoldMonasteryCurve, 1), Map.entry(TileType.GoldMonasteryCastle, 1),
+                    Map.entry(TileType.GoldMonasteryCastleRoad, 1), Map.entry(TileType.GoldMonasteryRoads, 1), Map.entry(TileType.GoldRoadCurves, 1),
+                    Map.entry(TileType.GoldCastleEdgeRoad, 1), Map.entry(TileType.GoldCastleTubeRoads, 1), Map.entry(TileType.GoldRoadCrossing, 1)));
 
     private final String nameKey;
     private final Map<TileType, Integer> tiles;

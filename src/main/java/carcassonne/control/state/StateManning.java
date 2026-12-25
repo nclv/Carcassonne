@@ -141,7 +141,7 @@ public class StateManning extends AbstractGameState {
     private void processGridPatterns() {
         Tile tile = getSelectedTile();
         List<GridPattern> completed = new ArrayList<>();
-        Collection<GridPattern> modified = grid.getModifiedPatterns(tile.getGridSpot());
+        Collection<GridPattern> modified = inScoringOrder(grid.getModifiedPatterns(tile.getGridSpot()));
         List<WagonJump> wagonJumps = new ArrayList<>();
         boolean emblemCastleCompleted = false;
         scoreFarmersNextToBarns(modified, FARMER_POINTS_PER_CASTLE_AT_JOINED_BARN);
@@ -151,6 +151,9 @@ public class StateManning extends AbstractGameState {
                 if (pattern instanceof CastleAndRoadPattern castle && castle.getType() == TerrainType.CASTLE) {
                     round.awardGoods(round.getActivePlayer(), castle.getGoods()); // the player who completes a city trades, whoever scores it
                     emblemCastleCompleted |= castle.getEmblemCount() > 0;
+                }
+                if (settings.isGoldMinesEnabled()) {
+                    awardGold(pattern); // before the disbursal, which forgets who has the majority
                 }
                 for (Meeple meeple : pattern.getMeepleList()) {
                     GridSpot spot = meeple.getLocation();
@@ -174,6 +177,33 @@ public class StateManning extends AbstractGameState {
             round.getKingAndRobber().patternsCompleted(completed, round.getActivePlayer());
             updateScores(); // the tokens may have moved
         }
+    }
+
+    // A completed feature gives the gold ingots on its tiles to the players with the majority on it.
+    private void awardGold(GridPattern pattern) {
+        for (Tile tile : round.awardGold(pattern.getTiles(), pattern.getDominantPlayers())) {
+            userInterface.showGold(tile, 0);
+        }
+    }
+
+    // The ingots of a tile that belongs to several features that are completed together go to the one that is scored first.
+    // The rules let the active player choose, here the features of the active player go first, then the larger ones. The
+    // order
+    // does not depend on the memory layout, so that a replay scores the same.
+    private Collection<GridPattern> inScoringOrder(Collection<GridPattern> patterns) {
+        if (!settings.isGoldMinesEnabled()) {
+            return patterns;
+        }
+        Player active = round.getActivePlayer();
+        Comparator<GridPattern> order = Comparator.comparing((GridPattern it) -> !it.getDominantPlayers().contains(active))
+                .thenComparing(it -> it.getType().ordinal()).thenComparing(StateManning::positions);
+        return patterns.stream().sorted(order).toList();
+    }
+
+    // the tiles of a pattern as text, so that patterns on the same tiles still have an order
+    private static String positions(GridPattern pattern) {
+        return pattern.getTiles().stream().map(it -> "%03d,%03d".formatted(it.getGridSpot().getY(), it.getGridSpot().getX())).sorted()
+                .collect(java.util.stream.Collectors.joining(";"));
     }
 
     // A castle with an emblem was completed: every pig scores 3 points per completed castle next to its field, starting

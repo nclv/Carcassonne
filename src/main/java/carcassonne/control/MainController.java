@@ -16,6 +16,7 @@ import carcassonne.control.replay.GameReplay;
 import carcassonne.control.replay.ReplayAI;
 import carcassonne.control.state.AbstractGameState;
 import carcassonne.control.state.StateGameOver;
+import carcassonne.control.state.StateGold;
 import carcassonne.control.state.StateMachine;
 import carcassonne.control.state.StateManning;
 import carcassonne.control.state.StatePlacing;
@@ -174,7 +175,7 @@ public class MainController implements ControllerFacade {
             return;
         }
         AbstractGameState state = stateMachine().getCurrentState();
-        if (state instanceof StatePlacing || state instanceof StateManning || state instanceof StateWagon) {
+        if (state instanceof StatePlacing || state instanceof StateGold || state instanceof StateManning || state instanceof StateWagon) {
             userInterface.showMessage(MessageType.WARNING, Messages.get("game.abortFirstReplay"));
             return;
         }
@@ -246,7 +247,7 @@ public class MainController implements ControllerFacade {
      */
     OptionalInt getActiveSeat() {
         AbstractGameState state = stateMachine().getCurrentState();
-        if (state instanceof StatePlacing || state instanceof StateManning || state instanceof StateWagon) {
+        if (state instanceof StatePlacing || state instanceof StateGold || state instanceof StateManning || state instanceof StateWagon) {
             return state.getActivePlayerNumber();
         }
         return OptionalInt.empty();

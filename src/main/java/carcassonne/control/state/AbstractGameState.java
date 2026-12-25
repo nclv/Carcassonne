@@ -189,6 +189,9 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
             if (spot.getTile().hasMeeple()) {
                 target.showMeeple(spot.getTile(), spot.getTile().getMeeple().getPosition(), spot.getTile().getMeeple().getOwner());
             }
+            if (spot.getTile().getGoldIngots() > 0) {
+                target.showGold(spot.getTile(), spot.getTile().getGoldIngots());
+            }
         }
         for (int seat = 0; seat < round.getPlayerCount(); seat++) {
             target.updateScore(round.getPlayer(seat)); // after the meeples, which the receiver counts

@@ -9,6 +9,7 @@ import static carcassonne.model.terrain.TerrainType.ROAD;
 import static carcassonne.model.tile.TileMark.CASTLE_ENTRIES;
 import static carcassonne.model.tile.TileMark.CATHEDRAL;
 import static carcassonne.model.tile.TileMark.DOUBLE_EMBLEM;
+import static carcassonne.model.tile.TileMark.GOLD;
 import static carcassonne.model.tile.TileMark.INN;
 import static carcassonne.model.tile.TileMark.PRINTED_EMBLEM;
 
@@ -172,7 +173,19 @@ public enum TileType { // TODO (MEDIUM) [STYLE] rename enum values and tile imag
     CastleEdgeRoadGrain(0, Goods.GRAIN, GridDirection.NORTH, CASTLE, FIELDS, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
     CastleEdgeRoadGrainAlt(0, Goods.GRAIN, GridDirection.NORTH, CASTLE, FIELDS, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
     CastleWallRoadsEnd(0, false, Set.of(CASTLE_ENTRIES), CASTLE, FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
-    RoadCrossing(0, false, Set.of(), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER);
+    RoadCrossing(0, false, Set.of(), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER),
+
+    // Tiles of The Gold Mines, with the art of the classic edition. Each shows a gold symbol. A road that passes a
+    // monastery
+    // is two road ends here, and so is a road over a bridge, because the nine terrain positions cannot connect them.
+    GoldMonasteryCurve(0, false, Set.of(GOLD), FIELDS, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, FIELDS, MONASTERY),
+    GoldMonasteryCastle(0, false, Set.of(GOLD), CASTLE, FIELDS, FIELDS, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, MONASTERY),
+    GoldMonasteryCastleRoad(0, false, Set.of(GOLD), CASTLE, ROAD, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, MONASTERY),
+    GoldMonasteryRoads(0, false, Set.of(GOLD), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, MONASTERY),
+    GoldRoadCurves(0, false, Set.of(GOLD), ROAD, ROAD, ROAD, ROAD, FIELDS, ROAD, FIELDS, ROAD, FIELDS),
+    GoldCastleEdgeRoad(0, false, Set.of(GOLD), CASTLE, ROAD, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, CASTLE, ROAD),
+    GoldCastleTubeRoads(0, false, Set.of(GOLD), ROAD, CASTLE, ROAD, CASTLE, FIELDS, FIELDS, FIELDS, FIELDS, CASTLE),
+    GoldRoadCrossing(0, false, Set.of(GOLD), ROAD, ROAD, ROAD, ROAD, FIELDS, FIELDS, FIELDS, FIELDS, OTHER);
 
     private final TerrainType[] terrain;
     private final int amount;

@@ -45,4 +45,17 @@ public interface ArtificialIntelligence {
         return targets.stream().max(Comparator.comparingInt(it -> grid.getSpot(it.x(), it.y()).createPattern(it.position()).getPatternScore()));
     }
 
+    /**
+     * Chooses the tile that gets the second gold ingot after a tile with a gold symbol was placed. The default prefers a
+     * tile whose roads, castles or monastery the player occupies and that are not complete yet, because the player collects
+     * the ingots when such a feature is completed with the majority, and avoids the features of other players.
+     * @param player is the player who places the ingot.
+     * @param grid is the grid.
+     * @param candidates are the tiles next to the placed tile, at least one.
+     * @return the chosen tile.
+     */
+    default Tile chooseGoldTile(Player player, Grid grid, List<Tile> candidates) {
+        return candidates.stream().max(Comparator.comparingInt(it -> GoldValue.of(it, player, grid))).orElseThrow();
+    }
+
 }
