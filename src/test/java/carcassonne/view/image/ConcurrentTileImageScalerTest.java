@@ -41,6 +41,7 @@ class ConcurrentTileImageScalerTest {
     private static final int MAX_SIZE = ZoomConfig.MAX_LEVEL.pixels();
     private static final int STEP_SIZE = ZoomConfig.STEP_SMALL.pixels();
     private static final int ZOOM_LEVEL_COUNT = 8; // keeps the working set within the cache limit!
+    private static final int TILE_TYPE_LIMIT = 40; // 4 rotations x 8 sizes x 5 resolutions per type must fit the cache of 8000 images
 
     private static final int THREAD_COUNT = 200;
     private static final int OPERATIONS_PER_THREAD = 300;
@@ -190,7 +191,7 @@ class ConcurrentTileImageScalerTest {
 
     private List<Tile> createTestTiles() {
         List<Tile> tiles = new ArrayList<>();
-        for (TileType type : TileType.validTiles()) {
+        for (TileType type : TileType.validTiles().stream().limit(TILE_TYPE_LIMIT).toList()) {
             for (TileRotation rotation : TileRotation.values()) {
                 Tile tile = new Tile(type);
                 tile.rotateTo(rotation);
